@@ -8,6 +8,7 @@ Generates:
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import random
@@ -17,7 +18,10 @@ from typing import Any
 
 import pandas as pd
 
-from surgcoach.data.two_structures import validate_manifest_df
+try:
+    from surgcoach.data.two_structures import validate_manifest_df
+except ImportError:
+    from two_structures import validate_manifest_df
 
 BACKGROUND_PHASES = {"CalotTriangleDissection", "ClippingCutting"}
 
@@ -30,12 +34,26 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def parse_clock_to_sec(val: Any) -> int | None:
-    """Parse MM:SS or HH:MM:SS or numeric seconds into integer seconds."""
+def parse_clock_to_sec(val: Any, excel_time_as_mmss: bool = True) -> int | None:
+    """Parse MM:SS, HH:MM:SS, datetime.time, datetime.timedelta, or numeric seconds.
+
+    Note: openpyxl often parses Excel 'MM:SS' cells as datetime.time(MM, SS, 0) when
+    entered without a leading 00: hour. When `excel_time_as_mmss=True` and second==0
+    for a datetime.time object, we interpret (hour, minute) as (minutes, seconds).
+    """
     if pd.isna(val):
         return None
+    if isinstance(val, datetime.timedelta):
+        sec = int(round(val.total_seconds()))
+        return sec if sec >= 0 else None
+    if isinstance(val, datetime.time):
+        if excel_time_as_mmss and val.second == 0 and val.hour > 0:
+            # Excel commonly stores "12:30" (12m 30s) as 12:30:00
+            return val.hour * 60 + val.minute
+        return val.hour * 3600 + val.minute * 60 + val.second
     if isinstance(val, (int, float)) and not isinstance(val, bool):
         return int(round(val)) if val >= 0 else None
+
     s = str(val).strip()
     m = re.fullmatch(r"(\d+):(\d{1,2})(?::(\d{1,2}))?", s)
     if not m:
@@ -83,7 +101,6 @@ def build_stratified_splits(
     total = len(unique_vids)
     pos_val = round(len(pos) * val_n / total)
     pos_test = round(len(pos) * test_n / total)
-    pos_train = len(pos) - pos_val - pos_test
 
     val_set = pos[:pos_val] + neg[: val_n - pos_val]
     test_set = pos[pos_val : pos_val + pos_test] + neg[val_n - pos_val : val_n - pos_val + (test_n - pos_test)]
@@ -105,11 +122,7 @@ def expand_cvs_intervals(
     cvs_df: pd.DataFrame,
     video_durations_sec: dict[str, int],
 ) -> tuple[pd.DataFrame, dict[str, int]]:
-    """Expand valid non-overlapping Cholec80-CVS intervals to 1 FPS rows.
-
-    Expected columns in cvs_df:
-      video_id, start_sec, end_sec, two_structures (0/1/2), total_score (optional)
-    """
+    """Expand valid non-overlapping Cholec80-CVS intervals to 1 FPS rows."""
     audit = {"invalid_clock": 0, "out_of_bounds": 0, "overlaps_excluded": 0, "accepted_rows": 0}
     valid_intervals: list[dict[str, Any]] = []
 
@@ -124,13 +137,16 @@ def expand_cvs_intervals(
         if max_sec is not None and e > max_sec:
             audit["out_of_bounds"] += 1
             continue
-        label = int(row["two_structures"])
+        try:
+            label = int(row["two_structures"])
+        except (TypeError, ValueError):
+            audit["invalid_clock"] += 1
+            continue
         if label not in (0, 1, 2):
             audit["invalid_clock"] += 1
             continue
         valid_intervals.append({"video_id": vid, "start_sec": s, "end_sec": e, "label": label})
 
-    # Detect overlapping seconds within the same video and exclude disputed intervals
     by_vid: dict[str, list[dict[str, Any]]] = {}
     for iv in valid_intervals:
         by_vid.setdefault(iv["video_id"], []).append(iv)
@@ -220,7 +236,6 @@ def main() -> None:
     trimmed_videos: dict[str, int] = {}
     for vid in video_ids:
         pdf = pd.read_csv(phase_dir / f"{vid}-phase.txt", sep="\t")
-        # Trim off-by-one trailing row for known video15/video37 cases
         if vid in {"video15", "video37"} and len(pdf) % 25 == 1:
             pdf = pdf.iloc[:-1].copy()
             trimmed_videos[vid] = 1
@@ -228,7 +243,7 @@ def main() -> None:
         durations_sec[vid] = int(pdf["Frame"].max()) // 25
 
     raw_cvs = pd.read_excel(cvs_xlsx)
-    col_map = {c.lower().strip(): c for c in raw_cvs.columns}
+    col_map = {str(c).lower().strip(): c for c in raw_cvs.columns}
     vid_col = next(col_map[k] for k in col_map if "video" in k)
     start_col = next(col_map[k] for k in col_map if "start" in k or "initial" in k)
     end_col = next(col_map[k] for k in col_map if "end" in k or "final" in k)
@@ -237,7 +252,7 @@ def main() -> None:
     norm_cvs = pd.DataFrame(
         {
             "video_id": raw_cvs[vid_col].apply(
-                lambda x: f"video{int(re.search(r'\d+', str(x)).group()):02d}"
+                lambda x: "video{:02d}".format(int(re.search(r"\d+", str(x)).group()))
             ),
             "start_sec": raw_cvs[start_col],
             "end_sec": raw_cvs[end_col],
@@ -274,8 +289,8 @@ def main() -> None:
         "trimmed_trailing_phase_rows": trimmed_videos,
         "cvs_audit": audit,
         "total_manifest_rows": len(full_df),
-        "label_distribution": full_df["label"].value_counts().sort_index().to_dict(),
-        "source_type_distribution": full_df["source_type"].value_counts().to_dict(),
+        "label_distribution": {int(k): int(v) for k, v in full_df["label"].value_counts().sort_index().items()},
+        "source_type_distribution": {str(k): int(v) for k, v in full_df["source_type"].value_counts().items()},
         "sha256": {
             "splits_v1.json": sha256_file(splits_path),
             "manifest_two_structures_v1.csv": sha256_file(manifest_path),
