@@ -29,6 +29,10 @@ Keep external clips, native annotation lists, original source partitions and par
 
 - [ ] [M08 #32](https://github.com/YosefShabaan/surgcoach/issues/32) · Verify rights, parent independence and coverage in the intended scope. Audit source clocks and match clips to their annotations. Record the freeze date, model identity, metrics, abstention rule and exclusions.
 
+## Draft protocol
+
+The [M08 protocol](../research/M08_EXTERNAL_PROTOCOL.md) proposes the order of work, measures and freeze form. `surgcoach.data.external_coverage` produces the coverage register from private rows. It is tested on synthetic rows only.
+
 ## Validation and definition of done
 
 - Reconcile 59,701 + 60 + 235 = 59,996. Verify zero admissions to training and zero use for threshold tuning. Keep native gaps intact.
