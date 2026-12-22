@@ -30,6 +30,10 @@ Keep in and out resources separate by native video, question type, ID, time wind
 - [ ] [X06 #33](https://github.com/YosefShabaan/surgcoach/issues/33) · Reuse only the validated input interface. Bind images and questions by the native time window.
 - [ ] [X07 #34](https://github.com/YosefShabaan/surgcoach/issues/34) · Lock the independent external evaluation protocol after model freeze. Define attempted-answer quality, coverage and justified abstention by question type.
 
+## Prepared tools
+
+`surgcoach.data.question_audit` can count repeats and conflicts between the two resources once each window has a verified start frame. It does not compare window ends. Keep these rows in a separate run with the `ood_test` split.
+
 ## Validation and definition of done
 
 - Require the two file counts to reconcile, zero inclusion in in-domain development and no reference answers in evidence. Check an authorized window and an artificial future-frame rejection.

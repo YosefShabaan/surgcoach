@@ -32,6 +32,10 @@ Preserve native question files, variant name, answer, frame identity and candida
 - [ ] [X02 #25](https://github.com/YosefShabaan/surgcoach/issues/25) · Prevent old or clean variants from serving as evidence for one another.
 - [ ] [X03 #26](https://github.com/YosefShabaan/surgcoach/issues/26) · Report answer quality separately from evidence coverage and abstention.
 
+## Prepared tools
+
+`surgcoach.data.question_audit` is tested on synthetic rows and was not run on the source files. Give each of the five pairs one parent and two variant names. The summary then counts conflicts, repeats and families shared with Cholec80-VQA. A shared family is found only when both sources use one verified frame clock. Different wording of one question stays in separate families and needs a manual sample.
+
 ## Validation and definition of done
 
 - Check 1,004,907 − 2,780 = 1,002,127. Require zero empty answers in accepted targets. The three split counts must sum to the release inventory.
