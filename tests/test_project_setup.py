@@ -139,6 +139,18 @@ class ProjectSetupTests(unittest.TestCase):
         for target in re.findall(r"(?:docs/[\w/]+|AGENTS)\.md", prompt):
             self.assertTrue((ROOT / target).is_file(), target)
 
+    def test_execution_policy(self):
+        policy = read(DOCS / "AUTONOMOUS_EXECUTION.md")
+        register = read(DOCS / "BLOCKER_REGISTER.md")
+        states = set(re.findall(r"^\| ([A-Z_]{5,}) \|", policy, re.M))
+        self.assertEqual(9, len(states))
+        used = set(re.findall(r"\b(?:WAITING_FOR|BLOCKED_BY)_[A-Z_]+|\bRESEARCH_REQUIRED\b", register))
+        self.assertTrue(used and used <= states)
+        self.assertEqual(TASKS, set(re.findall(r"\b[SRKMX]\d\d\b", register)) & TASKS)
+        for name in ("AGENTS.md", "CLAUDE.md", "CURRENT_TASK.md", "CONTRIBUTING.md"):
+            self.assertIn("docs/AUTONOMOUS_EXECUTION.md", read(ROOT / name))
+        self.assertIn("docs/BLOCKER_REGISTER.md", read(ROOT / "AGENTS.md"))
+
     def test_relative_document_links(self):
         for path in documents():
             for dest in re.findall(r"\]\(([^)\s]+)\)", read(path)):
