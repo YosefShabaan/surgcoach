@@ -9,7 +9,8 @@ Open the intended checkout at its project root. [AGENTS.md](AGENTS.md) contains 
 ```text
 Read AGENTS.md, CURRENT_TASK.md and SESSION_HANDOFF.md from the repository root.
 Check the working tree, revision and linked issue. Tell me what is verified,
-what is blocked and the next action. Resume only within the requested scope.
+what is blocked and which READY task you are starting. Follow
+docs/AUTONOMOUS_EXECUTION.md and continue within the requested scope.
 ```
 
 [Current task](CURRENT_TASK.md) · [Last handoff](SESSION_HANDOFF.md) · [How to save progress](AGENTS.md#resume-and-save-progress)

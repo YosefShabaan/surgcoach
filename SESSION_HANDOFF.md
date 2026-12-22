@@ -10,6 +10,7 @@ The public engineering check and the read-only planning review finished. The tes
 
 ## Verified results
 
+- The autonomous workflow change was prepared on `docs/autonomous-research-driven-workflow` from `a7b676b`. It changes documentation, workspace guides and setup tests only. On Python 3.13 the base gave 31 passes and the known workbook failure. Results for the new tree are in the PR description.
 - Public baseline on Python 3.12.16 with pytest 9.2.0, NumPy 2.3.5, pandas 2.2.3, openpyxl 3.1.5, Pillow 13.0.0 and PyYAML 6.0.3. Antigravity reproduced the local results. All eight setup checks passed (exit 0). The full suite included them and gave 30 passes, one failure and zero skips (exit 1).
 - The known failure in `tests/test_v1_scripts.py` is `test_read_cvs_xlsx_stdlib_inline_str_and_numbers`. The incomplete workbook triggers the pandas Excel reader option error. Preserve this finding when comparing with a later run.
 - Nine workspace guides were present on disk. The earlier client was rooted in an older checkout. Manual reading worked. Automatic discovery in a fresh session remains unverified.
@@ -25,8 +26,9 @@ Independent verification of private inputs and release outputs is **NOT RUN** in
 
 ## Decisions and pending work
 
+- Yosef must accept or change D12 in [the decision log](docs/DECISIONS.md). Until the PR is merged, `main` keeps the earlier rules.
 - The planning review made no implementation edits. No unfinished code diff or branch needs to be transferred from that review. The handoff change was prepared on `docs/session-continuity` for `main`. It adds the three root files and connects the agent instructions, README, sprint notes, status pages, handoff guides, PR checklist and `tests/test_project_setup.py`. Use the history command below to locate the published revision. No local-only edits are required to resume.
-- Proposal only, pending a scoped assignment. For [G0 P01 and V01a](docs/MASTER_PLAN.md#engineering-map), start with a numbered synthetic fixture and an exact presentation-time cutoff. Check a gap, a future frame in the same second, pause, seek and case switch. Missing slots must stay masked. Mutating future frames must not affect earlier outputs. Keep this separate from candidate integration and private verification.
+- Category A work that can start now. For [G0 P01 and V01a](docs/MASTER_PLAN.md#engineering-map), start with a numbered synthetic fixture and an exact presentation-time cutoff. Check a gap, a future frame in the same second, pause, seek and case switch. Missing slots must stay masked. Mutating future frames must not affect earlier outputs. Keep this separate from candidate integration and private verification.
 - Preserve the approved [decision log](docs/DECISIONS.md). No model conversation or local environment is required to reconstruct this public checkpoint.
 
 ## Next command
