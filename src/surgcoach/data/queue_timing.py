@@ -5,6 +5,8 @@ training surgery, including rows outside the historical queue. Frozen split
 membership and source identity must be verified upstream. No grades or media
 are needed. Do not infer that an unobserved interval is safe background.
 """
+from __future__ import annotations
+
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from typing import Iterable, Mapping
@@ -20,6 +22,15 @@ class Interval:
     end_second: int
 
 
+def _outside(row: Interval, recording_frames: Mapping[str, int] | None) -> bool:
+    if recording_frames is None:
+        return False
+    total = recording_frames.get(row.parent)
+    if type(total) is not int or total <= 0:
+        raise ValueError("Missing or invalid recording length")
+    return row.end_second * FPS >= total
+
+
 def compare_endpoints(
     source: Iterable[Interval],
     *,
@@ -28,6 +39,7 @@ def compare_endpoints(
     train_parents: set[str],
     held_parents: set[str],
     first_clipping_frame: Mapping[str, int],
+    recording_frames: Mapping[str, int] | None = None,
 ) -> dict[str, int]:
     """Compare workbook-inclusive and pre-clipping 1 Hz counts, by segment.
 
@@ -35,6 +47,11 @@ def compare_endpoints(
     parent takes precedence over invalid clocks, deferral and overlap, in
     that order. Both sides of an inclusive overlap are disputed. A missing
     phase boundary cannot silently stand in for the end of the recording.
+
+    A row that does not end after it starts is invalid, as in ``source_ledger``.
+    Pass ``recording_frames`` for any real queue. A row whose end lies outside the
+    recording is then invalid and cannot dispute its neighbours. Without it, one
+    mistyped end time can remove valid segments from the comparison.
     """
     rows = {}
     groups = defaultdict(list)
@@ -49,7 +66,8 @@ def compare_endpoints(
             raise ValueError("Duplicate source key")
         rows[key] = row
         if (type(row.start_second) is not int or type(row.end_second) is not int
-                or not 0 <= row.start_second <= row.end_second):
+                or not 0 <= row.start_second < row.end_second
+                or _outside(row, recording_frames)):
             invalid.add(key)
         else:
             groups[row.parent].append(row)
