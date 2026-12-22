@@ -28,19 +28,36 @@ Published work trains on imperfect labels and reports it. SwinCVS trains on Endo
 
 ## Measured on the public workbook
 
-Aggregate counts, computed on 22 December 2026 from the 572-row workbook, the frozen split and the authors' clipping index. Both recording holds, reversed clocks and any row touching another row were removed. No image was viewed. No test grades were tabulated.
+Aggregate counts, computed on 22 December 2026 from the 572-row workbook, the frozen split and the authors' clipping index. No image was viewed. No test grades were tabulated.
+
+**Reconciled with the project ledger.** The first version of this table reported 278 usable segments and 175 in training. Two rules were missing. A zero-length row is invalid. A row that ends outside its recording is also invalid, so it cannot dispute its neighbours. With both rules the workbook gives the ledger totals: 5 invalid, 76 overlaps, 3 held, 206 all-zero and 282 pending across 67 operations, with 179 in training. The figures below use that rule.
 
 | Check | Result |
 | --- | --- |
-| Usable non-zero segments | 278 across 67 operations. The project ledger reports 282 across 67. The small gap comes from different exclusion rules and still needs reconciliation in S54. |
-| Training segments | 175 across 43 operations. The ledger reports 179. |
-| Training grades 0/1/2 | 30/104/41 segments from 9/39/22 operations. |
-| Training anchors at 1 FPS with the source endpoint | 1,057/5,376/1,316 for grades 0/1/2. |
-| Effect of the clipping cut | 165 anchors in 25 training segments are removed. No segment is lost. |
-| Rule of at least three seconds | 6 of 216 non-zero training rows, before overlap removal, are shorter. |
+| Usable non-zero segments | 282 across 67 operations, equal to the ledger. |
+| Training segments | 179 across 43 operations, equal to the ledger. |
+| Training grades 0/1/2 | 30/105/44 segments from 9/39/23 operations. |
+| Training anchors at 1 FPS with the source endpoint | 1,057/5,398/1,350 for grades 0/1/2. |
+| Effect of the clipping cut | 167 anchors in 26 training segments are removed. No segment is lost. |
+| Rule of at least three seconds | 6 of the 179 training segments are shorter. |
 | All-zero rows | 241 in the workbook before exclusions, although the article describes only detected segments. |
 
-The 69-segment queue has grade support from 3/19/12 operations. The filtered training pool offers 9/39/22, so grade 0 depends less on a few surgeries. These counts do not apply the project's 14 timing deferrals or prior-exposure exclusions. Apply those before use.
+The 69-segment queue has grade support from 3/19/12 operations. The filtered training pool offers 9/39/23, so grade 0 depends less on a few surgeries. These counts do not apply the project's 14 timing deferrals or prior-exposure exclusions. Apply those before use.
+
+## A second published rating already exists
+
+The Cross-CholeAct release includes a video-level assessment of the same 80 recordings, with a yes/no value for each CVS criterion. Comparing it with the highest Cholec80-CVS grade per recording gives a first view of label agreement without a new reviewer. Only the 50 frozen training recordings were used.
+
+| Criterion | Highest grade counted as achieved | Agreement | Kappa (95% bootstrap interval) |
+| --- | --- | --- | --- |
+| Two Structures | 1 or 2 | 40 of 50 | 0.41 (0.15 to 0.67) |
+| Two Structures | 2 only | 38 of 50 | 0.52 (0.29 to 0.73) |
+| Hepatocystic Triangle | 1 or 2 | 37 of 50 | 0.46 (0.21 to 0.69) |
+| Cystic Plate | 1 or 2 | 29 of 50 | 0.20 (-0.05 to 0.45) |
+
+**Reading** · Agreement on Two Structures is moderate, and better than on the Cystic Plate. This supports treating the grades as useful but noisy. It also gives option C a concrete starting list: recordings where the two sources disagree.
+
+**Limits** · This compares recordings and says nothing about segment times or visibility. The intervals are wide. The source paper did not open, so the number of raters, their experience and their independence from Cholec80-CVS are unverified. Check these before calling it an independent second opinion.
 
 ## Options for S53
 
