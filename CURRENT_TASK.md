@@ -1,16 +1,20 @@
 # Current task
 
-**Active task** · [S51 #4](https://github.com/YosefShabaan/surgcoach/issues/4) · Data sprint 5 · 22 December 2026
+**Active task** · [S54 #7](https://github.com/YosefShabaan/surgcoach/issues/7) · Data sprint 5 · 22 December 2026
 
-**State** · WAITING_FOR_ACCESS · Public baseline reproduced. Private digest check pending. Unrelated READY work continues.
+**State** · READY for synthetic reconciliation. Real queue verification still needs authorized inputs and S51.
 
-**Owner** · AI1 coordinates with SW1 as independent operator. Role assignments still need confirmation.
+**Owner** · SW1 with AI1 review per the data plan. Check the live issue for current work.
 
 Read the [session handoff](SESSION_HANDOFF.md) before acting. Check the [task register](docs/DATA_PLAN.md#task-register), [sprint](docs/SPRINT_CURRENT.md) and live issue for changes.
 
 ## Next action
 
-Take the first unclaimed READY row in [the blocker register](docs/BLOCKER_REGISTER.md) under [the execution policy](docs/AUTONOMOUS_EXECUTION.md). For S51, AI1 should confirm which evidence the authorized operator can verify. Work from the public [review baseline](docs/REVIEW_BASELINE.md) and the issue checklist. Mark each missing item **NOT RUN** and keep the issue open until independent results are reconciled.
+Check for existing S54 work first. Use synthetic intervals to compare the workbook endpoint with the pre-clipping cutoff and explain differences by exclusion reason. Verify order independence and avoid counting a rejected row twice. Do not hard-code the reported counts. If already covered, take the next available item in [the blocker register](docs/BLOCKER_REGISTER.md#ready-now) under [the execution policy](docs/AUTONOMOUS_EXECUTION.md).
+
+## Parallel work
+
+Keep [S51 #4](https://github.com/YosefShabaan/surgcoach/issues/4) open until the required independent checks are documented. Reuse [PR #41](https://github.com/YosefShabaan/surgcoach/pull/41) for the tool and evidence proposal. Mark missing checks **NOT RUN**.
 
 | Path | Work that can proceed | Condition to advance |
 | --- | --- | --- |
@@ -20,7 +24,7 @@ Take the first unclaimed READY row in [the blocker register](docs/BLOCKER_REGIST
 
 ## Boundaries
 
-- [R11 #9](https://github.com/YosefShabaan/surgcoach/issues/9) may be built and tested on synthetic decisions now. Check S52, S53, S54 and the actual candidate tree before connecting it to real data. S55 must preserve the separate integration routes.
+- [R11 #9](https://github.com/YosefShabaan/surgcoach/issues/9) has a reported local implementation. Review it when available and test with synthetic decisions. Check S52, S53, S54 and the actual candidate tree before connecting it to real data. S55 must preserve the separate integration routes.
 - A synthetic replay exercise is proposed in the [handoff](SESSION_HANDOFF.md). Keep it separate from S51. It is category A work.
 - Real approvals, training, evaluation and joint calibration remain blocked. Preserve the frozen split, recording holds and sealed test.
 

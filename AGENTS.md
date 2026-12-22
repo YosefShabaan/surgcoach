@@ -21,17 +21,17 @@ SurgCoach is a Surgical Video Understanding Platform for recorded laparoscopic c
 
 ## Required Agent Workflow
 1. **Explore, Plan, Continue:** Inspect the relevant files and record a short plan. Do not wait for approval on category A work. Follow [the execution policy](docs/AUTONOMOUS_EXECUTION.md) for research, escalation and choosing the next task.
-2. **Verify Every Change:** Always add or update unit tests in `tests/` and run `pytest tests/ -q` after edits. Do not consider a task complete until tests pass.
+2. **Verify changes:** Test affected behavior and run the project checks. Compare failures with the same base environment. Record inherited failures separately. Fix new regressions before integration.
 3. **Keep Diffs Focused:** Do not refactor unrelated modules or touch V2 files when working on V1 tasks.
 
 ## Start every SurgCoach session
 
 1. Read [CURRENT_TASK.md](CURRENT_TASK.md) and [SESSION_HANDOFF.md](SESSION_HANDOFF.md) from this checkout first. Compare their active task, branch and evidence revision with the actual working tree. Read [status](docs/PROJECT_STATUS.md), [the sprint](docs/SPRINT_CURRENT.md) and the selected issue. Confirm the branch, revision, working tree and task dependencies. Treat release candidates, the default branch and PR 3 as separate trees.
-2. Work on one bounded task at a time, then take the next READY row in [the blocker register](docs/BLOCKER_REGISTER.md) within the session limits. A blocked task never stops unrelated work. Use the [workspace skills](docs/ANTIGRAVITY.md) when relevant. For parallel review, divide read-only questions and reconcile evidence before one owner edits a shared file.
+2. Follow [the blocker register](docs/BLOCKER_REGISTER.md) for the next eligible data task. Continue independent work while reviews or decisions are pending. Coordinate edits to shared files.
 3. Separate source observations from authorization. A segment grade is not a frame label. Never infer a negative from missing, contested, invisible or skipped data. Never approve real labels, clear a hold or open training on the basis of tests alone.
 4. Keep raw data, per-case review queues, private links, user identifiers, secrets, media and local paths out of public changes, issues and logs. Check staged additions and notebook outputs. Report only aggregates. Default verification uses local synthetic inputs.
 5. Before any real-data run, state the dataset and task, notebook or script, permission scope, estimated read and storage volume and a new output destination. Check the agreed scope. Never overwrite a frozen release.
-6. Record measured results separately from earlier reports, proposals, skips and blockers. Update only the affected public status and decision entries. Follow [contribution guidance](CONTRIBUTING.md). Open a PR only when the session user asked for publication. Never merge.
+6. Record measured results separately from earlier reports, proposals, skips and blockers. Update only the affected public status and decision entries. Follow [contribution guidance](CONTRIBUTING.md). Publish within the user’s authorization. Merges need explicit owner authorization.
 7. Use English for engineering artifacts and Egyptian Arabic for explanations to the project lead when requested. Assist a human reviewer. Never present output as operative advice or clearance.
 
 ## Resume and save progress

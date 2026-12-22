@@ -1,6 +1,6 @@
 # Current sprint | First independent review
 
-**Start with [S51 #4](https://github.com/YosefShabaan/surgcoach/issues/4) and [S53 #6](https://github.com/YosefShabaan/surgcoach/issues/6).** The repository setup supports the existing data sprints. It does not reset them. Data Sprint 5 is active. Small Sprint 6 checks can run alongside it. [All 32 work items](DATA_PLAN.md#task-register) · [Live issues](https://github.com/YosefShabaan/surgcoach/issues)
+**Data Sprint 5 is active.** Use the [current task](../CURRENT_TASK.md) and [available work](BLOCKER_REGISTER.md#ready-now). Small Sprint 6 checks can run alongside it. [All 32 work items](DATA_PLAN.md#task-register) · [Live issues](https://github.com/YosefShabaan/surgcoach/issues)
 
 ## Resume the current work
 
@@ -8,9 +8,9 @@ Read the [active task](../CURRENT_TASK.md) and [last handoff](../SESSION_HANDOFF
 
 ## Start in Antigravity
 
-1. Open the repository root. [Set up Carbon High and Helium High](ANTIGRAVITY.md#model-setup), then use the [S51 first prompt](ANTIGRAVITY.md#first-prompt) only if a new public check is needed. Keep this run read-only.
+1. Open the repository root and [continue the project](ANTIGRAVITY.md#continue-the-project). Recheck the public baseline when relevant code, environment or evidence changes.
 2. Compare the report to the [public baseline](ANTIGRAVITY.md#interpret-the-result). Hand the private checks to the authorized operator. AI3 can arrange S53 in parallel. Do not close S51 on the public report alone.
-3. Use [Neon Extra in a fresh conversation](ANTIGRAVITY.md#review-with-neon) for a disputed result or a critical diff. Draft R11 if useful. Its implementation depends on S52, S53 and S54 and confirmation of the candidate tree.
+3. Use [Neon Extra in a fresh conversation](ANTIGRAVITY.md#review-with-neon) for a disputed result or a critical diff. Review or test R11 on synthetic inputs now. Real integration depends on S52, S53, S54 and a confirmed candidate tree.
 
 ## First ten working days
 

@@ -151,6 +151,15 @@ class ProjectSetupTests(unittest.TestCase):
             self.assertIn("docs/AUTONOMOUS_EXECUTION.md", read(ROOT / name))
         self.assertIn("docs/BLOCKER_REGISTER.md", read(ROOT / "AGENTS.md"))
 
+    def test_continuous_data_work(self):
+        policy = read(DOCS / "AUTONOMOUS_EXECUTION.md")
+        self.assertIn("RESEARCH_REQUIRED", policy.split("## Task states")[0])
+        self.assertIn("BLOCKER_REGISTER.md", policy.split("## Task states")[0])
+        for path in (ROOT / "AGENTS.md", ROOT / "CLAUDE.md", ROOT / "README.md",
+                     DOCS / "ANTIGRAVITY.md", DOCS / "AUTONOMOUS_EXECUTION.md"):
+            with self.subTest(path=path.name):
+                self.assertNotRegex(read(path), r"(?i)session limits|three tasks per session|two open unreviewed PRs")
+
     def test_relative_document_links(self):
         for path in documents():
             for dest in re.findall(r"\]\(([^)\s]+)\)", read(path)):

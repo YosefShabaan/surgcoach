@@ -4,7 +4,7 @@
 
 **Returning to the project?** Read [CURRENT_TASK.md](../CURRENT_TASK.md) and [SESSION_HANDOFF.md](../SESSION_HANDOFF.md) before choosing a prompt. Use the [short resume prompt](../README.md#resume-with-any-agent) after a model switch. The first prompt below is for a new or changed baseline.
 
-Open the project root containing [AGENTS.md](../AGENTS.md) and `.agents/skills/`. Start with [S51 #4](https://github.com/YosefShabaan/surgcoach/issues/4) in a public checkout. Arrange [S53 #6](https://github.com/YosefShabaan/surgcoach/issues/6) with the human team in parallel. The first session ends with a report. Leave the working tree unchanged.
+Open the root containing [AGENTS.md](../AGENTS.md). Use [Continue the project](#continue-the-project) for ongoing work. The read-only baseline prompt is for a requested audit. Reuse unchanged evidence.
 
 ## Model setup
 
@@ -13,12 +13,12 @@ These are our engineering defaults for this sprint. They do not select a predict
 | When | Select | Deliverable |
 | --- | --- | --- |
 | Scope the issue and review the design | **Gemini Carbon High** as planner | Identify prerequisites, affected files, failure cases, acceptance checks and reasons to stop. |
-| Inspect a checkout or implement a scoped change | **Gemini Helium High** as executor | Capture the environment and run the checks. Edit only during a separately scoped implementation task. Use Medium for routine summaries if available. Roles are defined in [the policy](AUTONOMOUS_EXECUTION.md#roles). |
+| Inspect a checkout or implement a scoped change | **Gemini Helium High** as executor | Capture the environment and run the checks. Continue authorized engineering work without a new assignment per issue. Use Medium for routine summaries if available. Roles are defined in [the policy](AUTONOMOUS_EXECUTION.md#roles). |
 | Check high-risk changes after execution | **Gemini Neon Extra** in a fresh read-only conversation | Verify actual evidence against the issue. Challenge leakage, time and release assumptions. Use Neon High if Extra is unavailable. |
-| Decide next steps | Project lead, optionally assisted by Astra outside Antigravity | Review a sanitized handoff. The qualified reviewer retains the timing and visibility decisions. No model may grant approval or sign off a release. |
+| Resolve escalated decisions | Project lead, optionally assisted by Astra outside Antigravity | Review a sanitized handoff. The qualified reviewer retains the timing and visibility decisions. No model may grant approval or sign off a release. |
 
 1. In the Antigravity App, open **Settings → Models** (or **Models & Usage**) **→ Orchestrator Settings**. Choose Carbon High for the planner and Helium High for the executor. Select **Orchestrator** under the conversation box. Check the displayed pair.
-2. If the client lacks these controls, run the first prompt directly with Helium High. Use Carbon High separately for the next design decision. If only Carbon is available, it can produce the read-only report. Record which checks actually ran.
+2. If the client lacks these controls, use any available model to continue the current scope. Record what actually ran.
 3. Use Neon separately when a diff, a disputed result or an approval rule needs a second technical review. A second model cannot supply the independent operator or qualified reviewer required by the data plan.
 4. Check remaining usage before parallel work. Start with one conversation. Save a short handoff before switching models. Do not repeat an unchanged run solely to collect another model's opinion.
 
@@ -63,10 +63,10 @@ Human roles and full dependencies live in the [task register](DATA_PLAN.md#task-
 | Work | Approach | Before advancing |
 | --- | --- | --- |
 | [S51](https://github.com/YosefShabaan/surgcoach/issues/4) and [S53](https://github.com/YosefShabaan/surgcoach/issues/6) | Carbon scopes the verification. Helium runs the first check. AI3 arranges a qualified reviewer and a route for disagreements privately. | Separate public and private evidence. Missing reviewers keep supervision blocked. |
-| S52, S54, S55 after S51 | Helium uses `/data-audit`. Neon checks identity and overlap with `/leakage-check` and branch bases with `/pr-review`. | Verify rights, frozen parent split, the proposed 69 training segments and separate A, B and C integration routes. Leave PR 3 independent. |
-| [R11](https://github.com/YosefShabaan/surgcoach/issues/9) after S52, S53 and S54 | Carbon uses `/plan` for the decision contract. Helium implements one approved scope with synthetic cases. Neon reviews in a clean conversation. | Confirm the real target tree first. Reject incomplete, conflicting and stale decisions before output. A valid synthetic control must work. Preserve all hard holds. |
+| S52, S54, S55 preparation | Helium uses `/data-audit`. Neon checks identity and overlap with `/leakage-check` and branch bases with `/pr-review`. | Verify rights, frozen parent split, the proposed 69 training segments and separate A, B and C integration routes. Leave PR 3 independent. |
+| [R11](https://github.com/YosefShabaan/surgcoach/issues/9) synthetic contract | Carbon uses `/plan` for the decision contract. Helium tests the existing implementation on synthetic cases when available. Neon reviews in a clean conversation. | Require S52, S53, S54 and a confirmed target tree for real integration. Reject incomplete, conflicting and stale decisions before output. A valid synthetic control must work. Preserve all hard holds. |
 | R12–R15 | The qualified reviewer handles the blinded six-segment pilot and adjudication. Helium can check aggregate counts. Neon checks split exposure. | Confirm the rule before the remaining 63. Check grade-zero support by surgery, freeze validation separately and leave test sealed. |
-| K01–K03 | Prepare the read and storage estimate after S51. Use `/dataset-validation` and `/causality-check` for cache and replay parity. | K02 needs K01 and S52 plus authorized access. Show matching anchors and no future substitution before expansion. |
+| K01–K03 | Prepare a synthetic estimate now. Confirm actual inputs after S51. Use `/dataset-validation` and `/causality-check` for cache and replay parity. | K02 needs K01 and S52 plus authorized access. Show matching anchors and no future substitution before expansion. |
 | K04–K05 | Helium can verify synthetic release checks. Neon uses `/experiment-review` to challenge the evidence. | Require R15, K03 and S55 before K04. Human owners record an explicit go or hold at K05. No automatic training. |
 | M and X work | Keep multi-task alignment and retrieval on separate tracks. Use Neon only for focused timing, identity and answer-isolation reviews. | V1 stays independent. M07 precedes M05 and X06 precedes X03. |
 
@@ -80,7 +80,7 @@ Use this for a normal working session. The first prompt above is only for a new 
 /surgcoach-context Continue SurgCoach under docs/AUTONOMOUS_EXECUTION.md.
 Take the highest-priority READY task in docs/BLOCKER_REGISTER.md that nobody
 has claimed. Research before asking. Isolate blocked work and continue.
-Stop at the session limits, then update CURRENT_TASK.md and SESSION_HANDOFF.md.
+At milestones update CURRENT_TASK.md and SESSION_HANDOFF.md. Continue independent work while reviews are pending.
 Keep every invariant in AGENTS.md. No real label approvals, training,
 evaluation or merges. Report in Egyptian Arabic with evidence.
 ```
@@ -99,17 +99,17 @@ Include a no-file control and one valid training-only synthetic control.
 State the target tree, unresolved dependencies and rollback. No edits or data access.
 ```
 
-### Implement one approved change with Helium
+### Implement with Helium
 
-Replace bracketed fields before use. Category A work needs no separate approval. For categories B to D, use the accepted decision.
+Replace bracketed fields before use. Category A work needs no separate approval. Research category B independently. Use the accepted decision for steps that require C or D.
 
 ```text
 /goal Implement [issue] on [verified base and branch] within [allowed files].
 Check AGENTS.md and the linked dependencies. If an input is missing, record
 the blocker, complete the parts that do not need it and report the rest. Use synthetic fixtures only. Run focused
 and full tests, compare failures to the base and inspect the diff.
-Return changed paths, test evidence, risks and rollback. Stop at a local diff.
-No real data, approvals, training, push, PR, merge or issue closure.
+Record changed paths, test evidence and rollback. Publish only as authorized.
+Continue the next eligible task within scope. Keep real approvals and training closed.
 ```
 
 ### Review with Neon
@@ -131,7 +131,7 @@ Follow the [checkpoint rules](../AGENTS.md#resume-and-save-progress). Use `/sess
 | Built-in command | Appropriate use here |
 | --- | --- |
 | `/plan` | Examine R11 and agree the validation contract before changes. |
-| `/goal` | Execute one bounded, verified task after the inputs are available. Explicitly define when to report an unavailable prerequisite and finish. |
+| `/goal` | Continue the agreed work, verify each change and move past blocked items. |
 | `/swarm` | Optional independent reviews of split integrity, time and masking with one verifier. Use read-only investigators and one designated editor. Check quota first. |
 | `/compact` | Summarize a long session after capturing exact revisions, evidence and active issue. |
 

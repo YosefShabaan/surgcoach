@@ -1,6 +1,6 @@
 # SurgCoach status | 22 December 2026
 
-**Continue to hold real training, evaluation and joint calibration.** Start [S51](https://github.com/YosefShabaan/surgcoach/issues/4) and [S53](https://github.com/YosefShabaan/surgcoach/issues/6) in parallel. Read [the sprint](SPRINT_CURRENT.md) before starting. Counts below are snapshots, not a percentage of the product.
+**Continue to hold real training, evaluation and joint calibration.** Track [S51](https://github.com/YosefShabaan/surgcoach/issues/4) and [S53](https://github.com/YosefShabaan/surgcoach/issues/6) alongside [eligible engineering work](BLOCKER_REGISTER.md#ready-now). Read [the sprint](SPRINT_CURRENT.md) before starting. Counts below are snapshots, not a percentage of the product.
 
 ## Scope completed
 
