@@ -42,6 +42,15 @@ The original workbook has 572 segments. Retain source digest, sheet and row, ope
 - [ ] [K04 #17](https://github.com/YosefShabaan/surgcoach/issues/17) · Build twice in fresh destinations. Compare digests, masks, provenance and counts.
 - [ ] [K05 #18](https://github.com/YosefShabaan/surgcoach/issues/18) · Record a scoped decision for the first trial. Keep test sealed.
 
+## Prepared review tools
+
+Tested on synthetic rows. They prepare and count human decisions and make none.
+
+- `surgcoach.data.review_support` selects the six-segment pilot, writes forms without grade or operation, compares two reviews and measures support per grade. Set the minimum number of operations before looking at the count. Keep the linkage private.
+- `surgcoach.data.build_check` compares two clean builds by bytes. `trace_supervision` gives each supervised row one status against approved and blocked intervals. A release needs only `traced` and `background` rows.
+
+The current V1 manifest names its label origin `source_type` with other values. K04 must write an explicit `label_source` column, `reviewed_segment` or `background`. Do not rename the old column.
+
 ## Validation and definition of done
 
 - Reject conflicting, incomplete, wrong-digest, out-of-range and wrong-use inputs. A synthetic approved control may activate only its authorized split. No decision must mean no supervision.
