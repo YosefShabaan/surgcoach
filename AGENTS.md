@@ -26,10 +26,17 @@ SurgCoach is a Surgical Video Understanding Platform for recorded laparoscopic c
 
 ## Start every SurgCoach session
 
-1. Read [status](docs/PROJECT_STATUS.md), [the sprint](docs/SPRINT_CURRENT.md) and the selected issue. Confirm the branch, revision, working tree and task dependencies. Treat release candidates, the default branch and PR 3 as separate trees.
+1. Read [CURRENT_TASK.md](CURRENT_TASK.md) and [SESSION_HANDOFF.md](SESSION_HANDOFF.md) from this checkout first. Compare their active task, branch and evidence revision with the actual working tree. Read [status](docs/PROJECT_STATUS.md), [the sprint](docs/SPRINT_CURRENT.md) and the selected issue. Confirm the branch, revision, working tree and task dependencies. Treat release candidates, the default branch and PR 3 as separate trees.
 2. Prefer one bounded task. Use the [workspace skills](docs/ANTIGRAVITY.md) when relevant. For parallel review, divide read-only questions and reconcile evidence before one owner edits a shared file.
 3. Separate source observations from authorization. A segment grade is not a frame label. Never infer a negative from missing, contested, invisible or skipped data. Never approve real labels, clear a hold or open training on the basis of tests alone.
 4. Keep raw data, per-case review queues, private links, user identifiers, secrets, media and local paths out of public changes, issues and logs. Check staged additions and notebook outputs. Report only aggregates. Default verification uses local synthetic inputs.
 5. Before any real-data run, state the dataset and task, notebook or script, permission scope, estimated read and storage volume and a new output destination. Check the agreed scope. Never overwrite a frozen release.
 6. Record measured results separately from earlier reports, proposals, skips and blockers. Update only the affected public status and decision entries. Follow [contribution guidance](CONTRIBUTING.md). Do not publish or merge outside the user's scope.
 7. Use English for engineering artifacts and Egyptian Arabic for explanations to the project lead when requested. Assist a human reviewer. Never present output as operative advice or clearance.
+
+## Resume and save progress
+
+- Inspect `git status --short --branch`, `git rev-parse HEAD` and local changes before editing. Check the current user request, tracker and checkpoint together. If state is inconsistent, reconcile it before acting on the affected task. Preserve existing edits. Do not reset the checkout, overwrite someone else's changes or replay completed work to recreate context.
+- After each meaningful milestone, new blocker or change of direction, and before switching tools or running low on context, update [the active task](CURRENT_TASK.md) and [the handoff](SESSION_HANDOFF.md) together when in scope. Follow [the handoff checklist](.agents/skills/session-handoff/SKILL.md). Refresh while work is in progress because a sudden quota stop can prevent a final write.
+- In read-only sessions, return the proposed updates in chat without editing. Report what is saved locally, committed, pushed or merged. A different machine sees only changes available on its checked-out branch. Publish only authorized, reviewed changes. Keep private evidence outside Git.
+- If automatic discovery fails, open the relevant `.agents/skills/<name>/SKILL.md` from the actual repository root. Never assume another agent's chat, permissions, environment or uncommitted files are available.

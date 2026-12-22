@@ -13,6 +13,7 @@
 - [ ] Inspected staged changes for private links, identifiers, media, notebook outputs and generated files
 - [ ] Preserved immutable inputs and documented any change to eligibility
 - [ ] Updated applicable status and decisions
+- [ ] Checked CURRENT_TASK.md and SESSION_HANDOFF.md for changed next actions, evidence, blockers and any local-only work
 
 ## Review
 
