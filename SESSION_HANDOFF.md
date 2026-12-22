@@ -10,7 +10,7 @@ The public engineering check and the read-only planning review finished. The tes
 
 ## Verified results
 
-- Session of 22 December 2026, Python 3.13, from the public tree plus the source workbook and the SLAM clip registry. Seven branches merged locally with this one: setup checks passed, 291 passed and the inherited workbook failure. `main` was not changed.
+- Session of 22 December 2026, Python 3.13, from the public tree plus the source workbook and the SLAM clip registry. All eleven open branches, #41 to #51, merged locally with this one: setup checks passed, 379 passed and the inherited workbook failure. `main` was not changed.
 - S54 ledger reproduced: 572 rows, 5 invalid, 76 overlaps, 3 held, 206 all-zero, 282 pending and 179 in training. The earlier 278 and 175 missed two rules, for zero-length rows and rows ending outside the recording. Only the affected recording's length was bounded in that run.
 - A second published rating exists for the same recordings. Agreement on Two Structures was moderate on the 50 training recordings. Details and limits are in #41. No held-out rating was tabulated.
 - S54 queue tools are in [#44](https://github.com/YosefShabaan/surgcoach/pull/44), which extends the earlier `96cd14f` helper. That branch gave 83 passes and the inherited workbook failure. No private queue, phase file or recording was read. The caller still supplies verified training membership.
@@ -32,8 +32,8 @@ Independent verification of private inputs and release outputs is **NOT RUN** in
 
 - D12 covers continuous engineering within the data plan. [PR #40](https://github.com/YosefShabaan/surgcoach/pull/40) carries the revised instructions. Check the actual branch before relying on them. Keep scientific decisions separate.
 - [PR #41](https://github.com/YosefShabaan/surgcoach/pull/41) adds a digest tool and a research proposal. Its counts now equal the ledger. Keep the real queue private.
-- Open PRs, all based on `a7b676b`: #42 R11 contract, #43 S52 permissions, #44 S54, #45 K01 and K03, #46 M04, #47 X05. An AI reviewer checked earlier revisions of #42 and #44 to #47. Fixes made after that review were checked by tests only.
-- Needed from people: Yosef on the S53 label policy, SW1 on the private S54 run and one K01 run card, AI2 on the JPEG tolerance, AI3 on the X05 rule, and one person to ask two VQA authors about a licence.
+- Open PRs, all based on `a7b676b`: #42 R11 contract, #43 S52 permissions, #44 S54, #45 K01 and K03, #46 M04, #47 X05, #48 X01 and X02, #49 M08, #50 X04, #51 R12, R14 and K04 tools. An AI reviewer checked earlier revisions of #42 and #44 to #47. Fixes made after that review were checked by tests only. #48 to #51 had no separate review.
+- Needed from people: Yosef on the S53 label policy, SW1 on the private S54 run and one K01 run card, AI2 on the JPEG tolerance and the X06 tokenizer, AI3 on the X05 rule, the M08 measures and the minimum support per grade, and one person to ask two VQA authors about a licence.
 - Category A work that can start now. For [G0 P01 and V01a](docs/MASTER_PLAN.md#engineering-map), start with a numbered synthetic fixture and an exact presentation-time cutoff. Check a gap, a future frame in the same second, pause, seek and case switch. Missing slots must stay masked. Mutating future frames must not affect earlier outputs. Keep this separate from candidate integration and private verification.
 - Preserve the approved [decision log](docs/DECISIONS.md). No model conversation or local environment is required to reconstruct this public checkpoint.
 
