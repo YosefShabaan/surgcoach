@@ -1,0 +1,272 @@
+{
+  "release": "v3.0",
+  "anchored_to": "manifests/v1.0/splits_v1.json",
+  "v1_splits_sha256": "a28ef4212881240a9c1bad0a66b92ebb83e1498adfa9b6517405440287ea2764",
+  "total_qa_pairs": 1098891,
+  "total_unique_surgeries": 68,
+  "per_dataset_counts": {
+    "cholec80_vqa_cls": {
+      "rows": 43182,
+      "unique_surgeries": 40,
+      "by_split": {
+        "test": 9076,
+        "train": 28044,
+        "val": 6062
+      }
+    },
+    "cholec80_vqa_sent": {
+      "rows": 43182,
+      "unique_surgeries": 40,
+      "by_split": {
+        "test": 9076,
+        "train": 28044,
+        "val": 6062
+      }
+    },
+    "ssg_vqa": {
+      "rows": 1002127,
+      "unique_surgeries": 45,
+      "by_split": {
+        "test": 166979,
+        "train": 668766,
+        "val": 166382
+      }
+    },
+    "surgvivqa_in": {
+      "rows": 5200,
+      "unique_surgeries": 6,
+      "by_split": {
+        "ood_test": 5200
+      }
+    },
+    "surgvivqa_out": {
+      "rows": 5200,
+      "unique_surgeries": 6,
+      "by_split": {
+        "ood_test": 5200
+      }
+    }
+  },
+  "per_split_counts": {
+    "train": {
+      "rows": 724854,
+      "unique_surgeries": 40,
+      "domains": {
+        "cholec80": 724854
+      }
+    },
+    "val": {
+      "rows": 178506,
+      "unique_surgeries": 10,
+      "domains": {
+        "cholec80": 178506
+      }
+    },
+    "test": {
+      "rows": 185131,
+      "unique_surgeries": 12,
+      "domains": {
+        "cholec80": 185131
+      }
+    },
+    "ood_test": {
+      "rows": 10400,
+      "unique_surgeries": 6,
+      "domains": {
+        "surgvivqa_colon": 10400
+      }
+    }
+  },
+  "per_domain_counts": {
+    "cholec80": {
+      "rows": 1088491,
+      "unique_surgeries": 62,
+      "splits": {
+        "test": 185131,
+        "train": 724854,
+        "val": 178506
+      }
+    },
+    "surgvivqa_colon": {
+      "rows": 10400,
+      "unique_surgeries": 6,
+      "splits": {
+        "ood_test": 10400
+      }
+    }
+  },
+  "question_type_distribution": {
+    "query_component": 203789,
+    "query_color": 203115,
+    "count": 199947,
+    "scene_graph_qa": 122806,
+    "exist": 112367,
+    "query_type": 105179,
+    "tool_in_phase": 67070,
+    "spatial_localization": 54924,
+    "phase_recognition": 9686,
+    "tool_count": 9608,
+    "mucosa_visibility": 600,
+    "tool_catheter_check": 600,
+    "endoscope_visibility": 600,
+    "nbi_status": 600,
+    "lighting_mode": 600,
+    "blue_dye_presence": 600,
+    "occlusion_check": 600,
+    "fluid_occlusion_level": 600,
+    "scope_motion": 600,
+    "scope_forward_motion": 600,
+    "scope_backward_motion": 600,
+    "scope_outside": 600,
+    "flush_action": 600,
+    "scope_motion_type": 600,
+    "tool_identification": 500,
+    "lesion_histology_extended": 300,
+    "lesion_size_range": 300,
+    "lesion_site": 300,
+    "lesion_screen_position": 300,
+    "lesion_motion_direction": 300
+  },
+  "dropped_invalid_rows": {
+    "total": 2780,
+    "by_dataset": {
+      "ssg_vqa": {
+        "blank_answer": 2780
+      }
+    }
+  },
+  "cholec_instance_seg_inventory": {
+    "metadata_csv": "CholecInstanceSeg/raw/cholecinstanceseg_metadata.csv",
+    "total_annotation_files": 41933,
+    "by_source_dataset": {
+      "Cholec80": 2855,
+      "CholecT50": 30998,
+      "Cholecseg8k": 8080
+    },
+    "by_native_split": {
+      "test": 10819,
+      "train": 26830,
+      "val": 4284
+    },
+    "unique_video_counts_by_source": {
+      "Cholec80": 28,
+      "CholecT50": 50,
+      "Cholecseg8k": 17
+    },
+    "video_ids_by_source": {
+      "Cholec80": [
+        "VID03",
+        "VID07",
+        "VID11",
+        "VID16",
+        "VID19",
+        "VID21",
+        "VID30",
+        "VID33",
+        "VID34",
+        "VID38",
+        "VID39",
+        "VID41",
+        "VID44",
+        "VID45",
+        "VID46",
+        "VID53",
+        "VID54",
+        "VID58",
+        "VID59",
+        "VID61",
+        "VID63",
+        "VID64",
+        "VID67",
+        "VID69",
+        "VID71",
+        "VID72",
+        "VID76",
+        "VID77"
+      ],
+      "CholecT50": [
+        "VID01",
+        "VID02",
+        "VID04",
+        "VID05",
+        "VID06",
+        "VID08",
+        "VID10",
+        "VID103",
+        "VID110",
+        "VID111",
+        "VID12",
+        "VID13",
+        "VID14",
+        "VID15",
+        "VID18",
+        "VID22",
+        "VID23",
+        "VID25",
+        "VID26",
+        "VID27",
+        "VID29",
+        "VID31",
+        "VID32",
+        "VID35",
+        "VID36",
+        "VID40",
+        "VID42",
+        "VID43",
+        "VID47",
+        "VID48",
+        "VID49",
+        "VID50",
+        "VID51",
+        "VID52",
+        "VID56",
+        "VID57",
+        "VID60",
+        "VID62",
+        "VID65",
+        "VID66",
+        "VID68",
+        "VID70",
+        "VID73",
+        "VID74",
+        "VID75",
+        "VID78",
+        "VID79",
+        "VID80",
+        "VID92",
+        "VID96"
+      ],
+      "Cholecseg8k": [
+        "VID01",
+        "VID09",
+        "VID12",
+        "VID17",
+        "VID18",
+        "VID20",
+        "VID24",
+        "VID25",
+        "VID26",
+        "VID27",
+        "VID28",
+        "VID35",
+        "VID37",
+        "VID43",
+        "VID48",
+        "VID52",
+        "VID55"
+      ]
+    },
+    "cholec80_overlap_videos_count": 80,
+    "non_cholec80_t50_videos": [
+      "VID103",
+      "VID110",
+      "VID111",
+      "VID92",
+      "VID96"
+    ]
+  },
+  "sha256": {
+    "splits_v1.json": "a28ef4212881240a9c1bad0a66b92ebb83e1498adfa9b6517405440287ea2764",
+    "manifest_vqa_v3.jsonl": "a37191b4bcd214f799aad8dbf74a358079c982eb485edb1dac4c81aa40a9409b"
+  }
+}
