@@ -1,0 +1,51 @@
+{
+  "release": "v1.0",
+  "seed": 42,
+  "split_counts": {
+    "train": 50,
+    "val": 14,
+    "test": 16
+  },
+  "trimmed_trailing_phase_rows": {
+    "video15": 1,
+    "video37": 1
+  },
+  "cvs_audit": {
+    "invalid_clock": 3,
+    "out_of_bounds": 1,
+    "overlaps_excluded": 76,
+    "accepted_rows": 492
+  },
+  "total_manifest_rows": 82739,
+  "label_distribution": {
+    "0": 71372,
+    "1": 9062,
+    "2": 2305
+  },
+  "per_split_label_distribution": {
+    "train": {
+      "0": 46200,
+      "1": 5518,
+      "2": 1429
+    },
+    "val": {
+      "0": 10060,
+      "1": 1100,
+      "2": 408
+    },
+    "test": {
+      "0": 15112,
+      "1": 2444,
+      "2": 468
+    }
+  },
+  "source_type_distribution": {
+    "explicit_zero": 62407,
+    "explicit_cvs": 11367,
+    "background_calot": 8965
+  },
+  "sha256": {
+    "splits_v1.json": "a28ef4212881240a9c1bad0a66b92ebb83e1498adfa9b6517405440287ea2764",
+    "manifest_two_structures_v1.csv": "30536b093d5dd1bfdeecaccd5978d09fec47db39a3d6eb9b0313f9f24bb98b06"
+  }
+}

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from collections.abc import Mapping
 import csv
 import datetime
 import hashlib
@@ -319,43 +320,90 @@ def trim_trailing_phase_row(phase_df: Any, n_video_frames: int) -> tuple[Any, in
 
 def build_stratified_splits(
     video_ids: list[str],
-    grade2_videos: set[str],
+    grade2_videos: set[str] | Mapping[str, int],
     train_n: int = 50,
     val_n: int = 14,
     test_n: int = 16,
     seed: int = 42,
 ) -> dict[str, list[str]]:
-    """Deterministic surgery-level stratified split balancing grade-2 CVS surgeries."""
+    """Deterministic surgery-level stratified split balancing surgery and grade-2 frame counts."""
     unique_vids = sorted(set(video_ids))
+    unique_set = set(unique_vids)
     if len(unique_vids) != train_n + val_n + test_n:
         raise ValueError(
             f"Expected {train_n + val_n + test_n} videos, got {len(unique_vids)}."
         )
 
+    if isinstance(grade2_videos, Mapping):
+        counts = {
+            v: int(c) for v, c in grade2_videos.items() if v in unique_set and int(c) > 0
+        }
+    else:
+        counts = {v: 1 for v in unique_vids if v in grade2_videos}
+
     rng = random.Random(seed)
-    pos = sorted(v for v in unique_vids if v in grade2_videos)
-    neg = sorted(v for v in unique_vids if v not in grade2_videos)
+    pos = sorted(counts.keys())
+    neg = sorted(v for v in unique_vids if v not in counts)
     rng.shuffle(pos)
+    pos.sort(key=lambda v: counts[v], reverse=True)
     rng.shuffle(neg)
 
+    quotas = {"train": train_n, "val": val_n, "test": test_n}
     total = len(unique_vids)
-    pos_val = round(len(pos) * val_n / total)
-    pos_test = round(len(pos) * test_n / total)
+    pos_val = min(val_n, round(len(pos) * val_n / total))
+    pos_test = min(test_n, round(len(pos) * test_n / total))
+    pos_train = len(pos) - pos_val - pos_test
+    if pos_train > train_n:
+        excess = pos_train - train_n
+        pos_train = train_n
+        add_test = min(excess, test_n - pos_test)
+        pos_test += add_test
+        pos_val += excess - add_test
+    elif pos_train < 0:
+        deficit = -pos_train
+        pos_train = 0
+        take_test = min(deficit, pos_test)
+        pos_test -= take_test
+        pos_val -= deficit - take_test
+    pos_quotas = {"train": pos_train, "val": pos_val, "test": pos_test}
 
-    val_set = pos[:pos_val] + neg[: val_n - pos_val]
-    test_set = pos[pos_val : pos_val + pos_test] + neg[val_n - pos_val : val_n - pos_val + (test_n - pos_test)]
-    train_set = pos[pos_val + pos_test :] + neg[val_n - pos_val + (test_n - pos_test) :]
+    total_g2_frames = sum(counts.values())
+    frame_targets = {
+        s: total_g2_frames * quotas[s] / total for s in ("train", "val", "test")
+    }
+
+    assigned: dict[str, list[str]] = {"train": [], "val": [], "test": []}
+    cur_frames: dict[str, int] = {"train": 0, "val": 0, "test": 0}
+
+    for v in pos:
+        eligible = [s for s in ("train", "val", "test") if len(assigned[s]) < pos_quotas[s]]
+        best = min(
+            eligible,
+            key=lambda s: (
+                cur_frames[s] / frame_targets[s] if frame_targets[s] > 0 else 0.0,
+                -(pos_quotas[s] - len(assigned[s])),
+                s,
+            ),
+        )
+        assigned[best].append(v)
+        cur_frames[best] += counts[v]
+
+    idx = 0
+    for s in ("val", "test", "train"):
+        need = quotas[s] - len(assigned[s])
+        assigned[s].extend(neg[idx : idx + need])
+        idx += need
+
+    train_set = assigned["train"]
+    val_set = assigned["val"]
+    test_set = assigned["test"]
 
     assert len(train_set) == train_n and len(val_set) == val_n and len(test_set) == test_n
     assert not (set(train_set) & set(val_set))
     assert not (set(train_set) & set(test_set))
     assert not (set(val_set) & set(test_set))
 
-    return {
-        "train": sorted(train_set),
-        "val": sorted(val_set),
-        "test": sorted(test_set),
-    }
+    return {s: sorted(vids) for s, vids in assigned.items()}
 
 
 def expand_cvs_records(
@@ -584,9 +632,11 @@ def main() -> None:
     norm_records = normalize_cvs_records(columns, raw_records)
 
     expanded_records, audit = expand_cvs_records(norm_records, durations_sec)
-    grade2_videos = {r["video_id"] for r in expanded_records if r["label"] == 2}
+    grade2_frame_counts = Counter(
+        str(r["video_id"]) for r in expanded_records if int(r["label"]) == 2
+    )
 
-    splits = build_stratified_splits(video_ids, grade2_videos, seed=args.seed)
+    splits = build_stratified_splits(video_ids, grade2_frame_counts, seed=args.seed)
     vid_to_split = {v: s for s, vids in splits.items() for v in vids}
 
     bg_records = sample_background_records(expanded_records, phase_by_video, seed=args.seed)
@@ -620,6 +670,10 @@ def main() -> None:
 
     label_counts = Counter(r["label"] for r in full_records)
     source_counts = Counter(r["source_type"] for r in full_records)
+    per_split_labels: dict[str, dict[int, int]] = {}
+    for sp in ("train", "val", "test"):
+        sp_counts = Counter(r["label"] for r in full_records if r["split"] == sp)
+        per_split_labels[sp] = {int(k): int(sp_counts[k]) for k in sorted(sp_counts)}
 
     summary = {
         "release": "v1.0",
@@ -629,6 +683,7 @@ def main() -> None:
         "cvs_audit": audit,
         "total_manifest_rows": len(full_records),
         "label_distribution": {int(k): int(label_counts[k]) for k in sorted(label_counts)},
+        "per_split_label_distribution": per_split_labels,
         "source_type_distribution": {str(k): int(v) for k, v in source_counts.most_common()},
         "sha256": {
             "splits_v1.json": sha256_file(splits_path),

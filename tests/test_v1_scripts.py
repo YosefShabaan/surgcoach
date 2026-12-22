@@ -185,6 +185,44 @@ def test_stratified_splits_disjoint_and_balanced() -> None:
     assert len(set(splits["test"]) & grade2) >= 5
 
 
+def test_stratified_splits_balances_grade2_frame_counts() -> None:
+    vids = [f"video{i:02d}" for i in range(1, 81)]
+    skewed_counts = [
+        394, 251, 224, 113, 104, 100, 98, 83, 82, 77,
+        70, 65, 60, 55, 50, 48, 45, 42, 40, 38,
+        35, 32, 30, 28, 25, 22, 20, 18, 17, 16,
+        16, 16, 16, 15, 14, 11,
+    ]
+    grade2_counts = {vids[i]: skewed_counts[i] for i in range(len(skewed_counts))}
+    splits = build_stratified_splits(vids, grade2_counts, train_n=50, val_n=14, test_n=16, seed=42)
+    splits_repeat = build_stratified_splits(vids, grade2_counts, train_n=50, val_n=14, test_n=16, seed=42)
+    assert splits == splits_repeat
+
+    assert {k: len(v) for k, v in splits.items()} == {"train": 50, "val": 14, "test": 16}
+    assert not (set(splits["train"]) & set(splits["val"]))
+    assert not (set(splits["train"]) & set(splits["test"]))
+    assert not (set(splits["val"]) & set(splits["test"]))
+
+    pos_set = set(grade2_counts.keys())
+    assert len(set(splits["train"]) & pos_set) == 23
+    assert len(set(splits["val"]) & pos_set) == 6
+    assert len(set(splits["test"]) & pos_set) == 7
+
+    total_g2 = sum(grade2_counts.values())
+    for sp, target_share in (("train", 50 / 80), ("val", 14 / 80), ("test", 16 / 80)):
+        sp_share = sum(grade2_counts.get(v, 0) for v in splits[sp]) / total_g2
+        assert abs(sp_share - target_share) <= 0.05
+
+    # Edge cases: 0 positive videos and all 80 videos positive
+    empty_splits = build_stratified_splits(vids, {}, train_n=50, val_n=14, test_n=16, seed=42)
+    assert {k: len(v) for k, v in empty_splits.items()} == {"train": 50, "val": 14, "test": 16}
+
+    all_pos = {v: (i % 5 + 1) * 10 for i, v in enumerate(vids)}
+    all_pos_splits = build_stratified_splits(vids, all_pos, train_n=50, val_n=14, test_n=16, seed=42)
+    assert {k: len(v) for k, v in all_pos_splits.items()} == {"train": 50, "val": 14, "test": 16}
+    assert set(all_pos_splits["train"]) | set(all_pos_splits["val"]) | set(all_pos_splits["test"]) == set(vids)
+
+
 def test_expand_cvs_excludes_invalid_and_overlaps() -> None:
     cvs_rows = [
         {"video_id": "video01", "start_sec": "00:10", "end_sec": "00:12", "two_structures": 2},
