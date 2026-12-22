@@ -22,25 +22,22 @@ Check the live issues, PRs and handoff before starting. The public baseline is `
 
 - [PR #41](https://github.com/YosefShabaan/surgcoach/pull/41) contains the S51 digest checker and S53 evidence proposal. Reuse that work. The checker compares the supplied list, so verify completeness against the pinned inventory separately. No scientific decision has been made.
 - [PR #42](https://github.com/YosefShabaan/surgcoach/pull/42) contains the R11 contract and [PR #43](https://github.com/YosefShabaan/surgcoach/pull/43) the S52 public summary.
-- Synthetic work under review: [#44](https://github.com/YosefShabaan/surgcoach/pull/44) S54, [#45](https://github.com/YosefShabaan/surgcoach/pull/45) K01 and K03, [#46](https://github.com/YosefShabaan/surgcoach/pull/46) M04, [#47](https://github.com/YosefShabaan/surgcoach/pull/47) X05. Extend these. Do not write them again.
+- Synthetic work under review: [#44](https://github.com/YosefShabaan/surgcoach/pull/44) S54, [#45](https://github.com/YosefShabaan/surgcoach/pull/45) K01 and K03, [#46](https://github.com/YosefShabaan/surgcoach/pull/46) M04, [#47](https://github.com/YosefShabaan/surgcoach/pull/47) X05, [#48](https://github.com/YosefShabaan/surgcoach/pull/48) X01 and X02, [#49](https://github.com/YosefShabaan/surgcoach/pull/49) M08, [#50](https://github.com/YosefShabaan/surgcoach/pull/50) X04, [#51](https://github.com/YosefShabaan/surgcoach/pull/51) R12, R14 and K04 tools. Extend these. Do not write them again.
 
 ## Ready now
 
 | Priority | Task | First deliverable |
 | --- | --- | --- |
-| 1 | Review of open work | Review #41 to #47. All are independent of each other |
-| 2 | M08 | CholeCANE external evaluation protocol |
-| 3 | X01 | Question variant and provenance audit |
-| 4 | X02 synthetic part | Isolation tests for evidence, answers and duplicates |
-| 5 | X04 plan, X06 synthetic part | Geometry check plan and input pipeline fixtures |
-| 6 | R12, R14, K04 tooling | Review form, class support and two-build comparison on synthetic rows |
+| 1 | Review of open work | Review #41 to #51. They merge together without conflicts |
+| 2 | M01, M02, M06 public part | Compare published partitions and look for an independent timing source |
 
 ## Other work
 
 | State | Tasks | Reason |
 | --- | --- | --- |
 | RESEARCH_REQUIRED | M01, M02, M06 | Compare published partitions and seek an independent timing source. Conclusions need authorized rows. |
-| WAITING_FOR_ACCESS | X04 overlays, X09 | Need source images or the full motion archives. |
+| WAITING_FOR_ACCESS | X01 audit, X04 overlays, M08 coverage, X09 | Tools exist for the first three. They need source rows, images or the full motion archives. |
+| WAITING_FOR_OWNER_DECISION | X06, M08 measures | AI2 chooses the question representation and tokenizer. AI3 accepts the external measures. |
 | BLOCKED_BY_DEPENDENCY | M03, M05, M07, X03, X07, X08 | See the data plan. Synthetic fixtures may be prepared. |
 
 Update a row when evidence changes. Remove it when the task is COMPLETED.
