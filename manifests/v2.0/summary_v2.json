@@ -1,0 +1,173 @@
+{
+  "release": "v2.0",
+  "anchored_to": "manifests/v1.0/splits_v1.json",
+  "v1_splits_sha256": "a28ef4212881240a9c1bad0a66b92ebb83e1498adfa9b6517405440287ea2764",
+  "vocabularies": {
+    "phases": [
+      "Preparation",
+      "CalotTriangleDissection",
+      "ClippingCutting",
+      "GallbladderDissection",
+      "GallbladderPackaging",
+      "CleaningCoagulation",
+      "GallbladderRetraction"
+    ],
+    "tools": [
+      "Grasper",
+      "Bipolar",
+      "Hook",
+      "Scissors",
+      "Clipper",
+      "Irrigator",
+      "SpecimenBag"
+    ],
+    "actions": [
+      "Dissecting",
+      "Exposing",
+      "Cutting",
+      "Suctioning_Irrigating",
+      "Coagulating",
+      "Clipping_Unclipping",
+      "Idle"
+    ],
+    "raw_to_canonical_action_id": {
+      "0:Dissecting": 0,
+      "1:Exposing": 1,
+      "2:Cutting": 2,
+      "3:Suctioning_Irrigating": 3,
+      "5:Coagulating": 4,
+      "6:Clipping_Unclipping": 5,
+      "7:Idle": 6
+    },
+    "num_cvs_classes": 3,
+    "num_triplets": 100
+  },
+  "total_rows": 252389,
+  "total_surgeries": 115,
+  "per_split_counts": {
+    "train": {
+      "rows": 126296,
+      "surgeries": 55,
+      "domains": {
+        "cholec80": 118481,
+        "cholect50_extra": 7815
+      }
+    },
+    "val": {
+      "rows": 30040,
+      "surgeries": 14,
+      "domains": {
+        "cholec80": 30040
+      }
+    },
+    "test": {
+      "rows": 36057,
+      "surgeries": 16,
+      "domains": {
+        "cholec80": 36057
+      }
+    },
+    "ood_test": {
+      "rows": 59996,
+      "surgeries": 30,
+      "domains": {
+        "cholecane_tw": 59996
+      }
+    }
+  },
+  "per_domain_counts": {
+    "cholec80": {
+      "rows": 184578,
+      "surgeries": 80,
+      "splits": {
+        "test": 36057,
+        "train": 118481,
+        "val": 30040
+      }
+    },
+    "cholect50_extra": {
+      "rows": 7815,
+      "surgeries": 5,
+      "splits": {
+        "train": 7815
+      }
+    },
+    "cholecane_tw": {
+      "rows": 59996,
+      "surgeries": 30,
+      "splits": {
+        "ood_test": 59996
+      }
+    }
+  },
+  "task_coverage": {
+    "global": {
+      "has_phase": 184578,
+      "has_tools": 184498,
+      "has_cvs": 82739,
+      "has_triplets": 88160,
+      "has_action": 132682
+    },
+    "per_split": {
+      "train": {
+        "has_phase": 118481,
+        "has_tools": 118431,
+        "has_cvs": 53147,
+        "has_triplets": 61406,
+        "has_action": 45643
+      },
+      "val": {
+        "has_phase": 30040,
+        "has_tools": 30026,
+        "has_cvs": 11568,
+        "has_triplets": 13875,
+        "has_action": 10886
+      },
+      "test": {
+        "has_phase": 36057,
+        "has_tools": 36041,
+        "has_cvs": 18024,
+        "has_triplets": 12879,
+        "has_action": 16157
+      },
+      "ood_test": {
+        "has_phase": 0,
+        "has_tools": 0,
+        "has_cvs": 0,
+        "has_triplets": 0,
+        "has_action": 59996
+      }
+    }
+  },
+  "excluded": {
+    "cholect50_vid56_rows": 1837,
+    "cholect50_vid56_black_keys": 136,
+    "cholect50_black_keys_total_non_vid56": 2759,
+    "cholect50_black_frames_dropped_extra": 1042,
+    "cholect50_black_keys_masked_cholec80": 1717,
+    "cholect50_black_observed_triplets_masked_cholec80": 68,
+    "cholect50_extra_unassigned_rows": 1517,
+    "cholect50_shared_unassigned_rows": 6590,
+    "cross_choleact_internal_gap_seconds": 81,
+    "cross_choleact_internal_gaps_by_action": {
+      "Clutching": 41,
+      "Gauze_wiping": 40
+    },
+    "cross_choleact_gap_affected_videos": [
+      "video02",
+      "video11",
+      "video52",
+      "video53",
+      "video62",
+      "video68"
+    ],
+    "trimmed_trailing_phase_rows": {
+      "video15": 1,
+      "video37": 1
+    }
+  },
+  "sha256": {
+    "splits_v1.json": "a28ef4212881240a9c1bad0a66b92ebb83e1498adfa9b6517405440287ea2764",
+    "manifest_multitask_v2.csv": "57db7e08585320846983cb03ac592528891d06ee8f2a72342db459e26676f84c"
+  }
+}
