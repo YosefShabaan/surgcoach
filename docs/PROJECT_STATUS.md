@@ -26,6 +26,10 @@
 
 The [first review queue](DATA_PLAN.md) and cache preflight can move forward independently of V2. No model training, evaluation or clinical validation is claimed. This public record deliberately excludes the private working log and per-case materials.
 
+## Current engineering workflow
+
+The [Antigravity guide](ANTIGRAVITY.md#model-setup) records the recommended model roles, a read-only starting prompt and a separate review step. It does not establish any local client settings, new candidate verification or data approval.
+
 ## Latest verification
 
 The local plan 1.8 check passed all eight documentation tests. The full public suite had 30 passes and the same single spreadsheet fixture failure as the base. The public 1.7 runtime and setup checks gave 27 passes and one inherited spreadsheet fixture failure locally and in an isolated Antigravity rerun. The separate private candidate gave 50 passes. No independent private-input reconciliation was performed in those runs. The [1.8 data register](DATA_PLAN.md) distinguishes native-source loader work, external evaluation and deferred expansions. The [integration matrix](datasets/DATA_INTEGRATION.md#cross-source-mapping-matrix) identifies the conditions for each join.

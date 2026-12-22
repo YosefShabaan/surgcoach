@@ -6,6 +6,10 @@ Plan 1.8 · 22 December 2026 · [Live status](PROJECT_STATUS.md) · [Current wor
 
 A reviewer replays a recorded procedure at 1×. The system uses only evidence already shown, estimates the ordinal Two Structures criterion and proposes a time-stamped review card. The reviewer opens the corresponding clip independently. Missing evidence yields an unavailable state. This is a graduation project for recorded-video review. No clinical deployment, autonomous action or certification of safety is in scope.
 
+## Engineering workflow
+
+Use the [Antigravity model setup](ANTIGRAVITY.md#model-setup) and [handoff procedure](ANTIGRAVITY.md#handoff) for planning, implementation and technical review. The team retains the gate decisions. The [replay architecture](ARCHITECTURE.md) specifies the predictors used in the recorded-video experiments.
+
 ## How the work fits together
 
 The [data plan](DATA_PLAN.md) breaks down data readiness into 32 issues. The 36 product tasks below are the parent engineering map. Do not add both counts to estimate progress. G0 can advance on synthetic fixtures during human review. G1 is the critical path for real-data trials. V2 alignment and V3 retrieval have separate decisions.
