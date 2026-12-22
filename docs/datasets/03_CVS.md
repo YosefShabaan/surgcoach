@@ -30,6 +30,15 @@ The original workbook has 572 segments. Retain source digest, sheet and row, ope
 - Use zero-based inclusive start and exclusive stop. Workbook end-inclusive sampling gives 2,732 anchors. Stopping before first clipping/cutting gives 2,658. A qualified reviewer must adjudicate the 74-anchor difference in 12 segments. Never feed future phase labels into replay.
 - The [candidate approval reader](../REVIEW_BASELINE.md) accepted boolean-only, contradictory and stale-source synthetic decisions with unknown visibility. Keep it disabled for real supervision.
 
+## Prepared review tools
+
+Tested on synthetic rows. They prepare and count human decisions and make none.
+
+- `surgcoach.data.review_support` selects the six-segment pilot, writes forms without grade or operation, compares two reviews and measures support per grade. Set the minimum number of operations before looking at the count. Keep the linkage private.
+- `surgcoach.data.build_check` compares two clean builds by bytes. `trace_supervision` gives each supervised row one status against approved and blocked intervals. A release needs only `traced` and `background` rows.
+
+The current V1 manifest names its label origin `source_type` with other values. K04 must write an explicit `label_source` column, `reviewed_segment` or `background`. Do not rename the old column.
+
 ## Remaining work and dependencies
 
 - [ ] [S53 #6](https://github.com/YosefShabaan/surgcoach/issues/6) · Appoint an independent qualified reviewer and an adjudicator or preserve the hold.
@@ -41,15 +50,6 @@ The original workbook has 572 segments. Retain source digest, sheet and row, ope
 - [ ] [R15 #13](https://github.com/YosefShabaan/surgcoach/issues/13) · Apply the frozen rule to a distinct permitted validation queue.
 - [ ] [K04 #17](https://github.com/YosefShabaan/surgcoach/issues/17) · Build twice in fresh destinations. Compare digests, masks, provenance and counts.
 - [ ] [K05 #18](https://github.com/YosefShabaan/surgcoach/issues/18) · Record a scoped decision for the first trial. Keep test sealed.
-
-## Prepared review tools
-
-Tested on synthetic rows. They prepare and count human decisions and make none.
-
-- `surgcoach.data.review_support` selects the six-segment pilot, writes forms without grade or operation, compares two reviews and measures support per grade. Set the minimum number of operations before looking at the count. Keep the linkage private.
-- `surgcoach.data.build_check` compares two clean builds by bytes. `trace_supervision` gives each supervised row one status against approved and blocked intervals. A release needs only `traced` and `background` rows.
-
-The current V1 manifest names its label origin `source_type` with other values. K04 must write an explicit `label_source` column, `reviewed_segment` or `background`. Do not rename the old column.
 
 ## Validation and definition of done
 
