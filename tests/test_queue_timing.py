@@ -12,7 +12,7 @@ def audit(rows, **changes):
 
 
 def test_frame_exact_cut_against_enumeration():
-    for start, end in [(0, 0), (1, 5), (3, 3)]:
+    for start, end in [(0, 1), (1, 5), (3, 4)]:
         frames = range(start * 25, end * 25 + 1, 25)
         for cut in range(0, 153):
             result = audit([Interval("alpha", "a", start, end)],
@@ -59,3 +59,32 @@ def test_incomplete_or_unauthorized_inputs(changes):
 def test_duplicate_keys_cannot_overwrite():
     with pytest.raises(ValueError):
         audit([Interval("alpha", "a", 0, 1), Interval("alpha", "a", 3, 4)])
+
+
+def test_out_of_recording_end_cannot_dispute_neighbours():
+    rows = [Interval("alpha", "typo", 1, 900), Interval("alpha", "a", 0, 1), Interval("alpha", "b", 2, 3)]
+    options = dict(proposed={("alpha", "a"), ("alpha", "b")}, first_clipping_frame={"alpha": 1000})
+    assert audit(rows, **options)["overlap"] == 2
+    fixed = audit(rows, **options, recording_frames={"alpha": 1000})
+    assert (fixed["overlap"], fixed["compared"]) == (0, 2)
+    edge = dict(first_clipping_frame={"alpha": 1000}, recording_frames={"alpha": 76})
+    assert audit([Interval("alpha", "a", 1, 3)], **edge)["compared"] == 1
+    assert audit([Interval("alpha", "a", 1, 4)], **edge)["invalid"] == 1
+    for bad in ({}, {"alpha": 0}, {"alpha": 10.0}):
+        with pytest.raises(ValueError):
+            audit([Interval("alpha", "a", 0, 1)], recording_frames=bad)
+
+
+def test_zero_length_row_is_invalid_as_in_the_ledger():
+    from surgcoach.data.source_ledger import SourceRow, classify_rows
+    rows = [Interval("alpha", "a", 0, 2), Interval("alpha", "empty", 1, 1)]
+    result = audit(rows, proposed={("alpha", "a")}, first_clipping_frame={"alpha": 1000})
+    assert (result["compared"], result["overlap"]) == (1, 0)
+    ledger = classify_rows([SourceRow(r.parent, r.segment, r.start_second, r.end_second, False) for r in rows],
+                           recording_frames={"alpha": 1000}, held_parents=set())
+    assert ledger == {("alpha", "a"): "pending", ("alpha", "empty"): "invalid"}
+
+
+def test_end_on_the_first_missing_frame_is_outside():
+    options = dict(first_clipping_frame={"alpha": 1000}, recording_frames={"alpha": 75})
+    assert audit([Interval("alpha", "a", 1, 3)], **options)["invalid"] == 1
