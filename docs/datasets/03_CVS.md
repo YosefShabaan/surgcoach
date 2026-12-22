@@ -1,0 +1,52 @@
+# 03 · Cholec80-CVS
+
+[Data plan 1.8](../DATA_PLAN.md) · [Issue register](../DATA_PLAN.md#task-register) · [Current sprint](../SPRINT_CURRENT.md)
+
+**Readiness** · P0 · Zero real rows approved for training or evaluation.
+
+**Purpose** · Provide an ordinal Two Structures grade at segment level. Preserve the Cystic Plate and Hepatocystic Triangle observations without projecting a segment score onto every image.
+
+## Inputs and evidence
+
+The original workbook has 572 segments. Retain source digest, sheet and row, operation, raw clock fields, criteria, total, segment ID, bounds and decision provenance. Keep human review records separate from model inputs.
+
+**Evidence trail** · Notebook 03, sections 05–10, the source ledger, the V1.1 candidate summary and the independent queue reconciliation. The private records hold source identifiers and per-case decisions. Counts below reflect saved checks unless explicitly described as a proposal.
+
+## Completed checks
+
+| Unit | Result | Interpretation |
+| --- | --- | --- |
+| Ledger | 572 = 5 invalid clocks + 76 overlaps + 3 surgery holds + 206 all-zero skipped + 42 explicit criterion zeros + 240 positive criterion grades. | 84 held, 206 skipped and 282 pending across 67 operations. |
+| Conflicts | 2,092 contested seconds in the candidate ledger, 561 with grade disagreement. | A separate source-position audit found 6,632 disputed frame positions in a major conflict. Do not add frames and seconds together. |
+| Historical leakage | 601 of 6,143 training background seconds were inside held overlaps. 200 also intersected a positive source segment. | All 601 left background in the local candidate. V2.1 masks their CVS target. |
+| Zero provenance | 38,099 of 40,057 historical train explicit zeros came from skipped all-zero source rows. | Observation only. An explicit criterion zero with another positive criterion is a different category. |
+| Candidate release | 82,739 original rows minus 2,784 removed plus 1,704 added gives 81,659 rows. | 52,120 train, 11,515 validation and 18,024 test inventory rows. Zero eligible. |
+
+## Cleaning decisions and open risks
+
+- Do not reverse a malformed clock, let a later source row win a conflict, infer an annotator ID or overwrite the source. Keep the reversed interval, its 14 timing-context deferrals, 14 conflicting source rows spanning ten ranges in another operation, and isolated endpoint disputes in private ledgers.
+- The historical 146 proposals intersect 179 frozen-training candidates at 83. Nine historical proposals are validation, 54 test. Defer 14 of 83 for timing concerns. The resulting 69 candidates cover 20 operations. The other 96 of 179 require an exposure audit before any expansion.
+- Observed grades 0/1/2 span 6/46/17 segments from 3/19/12 operations. The parent counts overlap. The legacy span covers 65,082 frames, roughly 43 minutes of continuous playback before adjudication.
+- Use zero-based inclusive start and exclusive stop. Workbook end-inclusive sampling gives 2,732 anchors. Stopping before first clipping/cutting gives 2,658. A qualified reviewer must adjudicate the 74-anchor difference in 12 segments. Never feed future phase labels into replay.
+- The [candidate approval reader](../REVIEW_BASELINE.md) accepted boolean-only, contradictory and stale-source synthetic decisions with unknown visibility. Keep it disabled for real supervision.
+
+## Remaining work and dependencies
+
+- [ ] [S53 #6](https://github.com/YosefShabaan/surgcoach/issues/6) · Appoint an independent qualified reviewer and an adjudicator or preserve the hold.
+- [ ] [S54 #7](https://github.com/YosefShabaan/surgcoach/issues/7) · Rebuild the restricted queue and compare source, phase and release keys by digest.
+- [ ] [R11 #9](https://github.com/YosefShabaan/surgcoach/issues/9) · Require a trusted decision, reviewer, protocol, date, visibility, source, parent, bounds, split and authorized use. Reject invalid rows before output.
+- [ ] [R12 #10](https://github.com/YosefShabaan/surgcoach/issues/10) · Pilot six segments across six operations, two of each observed grade and two affected endpoints. Blind the initial assessment.
+- [ ] [R13 #11](https://github.com/YosefShabaan/surgcoach/issues/11) · Review 63 more after policy freeze. Route disagreement to adjudication or hold. Revisit earlier decisions after a rule change.
+- [ ] [R14 #12](https://github.com/YosefShabaan/surgcoach/issues/12) · Measure per-operation class support and leave-one-surgery-out sensitivity.
+- [ ] [R15 #13](https://github.com/YosefShabaan/surgcoach/issues/13) · Apply the frozen rule to a distinct permitted validation queue.
+- [ ] [K04 #17](https://github.com/YosefShabaan/surgcoach/issues/17) · Build twice in fresh destinations. Compare digests, masks, provenance and counts.
+- [ ] [K05 #18](https://github.com/YosefShabaan/surgcoach/issues/18) · Record a scoped decision for the first trial. Keep test sealed.
+
+## Validation and definition of done
+
+- Reject conflicting, incomplete, wrong-digest, out-of-range and wrong-use inputs. A synthetic approved control may activate only its authorized split. No decision must mean no supervision.
+- Reconcile all dispositions. Require zero unauthorized loss rows, zero held background re-entry, explicit unassessable images and a defensible evaluation denominator.
+
+**Release decision** · No automatic approval. If a class disappears or coverage is insufficient, document a hold and expand only within permitted training operations.
+
+**Next action** · AI1 and AI3 with the independent reviewer — Arrange reviewer capacity and design the rejection matrix before passing real decisions.

@@ -2,12 +2,12 @@
 
 Open the repository root containing [AGENTS.md](../AGENTS.md) and `.agents/skills/`. Check the revision before work. The public project and the separate combined test export have different files. Keep a private export outside any public working tree. Do not upload private inputs to a cloud agent.
 
-## First task
+## Resume the first task
 
-Start a new conversation with the following bounded prompt. The goal is evidence for [S51](https://github.com/YosefShabaan/surgcoach/issues/4) and a proposal for [R11](https://github.com/YosefShabaan/surgcoach/issues/9).
+S51 remains open for private evidence. The public baseline was checked under 1.7. For a fresh public check, use the bounded prompt below. If the slash command is unavailable, explicitly read the matching SKILL.md file. The goal is evidence for [S51](https://github.com/YosefShabaan/surgcoach/issues/4) and a proposal for [R11](https://github.com/YosefShabaan/surgcoach/issues/9).
 
 ```text
-/surgcoach-context Start S51. Read the public project status, current sprint and baseline review.
+/surgcoach-context Start S51. Read the public project status, current sprint, DATA_PLAN.md and the applicable docs/datasets guide. Check REVIEW_BASELINE.md and distinguish new setup tests from the original baseline.
 Identify this revision and current blockers. Then, without editing tracked files,
 run the project setup checks and the available repository tests in this tree.
 Report exact outcomes including skips and inherited failures. Distinguish main

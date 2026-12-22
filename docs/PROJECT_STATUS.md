@@ -1,13 +1,13 @@
 # SurgCoach status | 22 December 2026
 
-**Continue to hold real training, evaluation and joint calibration.** The next task is [S51](https://github.com/YosefShabaan/surgcoach/issues/4). Read [the sprint](SPRINT_CURRENT.md) before starting. Counts below are snapshots, not a percentage of the product.
+**Continue to hold real training, evaluation and joint calibration.** Start [S51](https://github.com/YosefShabaan/surgcoach/issues/4) and [S53](https://github.com/YosefShabaan/surgcoach/issues/6) in parallel. Read [the sprint](SPRINT_CURRENT.md) before starting. Counts below are snapshots, not a percentage of the product.
 
 ## Scope completed
 
 | Data sprint | State | Evidence and limits |
 | --- | --- | --- |
 | 1 · Notebook inventory | Complete within scope | Eleven numbered notebooks across six folders. Inventory preserved 251 original cells and 72 outputs. |
-| 2 · Video and tools | Complete within scope | 80 recordings indexed. Two holds remain. Timestamp coverage and pixel coverage are different checks. |
+| 2 · Video and tools | Complete within scope | 80/80 recordings indexed and decoded through the final frame. Visual review was sampled. Two holds remain. |
 | 3 · Segment accounting | Complete within scope | All 572 source rows have engineering dispositions. No human visibility decision is implied. |
 | 4 · Timing probes | Complete within scope | Limited full-resolution matches and action-history gap counts recorded. No universal correction approved. |
 | 5 · Identity and decisions | In progress | Local candidate code and independent review proposals exist. Source scope, human review and integration are pending. |
@@ -22,6 +22,10 @@
 | V1.1 local candidate | Prior reconstruction yielded 81,659 rows and zero eligible real targets. The review gate still needs hardening. |
 | V2.1 local candidate | Prior reconstruction yielded 252,389 rows across 115 identifiers. No active CVS supervision or joint eligibility. |
 | V3.1 local candidate | Synthetic isolation verified. Historical retrieval evaluation abstained on 300 of 300 queries because of disallowed origins. Real utility is unmeasured. |
-| Sprint 0 | Public planning documents, 25 linked issues and workspace skills. The [engineering review](REVIEW_BASELINE.md) separates local checks from reported results. |
+| Sprint 0 and plan 1.8 | Public planning documents, 32 linked issues and nine workspace skills. The [engineering review](REVIEW_BASELINE.md) separates local checks from reported results. |
 
 The [first review queue](DATA_PLAN.md) and cache preflight can move forward independently of V2. No model training, evaluation or clinical validation is claimed. This public record deliberately excludes the private working log and per-case materials.
+
+## Latest verification
+
+The local plan 1.8 check passed all eight documentation tests. The full public suite had 30 passes and the same single spreadsheet fixture failure as the base. The public 1.7 runtime and setup checks gave 27 passes and one inherited spreadsheet fixture failure locally and in an isolated Antigravity rerun. The separate private candidate gave 50 passes. No independent private-input reconciliation was performed in those runs. The [1.8 data register](DATA_PLAN.md) distinguishes native-source loader work, external evaluation and deferred expansions. The [integration matrix](datasets/DATA_INTEGRATION.md#cross-source-mapping-matrix) identifies the conditions for each join.
