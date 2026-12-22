@@ -25,7 +25,7 @@ This is a planning window from team availability. Day ten is a review point. Mod
 | Days 8–10 | AI3 leads [R14 #12](https://github.com/YosefShabaan/surgcoach/issues/12). AI1 prepares [R15 #13](https://github.com/YosefShabaan/surgcoach/issues/13) after policy lock. | Recheck provenance, failure behavior and remaining gaps. | Coverage and validation decision with owners and next dates. |
 | After gates | AI1 prepares [K04 #17](https://github.com/YosefShabaan/surgcoach/issues/17). AI3 reviews [K05 #18](https://github.com/YosefShabaan/surgcoach/issues/18). | Independently replay two builds before any trial. | Recorded scope for a limited experiment or a hold with remediation. |
 
-After the pilot estimate the remaining reviewer days as (63 × measured mean minutes + expected adjudication and setup minutes) / available reviewer minutes per day. Revisit the pilot if the decision rule changes. If a reviewer is unavailable, continue only independent engineering work.
+After the pilot estimate the remaining reviewer days as (63 × measured mean minutes + expected adjudication and setup minutes) / available reviewer minutes per day. Revisit the pilot if the decision rule changes. If a reviewer is unavailable, continue the READY rows in [the blocker register](BLOCKER_REGISTER.md).
 
 ## Roles and handoff
 
@@ -33,7 +33,7 @@ After the pilot estimate the remaining reviewer days as (63 × measured mean min
 - SW1 owns the clock, decoding and cache. SW2 owns session events and policy. SW3 owns the interface and end-to-end testing. The qualified reviewer decides visibility and ambiguous limits.
 - S52 maps to D01, S53 to Q00, R11–R15 to D02 and D03, K01–K05 to V01b, A00, Q04a and the A01 decision. See [the product map](MASTER_PLAN.md).
 
-Keep blocked tasks open. A completed code review does not imply label approval. Account assignments require a confirmed team mapping.
+Keep blocked tasks open and record them in the register. A completed code review does not imply label approval. Account assignments require a confirmed team mapping.
 
 ## Plan 1.8 dependency changes
 

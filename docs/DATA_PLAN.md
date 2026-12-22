@@ -6,6 +6,8 @@
 
 ## Engineering support
 
+The register below lists what each task needs to finish. [The blocker register](BLOCKER_REGISTER.md) lists what can start now. A dependency blocks completion and real use. It does not block research, tooling or synthetic tests.
+
 Use [Carbon High for planning and Helium High for execution](ANTIGRAVITY.md#model-setup). Ask Neon Extra to review critical changes in a separate read-only conversation. Start with the [public S51 check](ANTIGRAVITY.md#first-prompt). Follow the [issue-by-issue guide](ANTIGRAVITY.md#work-by-issue) for later handoffs. The assigned people retain responsibility for evidence, authorization and release decisions.
 
 ## Changes since 1.7

@@ -13,7 +13,7 @@ These are our engineering defaults for this sprint. They do not select a predict
 | When | Select | Deliverable |
 | --- | --- | --- |
 | Scope the issue and review the design | **Gemini Carbon High** as planner | Identify prerequisites, affected files, failure cases, acceptance checks and reasons to stop. |
-| Inspect a checkout or implement a scoped change | **Gemini Helium High** as executor | Capture the environment and run the checks. Edit only during a separately scoped implementation task. Use Medium for routine summaries if available. |
+| Inspect a checkout or implement a scoped change | **Gemini Helium High** as executor | Capture the environment and run the checks. Edit only during a separately scoped implementation task. Use Medium for routine summaries if available. Roles are defined in [the policy](AUTONOMOUS_EXECUTION.md#roles). |
 | Check high-risk changes after execution | **Gemini Neon Extra** in a fresh read-only conversation | Verify actual evidence against the issue. Challenge leakage, time and release assumptions. Use Neon High if Extra is unavailable. |
 | Decide next steps | Project lead, optionally assisted by Astra outside Antigravity | Review a sanitized handoff. The qualified reviewer retains the timing and visibility decisions. No model may grant approval or sign off a release. |
 
@@ -54,7 +54,7 @@ evaluation, pushes, issue closure or merges. Stop after the report.
 | Separate combined candidate | 50 passes in the earlier isolated run. This result belongs to the private snapshot. Never copy it over the checkout or use its count as the target for `main`. |
 | Outstanding S51 evidence | An independent operator in an authorized private workspace must verify the handoff inventory, synthetic proofs, review guard, candidate suite, five pinned inputs and outputs of V1.1 and V2.1. Use that export's `START_HERE.md`. Keep identifiers, hashes of sensitive files and raw evidence private. |
 
-**Stop rule** · A public check can finish while S51 remains open. If a new failure appears, record the failing test, revision, environment and smallest reproduction. Separate the original workbook fixture issue from any regression. If the private snapshot is missing, report the gap and continue only independent preparation. Never upload a private export to a cloud agent.
+**Continue rule** · A public check can finish while S51 remains open. Isolate what is missing and continue under [the execution policy](AUTONOMOUS_EXECUTION.md). If a new failure appears, record the failing test, revision, environment and smallest reproduction. Separate the original workbook fixture issue from any regression. If the private snapshot is missing, record the gap and continue every task that does not need it. Never upload a private export to a cloud agent.
 
 ## Work by issue
 
@@ -72,9 +72,22 @@ Human roles and full dependencies live in the [task register](DATA_PLAN.md#task-
 
 ## Follow-up prompts
 
+### Continue the project
+
+Use this for a normal working session. The first prompt above is only for a new or changed baseline.
+
+```text
+/surgcoach-context Continue SurgCoach under docs/AUTONOMOUS_EXECUTION.md.
+Take the highest-priority READY task in docs/BLOCKER_REGISTER.md that nobody
+has claimed. Research before asking. Isolate blocked work and continue.
+Stop at the session limits, then update CURRENT_TASK.md and SESSION_HANDOFF.md.
+Keep every invariant in AGENTS.md. No real label approvals, training,
+evaluation or merges. Report in Egyptian Arabic with evidence.
+```
+
 ### Plan a change with Carbon
 
-Use this for a proposal while dependencies are open. Implement only after confirming the intended source tree and prerequisites. The approval reader described in the [engineering review](REVIEW_BASELINE.md) was observed on the candidate.
+Use this for a proposal while dependencies are open. The synthetic contract can be implemented now. Connect it to a candidate only after confirming the source tree and prerequisites. The approval reader described in the [engineering review](REVIEW_BASELINE.md) was observed on the candidate.
 
 ```text
 /plan Prepare the R11 contract proposal only. Check #9, its prerequisites
@@ -88,12 +101,12 @@ State the target tree, unresolved dependencies and rollback. No edits or data ac
 
 ### Implement one approved change with Helium
 
-Replace bracketed fields with the accepted scope before use. Skip `/goal` if prerequisites are open or the scope is uncertain.
+Replace bracketed fields before use. Category A work needs no separate approval. For categories B to D, use the accepted decision.
 
 ```text
 /goal Implement [issue] on [verified base and branch] within [allowed files].
-Check AGENTS.md and the linked dependencies. If anything is missing, report
-BLOCKED and stop without edits. Use synthetic fixtures only. Run focused
+Check AGENTS.md and the linked dependencies. If an input is missing, record
+the blocker, complete the parts that do not need it and report the rest. Use synthetic fixtures only. Run focused
 and full tests, compare failures to the base and inspect the diff.
 Return changed paths, test evidence, risks and rollback. Stop at a local diff.
 No real data, approvals, training, push, PR, merge or issue closure.

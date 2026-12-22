@@ -19,6 +19,7 @@ Use the date, issue, decision, supporting evidence, impact, owner and reopening 
 - D10 · AI1 tracks 32 distinct work items. Add native-source parity before M05 and verify the QA input path before X03. CholeCANE and SurgViVQA require separate external protocols. These changes do not block V1.
 
 - D11 · Use [the Antigravity guide](ANTIGRAVITY.md#model-setup) for engineering model selection. Separate planning, execution and technical review so a second conversation can check high-risk changes. The project lead can change the pairing if access, quota or the task changes. This decision leaves the data gates and predictor comparison intact.
+- D12 · Proposed, pending the project lead's approval of this PR. Agents work under [the execution policy](AUTONOMOUS_EXECUTION.md). Dependencies block completion and real use, and no longer block preparation, research or synthetic tests. The data gates, frozen split, sealed test and human approvals are unchanged. Reopen if parallel work causes conflicts or an agent crosses a gate.
 
 ## Replanning
 

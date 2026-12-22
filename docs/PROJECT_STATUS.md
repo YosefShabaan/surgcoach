@@ -28,6 +28,8 @@ The [first review queue](DATA_PLAN.md) and cache preflight can move forward inde
 
 ## Current engineering workflow
 
+[The execution policy](AUTONOMOUS_EXECUTION.md) sets how agents choose and escalate work. [The blocker register](BLOCKER_REGISTER.md) holds the current state of each task.
+
 The [Antigravity guide](ANTIGRAVITY.md#model-setup) records the recommended model roles, a read-only starting prompt and a separate review step. It does not establish any local client settings, new candidate verification or data approval.
 
 ## Latest verification
