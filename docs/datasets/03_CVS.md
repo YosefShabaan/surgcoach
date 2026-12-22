@@ -42,6 +42,8 @@ The original workbook has 572 segments. Retain source digest, sheet and row, ope
 - [ ] [K04 #17](https://github.com/YosefShabaan/surgcoach/issues/17) · Build twice in fresh destinations. Compare digests, masks, provenance and counts.
 - [ ] [K05 #18](https://github.com/YosefShabaan/surgcoach/issues/18) · Record a scoped decision for the first trial. Keep test sealed.
 
+The [S51 and S53 evidence review](../research/S51_S53_EVIDENCE.md) proposes a narrower human review and a source-based endpoint. It awaits the project lead's decision and changes no gate.
+
 ## Validation and definition of done
 
 - Reject conflicting, incomplete, wrong-digest, out-of-range and wrong-use inputs. A synthetic approved control may activate only its authorized split. No decision must mean no supervision.
