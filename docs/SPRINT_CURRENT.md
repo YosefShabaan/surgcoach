@@ -1,6 +1,6 @@
 # Current sprint | First independent review
 
-**Start with [S51 #4](https://github.com/YosefShabaan/surgcoach/issues/4) and [S53 #6](https://github.com/YosefShabaan/surgcoach/issues/6).** The repository setup supports the existing data sprints. It does not reset them. Data Sprint 5 is active. Small Sprint 6 checks can run alongside it. [All 25 work items](DATA_PLAN.md#task-register) · [Live issues](https://github.com/YosefShabaan/surgcoach/issues)
+**Start with [S51 #4](https://github.com/YosefShabaan/surgcoach/issues/4) and [S53 #6](https://github.com/YosefShabaan/surgcoach/issues/6).** The repository setup supports the existing data sprints. It does not reset them. Data Sprint 5 is active. Small Sprint 6 checks can run alongside it. [All 32 work items](DATA_PLAN.md#task-register) · [Live issues](https://github.com/YosefShabaan/surgcoach/issues)
 
 ## First ten working days
 
@@ -24,3 +24,7 @@ After the pilot estimate the remaining reviewer days as (63 × measured mean min
 - S52 maps to D01, S53 to Q00, R11–R15 to D02 and D03, K01–K05 to V01b, A00, Q04a and the A01 decision. See [the product map](MASTER_PLAN.md).
 
 Keep blocked tasks open. A completed code review does not imply label approval. Account assignments require a confirmed team mapping.
+
+## Plan 1.8 dependency changes
+
+[M07 #31](https://github.com/YosefShabaan/surgcoach/issues/31) covers real native-source loader parity and precedes [M05 #23](https://github.com/YosefShabaan/surgcoach/issues/23). [X06 #33](https://github.com/YosefShabaan/surgcoach/issues/33) covers the VQA input path and precedes [X03 #26](https://github.com/YosefShabaan/surgcoach/issues/26) and [X07 #34](https://github.com/YosefShabaan/surgcoach/issues/34). [M06 #30](https://github.com/YosefShabaan/surgcoach/issues/30) · [M08 #32](https://github.com/YosefShabaan/surgcoach/issues/32) · [X08 #35](https://github.com/YosefShabaan/surgcoach/issues/35) · [X09 #36](https://github.com/YosefShabaan/surgcoach/issues/36) have independent source-specific deliverables. None changes the first ten working days of V1.

@@ -1,6 +1,6 @@
 # SurgCoach master plan
 
-Plan 1.7 · 22 December 2026 · [Live status](PROJECT_STATUS.md) · [Current work](SPRINT_CURRENT.md)
+Plan 1.8 · 22 December 2026 · [Live status](PROJECT_STATUS.md) · [Current work](SPRINT_CURRENT.md)
 
 ## Outcome
 
@@ -8,7 +8,7 @@ A reviewer replays a recorded procedure at 1×. The system uses only evidence al
 
 ## How the work fits together
 
-The [data plan](DATA_PLAN.md) breaks down data readiness into 25 issues. The 36 product tasks below are the parent engineering map. Do not add both counts to estimate progress. G0 can advance on synthetic fixtures during human review. G1 is the critical path for real-data trials. V2 alignment and V3 retrieval have separate decisions.
+The [data plan](DATA_PLAN.md) breaks down data readiness into 32 issues. The 36 product tasks below are the parent engineering map. Do not add both counts to estimate progress. G0 can advance on synthetic fixtures during human review. G1 is the critical path for real-data trials. V2 alignment and V3 retrieval have separate decisions.
 
 | Gate | Work in scope | Evidence to advance |
 | --- | --- | --- |

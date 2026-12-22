@@ -8,7 +8,11 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 SKILLS = ROOT / ".agents" / "skills"
-TASKS = {f"{group}{n}" for group in ("S5", "R1", "K0", "M0", "X0") for n in range(1, 6)}
+TASKS = {
+    f"{group}{n}"
+    for group, last in {"S5": 5, "R1": 5, "K0": 5, "M0": 8, "X0": 9}.items()
+    for n in range(1, last + 1)
+}
 
 
 def read(path):
@@ -17,7 +21,7 @@ def read(path):
 
 def documents():
     yield from (ROOT / name for name in ("AGENTS.md", "README.md", "CONTRIBUTING.md"))
-    yield from DOCS.glob("*.md")
+    yield from DOCS.rglob("*.md")
     yield from SKILLS.glob("*/SKILL.md")
     yield ROOT / ".github" / "pull_request_template.md"
 
@@ -43,6 +47,49 @@ class ProjectSetupTests(unittest.TestCase):
             seen.add(task)
             issues.add(number)
         self.assertEqual(TASKS, seen)
+
+    def test_source_guides(self):
+        guides = DOCS / "datasets"
+        plan = read(DOCS / "DATA_PLAN.md")
+        expected = set(("01_Cholec80 02_CholecT50 03_CVS 04_CrossCholeAct 05_CholeCANE "
+                        "06_Cholec80_VQA 07_SSG_VQA 08_CholecInstanceSeg 09_SLAM "
+                        "10_SurgViVQA DATA_INTEGRATION").split())
+        linked = set(re.findall(r"\]\(datasets/([\w]+)\.md\)", plan))
+        self.assertTrue(expected <= linked)
+        pattern = r"\[([SRKMX]\d\d) #(\d+)\]\(https://github\.com/YosefShabaan/surgcoach/issues/(\d+)\)"
+        register = set(re.findall(pattern, plan))
+        covered = set()
+        for stem in expected:
+            guide = read(guides / (stem + ".md"))
+            for section in ("Inputs and evidence", "Completed checks", "Cleaning decisions and open risks",
+                            "Remaining work and dependencies", "Validation and definition of done"):
+                self.assertIn("## " + section, guide, stem)
+            for label in ("**Release decision**", "**Next action**"):
+                self.assertIn(label, guide, stem)
+            links = set(re.findall(pattern, guide))
+            self.assertTrue(links and links <= register, stem)
+            covered.update(task for task, _, _ in links)
+        self.assertEqual(TASKS, covered)
+
+    def test_dependency_boundaries(self):
+        rows = [line.split("|") for line in read(DOCS / "DATA_PLAN.md").splitlines()
+                if re.match(r"^\| \[[SRKMX]\d\d #", line)]
+        dependencies = {row[1].strip()[1:4]: set(row[4].strip().split(", ")) - {"None"}
+                        for row in rows}
+        v1 = {key for key in TASKS if key[0] in "SRK"}
+        self.assertEqual(15, len(v1))
+        for task in v1:
+            self.assertTrue(dependencies[task] <= v1, task)
+        self.assertIn("M07", dependencies["M05"])
+        self.assertIn("X06", dependencies["X03"])
+
+    def test_inventory_denominators(self):
+        guides = DOCS / "datasets"
+        for file, terms in (("01_Cholec80.md", ["80/80", "4,612,530"]),
+                            ("07_SSG_VQA.md", ["1,004,907", "2,780", f"{1004907 - 2780:,}"])):
+            for term in terms:
+                self.assertIn(term, read(guides / file))
+                self.assertIn(term, read(DOCS / "DATA_PLAN.md"))
 
     def test_skill_discovery(self):
         required = set("surgcoach-context data-audit leakage-check causality-check "

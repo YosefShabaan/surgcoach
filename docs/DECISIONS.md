@@ -12,6 +12,12 @@ Use the date, issue, decision, supporting evidence, impact, owner and reopening 
 | D06 | Preserve the retrieval origin gate. | No permitted evidence in the historical QA-only evaluation. Abstention cannot establish usefulness. | Real independent prior evidence supports a controlled comparison. | AI3 + SW2 |
 | D07 | Use GitHub for public engineering state and issues. Keep sensitive project records private. | The original checkpoint included personal storage links. The current public copy is an aggregate summary. Historical commits are unchanged. | Review publication scope before sharing additional material. | Project lead |
 
+## Data plan 1.8 · 22 December 2026
+
+- D08 · The team verified the 80-row decode ledger. SW1 should revisit it if the source or evidence changes. The real cache test remains independent.
+- D09 · AI3 owns the SSG-VQA count correction. The original total includes 2,780 blanks already excluded from V3.0. Reopen only if a different source version or filtering rule changes the denominator.
+- D10 · AI1 tracks 32 distinct work items. Add native-source parity before M05 and verify the QA input path before X03. CholeCANE and SurgViVQA require separate external protocols. These changes do not block V1.
+
 ## Replanning
 
 A new finding pauses the affected workstream. Record the question and the smallest check that could resolve it. Update [status](PROJECT_STATUS.md), the referenced issue and any dependent task. If source identity or timing changes, recalculate affected counts in a new release before reconsidering eligibility.
