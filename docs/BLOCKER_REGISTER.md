@@ -27,7 +27,7 @@ Check the live issues, PRs and handoff before starting. The public baseline is `
 
 | Priority | Task | First deliverable |
 | --- | --- | --- |
-| 1 | S54 synthetic reconciliation | Compare endpoint policies, overlap rules and per-reason exclusions. Report differences without changing labels. |
+| 1 | S54 synthetic reconciliation | Reuse the [tested timing helper](https://github.com/YosefShabaan/surgcoach/tree/feat/s54-synthetic-timing). Test the proposal intersection and split exclusions upstream. |
 | 2 | S52 public preparation | Map source permissions and parent identity requirements. Keep private agreements out of GitHub. |
 | 3 | R11 technical review | Inspect the reported implementation when available. Verify synthetic controls and test isolation. Skip this row if the patch is unavailable. |
 | 4 | K01 | Prepare a run card template and synthetic size estimate. Fill actual values only with permitted access. |

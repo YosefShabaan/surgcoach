@@ -10,6 +10,8 @@ The public engineering check and the read-only planning review finished. The tes
 
 ## Verified results
 
+- [S54 synthetic helper](https://github.com/YosefShabaan/surgcoach/tree/feat/s54-synthetic-timing) at `96cd14f` is on a separate branch based on `a7b676b`. Run `python -B -m pytest tests/test_queue_timing.py -q -p no:cacheprovider` there. All 11 checks passed, including 459 cutoff comparisons. The branch suite gave 42 passes and the inherited workbook failure. No private queue, phase file or grade was read. The caller still supplies verified training membership.
+
 - Workflow revision on `docs/autonomous-research-driven-workflow` from `a7b676b`, Python 3.12.16. Setup 11 passed. Full suite 33 passed on the revised branch, 34 on #41 alone, 36 together, 31 on the base. Each run had the same inherited workbook failure and no skips. Checks used public code and synthetic inputs only.
 - Public baseline on Python 3.12.16 with pytest 9.2.0, NumPy 2.3.5, pandas 2.2.3, openpyxl 3.1.5, Pillow 13.0.0 and PyYAML 6.0.3. Antigravity reproduced the local results. All eight setup checks passed (exit 0). The full suite included them and gave 30 passes, one failure and zero skips (exit 1).
 - The known failure in `tests/test_v1_scripts.py` is `test_read_cvs_xlsx_stdlib_inline_str_and_numbers`. The incomplete workbook triggers the pandas Excel reader option error. Preserve this finding when comparing with a later run.

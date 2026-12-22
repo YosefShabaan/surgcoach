@@ -2,7 +2,7 @@
 
 **Active task** · [S54 #7](https://github.com/YosefShabaan/surgcoach/issues/7) · Data sprint 5 · 22 December 2026
 
-**State** · READY for synthetic reconciliation. Real queue verification still needs authorized inputs and S51.
+**State** · Synthetic endpoint comparison tested on [the S54 branch](https://github.com/YosefShabaan/surgcoach/tree/feat/s54-synthetic-timing). Real queue verification still needs authorized inputs and S51.
 
 **Owner** · SW1 with AI1 review per the data plan. Check the live issue for current work.
 
@@ -10,7 +10,7 @@ Read the [session handoff](SESSION_HANDOFF.md) before acting. Check the [task re
 
 ## Next action
 
-Check for existing S54 work first. Use synthetic intervals to compare the workbook endpoint with the pre-clipping cutoff and explain differences by exclusion reason. Verify order independence and avoid counting a rejected row twice. Do not hard-code the reported counts. If already covered, take the next available item in [the blocker register](docs/BLOCKER_REGISTER.md#ready-now) under [the execution policy](docs/AUTONOMOUS_EXECUTION.md).
+Resume [S54 at 96cd14f](https://github.com/YosefShabaan/surgcoach/commit/96cd14fec45a7146b0091c0158c85b7711780ffc) or its successor. The endpoint helper already compares inclusive and pre-clipping counts. Next, test the historical proposal intersection against a frozen synthetic parent split. Count excluded validation and test keys without reading their grades. If already covered, take the next available item in [the blocker register](docs/BLOCKER_REGISTER.md#ready-now) under [the execution policy](docs/AUTONOMOUS_EXECUTION.md).
 
 ## Parallel work
 
