@@ -30,6 +30,17 @@ Source records reference image canvases and one or more polygon instances. Prese
 - [ ] [X04 #27](https://github.com/YosefShabaan/surgcoach/issues/27) · Resolve dimensions from authorized originals, classify malformed geometry, produce an exclusion ledger and inspect aligned overlays before and after transforms.
 - [ ] [X08 #35](https://github.com/YosefShabaan/surgcoach/issues/35) · Freeze an operation-grouped split and class map. Implement the paired image and instance-mask loader with deterministic validation settings and explicit handling for missing or invalid targets.
 
+## Geometry check plan
+
+`surgcoach.data.polygon_geometry` is tested on artificial polygons and was not run on the source records.
+
+1. Read width and height from the original image header, matched by image identity. A record without that stays rejected as `missing_dimensions`. Swapped or borrowed sizes are never tried.
+2. Run `geometry_summary`. Records and polygons are counted apart. Compare the result with the 17,930 and 828 records above and explain any difference.
+3. Map accepted polygons with `map_polygon`, using the same crop and size as the image. A polygon that leaves the crop is flagged. Then cut its raster mask with the image, using nearest-neighbour resize.
+4. An authorized person inspects native overlays from several operations, including records near the canvas edge. Agree on the sample before opening images. Correct geometry does not prove that the image is the right one.
+
+The check rejects proper edge crossings only. Touching edges and wrong instances need the overlay.
+
 ## Validation and definition of done
 
 - Check native dimensions, valid bounds and nonempty accepted masks. Use an artificial polygon with known corners to verify identical image and label geometry through crop and resize. Preserve categorical mask IDs through interpolation.
