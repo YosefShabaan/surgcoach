@@ -10,8 +10,10 @@ The public engineering check and the read-only planning review finished. The tes
 
 ## Verified results
 
-- [S54 synthetic helper](https://github.com/YosefShabaan/surgcoach/tree/feat/s54-synthetic-timing) at `96cd14f` is on a separate branch based on `a7b676b`. Run `python -B -m pytest tests/test_queue_timing.py -q -p no:cacheprovider` there. All 11 checks passed, including 459 cutoff comparisons. The branch suite gave 42 passes and the inherited workbook failure. No private queue, phase file or grade was read. The caller still supplies verified training membership.
-
+- Session of 22 December 2026, Python 3.13, from the public tree plus the source workbook and the SLAM clip registry. Seven branches merged locally with this one: setup checks passed, 291 passed and the inherited workbook failure. `main` was not changed.
+- S54 ledger reproduced: 572 rows, 5 invalid, 76 overlaps, 3 held, 206 all-zero, 282 pending and 179 in training. The earlier 278 and 175 missed two rules, for zero-length rows and rows ending outside the recording. Only the affected recording's length was bounded in that run.
+- A second published rating exists for the same recordings. Agreement on Two Structures was moderate on the 50 training recordings. Details and limits are in #41. No held-out rating was tabulated.
+- S54 queue tools are in [#44](https://github.com/YosefShabaan/surgcoach/pull/44), which extends the earlier `96cd14f` helper. That branch gave 83 passes and the inherited workbook failure. No private queue, phase file or recording was read. The caller still supplies verified training membership.
 - Workflow revision on `docs/autonomous-research-driven-workflow` from `a7b676b`, Python 3.12.16. Setup 11 passed. Full suite 33 passed on the revised branch, 34 on #41 alone, 36 together, 31 on the base. Each run had the same inherited workbook failure and no skips. Checks used public code and synthetic inputs only.
 - Public baseline on Python 3.12.16 with pytest 9.2.0, NumPy 2.3.5, pandas 2.2.3, openpyxl 3.1.5, Pillow 13.0.0 and PyYAML 6.0.3. Antigravity reproduced the local results. All eight setup checks passed (exit 0). The full suite included them and gave 30 passes, one failure and zero skips (exit 1).
 - The known failure in `tests/test_v1_scripts.py` is `test_read_cvs_xlsx_stdlib_inline_str_and_numbers`. The incomplete workbook triggers the pandas Excel reader option error. Preserve this finding when comparing with a later run.
@@ -19,8 +21,6 @@ The public engineering check and the read-only planning review finished. The tes
 - This handoff update adds one setup check. On the updated tree nine setup checks passed (exit 0). The full suite gave 31 passes, the same one failure and no skips (exit 1). No runtime code or data changed.
 
 ## Reported only
-
-A local R11 patch was reported but was unavailable in the public branch list at this check. Verify the branch or patch and its tests before crediting the work. Do not wait for it to start S54.
 
 The separate combined candidate previously passed 50 tests with complete dependencies. Its corrected source differs from the original A, B and C worktrees. See [integration routes](docs/REVIEW_BASELINE.md#integration-routes). Do not expect 50 tests on public main or apply those corrections twice.
 
@@ -31,7 +31,9 @@ Independent verification of private inputs and release outputs is **NOT RUN** in
 ## Decisions and pending work
 
 - D12 covers continuous engineering within the data plan. [PR #40](https://github.com/YosefShabaan/surgcoach/pull/40) carries the revised instructions. Check the actual branch before relying on them. Keep scientific decisions separate.
-- [PR #41](https://github.com/YosefShabaan/surgcoach/pull/41) adds a digest tool and a research proposal. Reconcile the reported 175 versus 179 train segments and 278 versus 282 overall before drawing conclusions. Keep the real queue private.
+- [PR #41](https://github.com/YosefShabaan/surgcoach/pull/41) adds a digest tool and a research proposal. Its counts now equal the ledger. Keep the real queue private.
+- Open PRs, all based on `a7b676b`: #42 R11 contract, #43 S52 permissions, #44 S54, #45 K01 and K03, #46 M04, #47 X05. An AI reviewer checked earlier revisions of #42 and #44 to #47. Fixes made after that review were checked by tests only.
+- Needed from people: Yosef on the S53 label policy, SW1 on the private S54 run and one K01 run card, AI2 on the JPEG tolerance, AI3 on the X05 rule, and one person to ask two VQA authors about a licence.
 - Category A work that can start now. For [G0 P01 and V01a](docs/MASTER_PLAN.md#engineering-map), start with a numbered synthetic fixture and an exact presentation-time cutoff. Check a gap, a future frame in the same second, pause, seek and case switch. Missing slots must stay masked. Mutating future frames must not affect earlier outputs. Keep this separate from candidate integration and private verification.
 - Preserve the approved [decision log](docs/DECISIONS.md). No model conversation or local environment is required to reconstruct this public checkpoint.
 
@@ -45,7 +47,7 @@ git rev-parse HEAD
 git log -1 --oneline -- CURRENT_TASK.md SESSION_HANDOFF.md
 ```
 
-Compare with the [active task](CURRENT_TASK.md). Resume the synthetic S54 comparison or the next available task. S51 evidence collection can continue separately. If a local edit is missing, recover it from the original workspace or an authorized branch before continuing that edit. A clean checkout cannot prove another workspace had no pending changes.
+Compare with the [active task](CURRENT_TASK.md). Review an open PR or take the next available task. S51 evidence collection can continue separately. If a local edit is missing, recover it from the original workspace or an authorized branch before continuing that edit. A clean checkout cannot prove another workspace had no pending changes.
 
 When verification is needed, use the existing isolated environment from the [setup instructions](README.md#local-checks). Set `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` for the full run.
 
