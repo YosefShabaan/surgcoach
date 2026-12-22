@@ -18,6 +18,8 @@ Use the date, issue, decision, supporting evidence, impact, owner and reopening 
 - D09 · AI3 owns the SSG-VQA count correction. The original total includes 2,780 blanks already excluded from V3.0. Reopen only if a different source version or filtering rule changes the denominator.
 - D10 · AI1 tracks 32 distinct work items. Add native-source parity before M05 and verify the QA input path before X03. CholeCANE and SurgViVQA require separate external protocols. These changes do not block V1.
 
+- D11 · Use [the Antigravity guide](ANTIGRAVITY.md#model-setup) for engineering model selection. Separate planning, execution and technical review so a second conversation can check high-risk changes. The project lead can change the pairing if access, quota or the task changes. This decision leaves the data gates and predictor comparison intact.
+
 ## Replanning
 
 A new finding pauses the affected workstream. Record the question and the smallest check that could resolve it. Update [status](PROJECT_STATUS.md), the referenced issue and any dependent task. If source identity or timing changes, recalculate affected counts in a new release before reconsidering eligibility.

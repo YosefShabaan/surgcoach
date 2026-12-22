@@ -4,6 +4,10 @@
 
 **Decision** · Keep real V1 supervision, joint calibration and evaluation on hold. Start with [S51](https://github.com/YosefShabaan/surgcoach/issues/4) and [S53](https://github.com/YosefShabaan/surgcoach/issues/6). The first 15 tasks support V1. The other 17 have their own gates.
 
+## Engineering support
+
+Use [Carbon High for planning and Helium High for execution](ANTIGRAVITY.md#model-setup). Ask Neon Extra to review critical changes in a separate read-only conversation. Start with the [public S51 check](ANTIGRAVITY.md#first-prompt). Follow the [issue-by-issue guide](ANTIGRAVITY.md#work-by-issue) for later handoffs. The assigned people retain responsibility for evidence, authorization and release decisions.
+
 ## Changes since 1.7
 
 - Confirmed full end-to-end decode of all 80 source videos. Pixel quality review and loader trials still have limited scope. A 1 FPS cache needs separate evidence.

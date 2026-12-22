@@ -104,6 +104,14 @@ class ProjectSetupTests(unittest.TestCase):
             self.assertIn(f"/{name}/SKILL.md", read(DOCS / "ANTIGRAVITY.md"))
             self.assertTrue(body.strip())
 
+        guide = read(DOCS / "ANTIGRAVITY.md")
+        prompt = guide.split("## First prompt\n", 1)[1].split("```text\n", 1)[1].split("```", 1)[0]
+        self.assertTrue(prompt.startswith("/surgcoach-context "))
+        self.assertIn("python -B tests/test_project_setup.py", prompt)
+        self.assertIn("python -B -m pytest tests/", prompt)
+        for target in re.findall(r"(?:docs/[\w/]+|AGENTS)\.md", prompt):
+            self.assertTrue((ROOT / target).is_file(), target)
+
     def test_relative_document_links(self):
         for path in documents():
             for dest in re.findall(r"\]\(([^)\s]+)\)", read(path)):
@@ -112,6 +120,10 @@ class ProjectSetupTests(unittest.TestCase):
                     continue
                 resolved = (path.parent / target).resolve()
                 self.assertTrue(resolved.is_relative_to(ROOT.resolve()) and resolved.exists(), (path, dest))
+                if resolved == DOCS / "ANTIGRAVITY.md" and "#" in dest:
+                    headings = re.findall(r"^#{1,6} ([A-Za-z0-9 ]+)$", read(resolved), re.M)
+                    self.assertIn(dest.split("#", 1)[1],
+                                  {title.lower().replace(" ", "-") for title in headings}, (path, dest))
 
     def test_public_document_boundary(self):
         private = re.compile(

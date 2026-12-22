@@ -1,24 +1,115 @@
-# Start an Antigravity session
+# Antigravity execution guide
 
-Open the repository root containing [AGENTS.md](../AGENTS.md) and `.agents/skills/`. Check the revision before work. The public project and the separate combined test export have different files. Keep a private export outside any public working tree. Do not upload private inputs to a cloud agent.
+[Data plan 1.8](DATA_PLAN.md) · [Current sprint](SPRINT_CURRENT.md) · [First prompt](#first-prompt) · [Work by issue](#work-by-issue) · [Handoff](#handoff)
 
-## Resume the first task
+Open the project root containing [AGENTS.md](../AGENTS.md) and `.agents/skills/`. Start with [S51 #4](https://github.com/YosefShabaan/surgcoach/issues/4) in a public checkout. Arrange [S53 #6](https://github.com/YosefShabaan/surgcoach/issues/6) with the human team in parallel. The first session ends with a report. Leave the working tree unchanged.
 
-S51 remains open for private evidence. The public baseline was checked under 1.7. For a fresh public check, use the bounded prompt below. If the slash command is unavailable, explicitly read the matching SKILL.md file. The goal is evidence for [S51](https://github.com/YosefShabaan/surgcoach/issues/4) and a proposal for [R11](https://github.com/YosefShabaan/surgcoach/issues/9).
+## Model setup
+
+These are our engineering defaults for this sprint. They do not select a predictor for the [surgical replay](ARCHITECTURE.md) or change who owns an issue.
+
+| When | Select | Deliverable |
+| --- | --- | --- |
+| Scope the issue and review the design | **Gemini Carbon High** as planner | Identify prerequisites, affected files, failure cases, acceptance checks and reasons to stop. |
+| Inspect a checkout or implement a scoped change | **Gemini Helium High** as executor | Capture the environment and run the checks. Edit only during a separately scoped implementation task. Use Medium for routine summaries if available. |
+| Check high-risk changes after execution | **Gemini Neon Extra** in a fresh read-only conversation | Verify actual evidence against the issue. Challenge leakage, time and release assumptions. Use Neon High if Extra is unavailable. |
+| Decide next steps | Project lead, optionally assisted by Astra outside Antigravity | Review a sanitized handoff. The qualified reviewer retains the timing and visibility decisions. No model may grant approval or sign off a release. |
+
+1. In the Antigravity App, open **Settings → Models** (or **Models & Usage**) **→ Orchestrator Settings**. Choose Carbon High for the planner and Helium High for the executor. Select **Orchestrator** under the conversation box. Check the displayed pair.
+2. If the client lacks these controls, run the first prompt directly with Helium High. Use Carbon High separately for the next design decision. If only Carbon is available, it can produce the read-only report. Record which checks actually ran.
+3. Use Neon separately when a diff, a disputed result or an approval rule needs a second technical review. A second model cannot supply the independent operator or qualified reviewer required by the data plan.
+4. Check remaining usage before parallel work. Start with one conversation. Save a short handoff before switching models. Do not repeat an unchanged run solely to collect another model's opinion.
+
+## First prompt
+
+Copy the block into the project conversation. If a slash command is missing, open the matching `.agents/skills/<name>/SKILL.md` and use its instructions. If GitHub is unavailable, use the local register and flag the live issue as unverified.
 
 ```text
-/surgcoach-context Start S51. Read the public project status, current sprint, DATA_PLAN.md and the applicable docs/datasets guide. Check REVIEW_BASELINE.md and distinguish new setup tests from the original baseline.
-Identify this revision and current blockers. Then, without editing tracked files,
-run the project setup checks and the available repository tests in this tree.
-Report exact outcomes including skips and inherited failures. Distinguish main
-from the separate candidate. Do not expect 50 tests on main.
-If the candidate is absent, report that part as NOT RUN. Never retrieve it.
-Propose R11 rejection tests for conflicting, stale and incomplete decisions.
-Return findings and next action in Egyptian Arabic. No private media, real
-approvals, Drive access, training, publication or merges.
+/surgcoach-context Start S51 (#4). Public checkout only. Read-only report.
+Read AGENTS.md, docs/PROJECT_STATUS.md, docs/SPRINT_CURRENT.md,
+docs/DATA_PLAN.md, docs/REVIEW_BASELINE.md and docs/datasets/DATA_INTEGRATION.md.
+Use the data-audit workspace skill for the public evidence.
+Identify the tree, branch, HEAD, working changes, Python and dependency versions.
+Compare with the public baseline at 41d92ac. Report drift without resetting files.
+In the existing environment run from the project root
+python -B tests/test_project_setup.py
+python -B -m pytest tests/ -q -rs -p no:cacheprovider
+Report commands, exit codes, pass/fail/skip counts, missing dependencies and
+whether the inherited Excel fixture failure is the same. Do not fix it here.
+Keep the private candidate and real verification separate. Mark unavailable
+checks NOT RUN. Do not retrieve the candidate. List private checks still needed.
+Propose one negative and one valid synthetic R11 case. Do not implement them.
+Report in Egyptian Arabic, including one next action and who owns it.
+No edits, installs, Drive access, private inputs, real approvals, training,
+evaluation, pushes, issue closure or merges. Stop after the report.
 ```
 
-For a separately authorized local copy of the combined export, follow its START_HERE.md in a different workspace. Do not overlay its files onto a checkout.
+### Interpret the result
+
+| Evidence | What it can establish |
+| --- | --- |
+| Public plan 1.8 at `41d92ac` | Eight setup checks passed. The complete local suite had 30 passes and one inherited failure in `test_read_cvs_xlsx_stdlib_inline_str_and_numbers` with pandas installed. Setup checks are included in that suite. Compare names, versions and skips before drawing conclusions. |
+| Separate combined candidate | 50 passes in the earlier isolated run. This result belongs to the private snapshot. Never copy it over the checkout or use its count as the target for `main`. |
+| Outstanding S51 evidence | An independent operator in an authorized private workspace must verify the handoff inventory, synthetic proofs, review guard, candidate suite, five pinned inputs and outputs of V1.1 and V2.1. Use that export's `START_HERE.md`. Keep identifiers, hashes of sensitive files and raw evidence private. |
+
+**Stop rule** · A public check can finish while S51 remains open. If a new failure appears, record the failing test, revision, environment and smallest reproduction. Separate the original workbook fixture issue from any regression. If the private snapshot is missing, report the gap and continue only independent preparation. Never upload a private export to a cloud agent.
+
+## Work by issue
+
+Human roles and full dependencies live in the [task register](DATA_PLAN.md#task-register). Read those dependencies before changing state. The suggested model sequence below applies to public evidence or synthetic work.
+
+| Work | Approach | Before advancing |
+| --- | --- | --- |
+| [S51](https://github.com/YosefShabaan/surgcoach/issues/4) and [S53](https://github.com/YosefShabaan/surgcoach/issues/6) | Carbon scopes the verification. Helium runs the first check. AI3 arranges a qualified reviewer and a route for disagreements privately. | Separate public and private evidence. Missing reviewers keep supervision blocked. |
+| S52, S54, S55 after S51 | Helium uses `/data-audit`. Neon checks identity and overlap with `/leakage-check` and branch bases with `/pr-review`. | Verify rights, frozen parent split, the proposed 69 training segments and separate A, B and C integration routes. Leave PR 3 independent. |
+| [R11](https://github.com/YosefShabaan/surgcoach/issues/9) after S52, S53 and S54 | Carbon uses `/plan` for the decision contract. Helium implements one approved scope with synthetic cases. Neon reviews in a clean conversation. | Confirm the real target tree first. Reject incomplete, conflicting and stale decisions before output. A valid synthetic control must work. Preserve all hard holds. |
+| R12–R15 | The qualified reviewer handles the blinded six-segment pilot and adjudication. Helium can check aggregate counts. Neon checks split exposure. | Confirm the rule before the remaining 63. Check grade-zero support by surgery, freeze validation separately and leave test sealed. |
+| K01–K03 | Prepare the read and storage estimate after S51. Use `/dataset-validation` and `/causality-check` for cache and replay parity. | K02 needs K01 and S52 plus authorized access. Show matching anchors and no future substitution before expansion. |
+| K04–K05 | Helium can verify synthetic release checks. Neon uses `/experiment-review` to challenge the evidence. | Require R15, K03 and S55 before K04. Human owners record an explicit go or hold at K05. No automatic training. |
+| M and X work | Keep multi-task alignment and retrieval on separate tracks. Use Neon only for focused timing, identity and answer-isolation reviews. | V1 stays independent. M07 precedes M05 and X06 precedes X03. |
+
+## Follow-up prompts
+
+### Plan a change with Carbon
+
+Use this for a proposal while dependencies are open. Implement only after confirming the intended source tree and prerequisites. The approval reader described in the [engineering review](REVIEW_BASELINE.md) was observed on the candidate.
+
+```text
+/plan Prepare the R11 contract proposal only. Check #9, its prerequisites
+and docs/datasets/03_CVS.md. Separate observations from trusted decisions.
+Map source, split, parent, segment, boundaries, visibility, reviewer, date,
+protocol and permitted use. Specify fail-closed tests for missing evidence,
+conflicts in either row order, stale inputs, invalid bounds and held rows.
+Include a no-file control and one valid training-only synthetic control.
+State the target tree, unresolved dependencies and rollback. No edits or data access.
+```
+
+### Implement one approved change with Helium
+
+Replace bracketed fields with the accepted scope before use. Skip `/goal` if prerequisites are open or the scope is uncertain.
+
+```text
+/goal Implement [issue] on [verified base and branch] within [allowed files].
+Check AGENTS.md and the linked dependencies. If anything is missing, report
+BLOCKED and stop without edits. Use synthetic fixtures only. Run focused
+and full tests, compare failures to the base and inspect the diff.
+Return changed paths, test evidence, risks and rollback. Stop at a local diff.
+No real data, approvals, training, push, PR, merge or issue closure.
+```
+
+### Review with Neon
+
+```text
+/pr-review Review [issue] against [base] and [head or local diff] read-only.
+Check acceptance criteria independently. Use leakage-check for splits and
+causality-check for time when applicable. Test the smallest counterexample.
+Report severity, path and line, reproduction, impact and missing evidence.
+Distinguish inherited failures from regressions. No edits or publication.
+```
+
+## Handoff
+
+Use `/session-handoff` to capture the issue, branch, revision, changed paths, tests and exit codes, skipped checks, blockers, remaining owner and next action. Share only aggregate, public-safe evidence. Use `/update-status` after verification when a status update is in scope. Keep review files and per-case decisions in restricted storage.
 
 ## Choose the smallest tool for the job
 
@@ -45,4 +136,4 @@ Use the workspace skills below directly from the slash menu or read their SKILL.
 
 ## References
 
-[Antigravity workspace skills](https://antigravity.google/docs/skills/) · [Rules](https://antigravity.google/docs/rules/) · [Goal](https://antigravity.google/docs/commands/goal/) · [Swarm](https://antigravity.google/docs/swarm/)
+[Model and Orchestrator settings](https://antigravity.google/docs/models/) · [Command availability](https://antigravity.google/docs/slash-commands/) · [Antigravity workspace skills](https://antigravity.google/docs/skills/) · [Rules](https://antigravity.google/docs/rules/) · [Goal](https://antigravity.google/docs/commands/goal/) · [Swarm](https://antigravity.google/docs/swarm/)

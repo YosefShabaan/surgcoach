@@ -10,7 +10,7 @@ SurgCoach helps a person review moments in a recorded laparoscopic cholecystecto
 | Check what actually ran | [Project status](docs/PROJECT_STATUS.md) · [Engineering review](docs/REVIEW_BASELINE.md) |
 | Understand product goals and engineering milestones | [Master plan](docs/MASTER_PLAN.md) · [Architecture](docs/ARCHITECTURE.md) |
 | Check data gates and outstanding tasks | [Data plan 1.8 and 32 issues](docs/DATA_PLAN.md) · [10 source guides](docs/DATA_PLAN.md#dataset-guides) · [Integration](docs/datasets/DATA_INTEGRATION.md) · [Decisions](docs/DECISIONS.md) |
-| Work in Antigravity | [Agent rules](AGENTS.md) · [Commands and starter task](docs/ANTIGRAVITY.md) |
+| Work in Antigravity | [Agent rules](AGENTS.md) · [Model setup](docs/ANTIGRAVITY.md#model-setup) · [Copy the S51 prompt](docs/ANTIGRAVITY.md#first-prompt) |
 | Propose a change | [Branch, test and review workflow](CONTRIBUTING.md) |
 
 ## Local checks
