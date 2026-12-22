@@ -2,6 +2,8 @@
 
 [Data plan 1.8](DATA_PLAN.md) · [Current sprint](SPRINT_CURRENT.md) · [First prompt](#first-prompt) · [Work by issue](#work-by-issue) · [Handoff](#handoff)
 
+**Returning to the project?** Read [CURRENT_TASK.md](../CURRENT_TASK.md) and [SESSION_HANDOFF.md](../SESSION_HANDOFF.md) before choosing a prompt. Use the [short resume prompt](../README.md#resume-with-any-agent) after a model switch. The first prompt below is for a new or changed baseline.
+
 Open the project root containing [AGENTS.md](../AGENTS.md) and `.agents/skills/`. Start with [S51 #4](https://github.com/YosefShabaan/surgcoach/issues/4) in a public checkout. Arrange [S53 #6](https://github.com/YosefShabaan/surgcoach/issues/6) with the human team in parallel. The first session ends with a report. Leave the working tree unchanged.
 
 ## Model setup
@@ -109,7 +111,7 @@ Distinguish inherited failures from regressions. No edits or publication.
 
 ## Handoff
 
-Use `/session-handoff` to capture the issue, branch, revision, changed paths, tests and exit codes, skipped checks, blockers, remaining owner and next action. Share only aggregate, public-safe evidence. Use `/update-status` after verification when a status update is in scope. Keep review files and per-case decisions in restricted storage.
+Follow the [checkpoint rules](../AGENTS.md#resume-and-save-progress). Use `/session-handoff` to capture the issue, branch, revision, changed paths, tests and exit codes, skipped checks, blockers, remaining owner and next action. Share only aggregate, public-safe evidence. Use `/update-status` after verification when a status update is in scope. Keep review files and per-case decisions in restricted storage.
 
 ## Choose the smallest tool for the job
 

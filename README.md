@@ -2,6 +2,20 @@
 
 SurgCoach helps a person review moments in a recorded laparoscopic cholecystectomy. Plan A starts with the Two Structures criterion at 1× replay. The current work is **data readiness**. Training and evaluation are blocked.
 
+## Resume with any agent
+
+Open the intended checkout at its project root. [AGENTS.md](AGENTS.md) contains shared rules. [CLAUDE.md](CLAUDE.md) imports them for Claude Code. If your tool has no automatic discovery, paste this once.
+
+```text
+Read AGENTS.md, CURRENT_TASK.md and SESSION_HANDOFF.md from the repository root.
+Check the working tree, revision and linked issue. Tell me what is verified,
+what is blocked and the next action. Resume only within the requested scope.
+```
+
+[Current task](CURRENT_TASK.md) · [Last handoff](SESSION_HANDOFF.md) · [How to save progress](AGENTS.md#resume-and-save-progress)
+
+When changing machines, open the branch containing the latest saved work. Local edits and unsent chat messages stay on the original machine. When handing off a dirty workspace, preserve its changes and record what remains local.
+
 ## Start here
 
 | If you need to… | Open |

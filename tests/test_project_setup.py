@@ -20,7 +20,8 @@ def read(path):
 
 
 def documents():
-    yield from (ROOT / name for name in ("AGENTS.md", "README.md", "CONTRIBUTING.md"))
+    yield from (ROOT / name for name in ("AGENTS.md", "README.md", "CONTRIBUTING.md",
+                                  "CLAUDE.md", "CURRENT_TASK.md", "SESSION_HANDOFF.md"))
     yield from DOCS.rglob("*.md")
     yield from SKILLS.glob("*/SKILL.md")
     yield ROOT / ".github" / "pull_request_template.md"
@@ -90,6 +91,32 @@ class ProjectSetupTests(unittest.TestCase):
             for term in terms:
                 self.assertIn(term, read(guides / file))
                 self.assertIn(term, read(DOCS / "DATA_PLAN.md"))
+
+    def test_session_continuity(self):
+        names = ["AGENTS.md", "CURRENT_TASK.md", "SESSION_HANDOFF.md"]
+        imports = re.findall(r"^@(\S+)$", read(ROOT / "CLAUDE.md"), re.M)
+        self.assertEqual(imports, names)
+        rules, task, handoff = (read(ROOT / name) for name in names)
+        for name in names[1:]:
+            self.assertIn(f"]({name})", rules)
+        for name in ("surgcoach-context", "session-handoff", "update-status"):
+            guide = read(SKILLS / name / "SKILL.md")
+            for path in names[1:]:
+                self.assertIn(path, guide)
+        active = r"^\*\*Active task\*\* · ([^·\n]+)"
+        task_ids = re.findall(active, task, re.M)
+        self.assertEqual(len(task_ids), 1)
+        self.assertEqual(task_ids, re.findall(active, handoff, re.M))
+        key = task_ids[0].strip()
+        if key.startswith("["):
+            self.assertIn(key, read(DOCS / "DATA_PLAN.md"))
+        else:
+            self.assertIn(f"| {key} |", read(DOCS / "MASTER_PLAN.md"))
+        for heading in ("Next action", "Boundaries"):
+            self.assertIn(f"## {heading}\n", task)
+        for heading in ("Scope", "Verified results", "Reported only", "Blockers",
+                        "Decisions and pending work", "Next command"):
+            self.assertIn(f"## {heading}\n", handoff)
 
     def test_skill_discovery(self):
         required = set("surgcoach-context data-audit leakage-check causality-check "
