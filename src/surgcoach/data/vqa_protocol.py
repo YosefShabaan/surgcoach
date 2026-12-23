@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections import Counter, defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from numbers import Integral
 
 import numpy as np
 
@@ -103,6 +104,9 @@ def encode_questions(
     encoded = [list(encode(q)) for q in questions]
     if any(not ids for ids in encoded):
         raise ValueError("The tokenizer returned no tokens")
+    # The array would silently truncate 3.75 to 3 and turn True into 1.
+    if any(isinstance(t, (bool, np.bool_)) or not isinstance(t, Integral) or t < 0 for ids in encoded for t in ids):
+        raise ValueError("Token ids must be non-negative integers")
     too_long = sum(len(ids) > max_tokens for ids in encoded)
     if too_long:
         raise ValueError(f"{too_long} questions are longer than max_tokens")
