@@ -23,6 +23,7 @@ FACTS = {"parent": str, "source_sha256": str, "source_bytes": int, "frames": int
          "width": int, "height": int, "permission_reference": str}
 # Both shapes occur in the source. A later run must cover the other one.
 SHAPES = {(854, 480), (1920, 1080)}
+FROZEN_SPLIT = Path(__file__).resolve().parents[1] / "manifests" / "v1.0" / "splits_v1.json"
 
 
 def expected_samples(frames: int, fps: int) -> int:
@@ -38,7 +39,7 @@ def build_card(facts: dict, split: dict, held: set[str], destination: Path, *,
     if facts["frames"] <= 0 or facts["fps"] <= 0 or facts["source_bytes"] <= 0:
         raise ValueError("Sizes must be positive")
     low, high = kib_per_image
-    if not 0 < low <= high:
+    if not 0 < low <= high < math.inf:
         raise ValueError("Invalid image size range")
     if set(split) != {"train", "val", "test"} or not all(isinstance(v, list) for v in split.values()):
         raise ValueError("Expected the frozen train, val and test lists")
@@ -50,6 +51,9 @@ def build_card(facts: dict, split: dict, held: set[str], destination: Path, *,
         raise ValueError("A held recording is missing from the frozen split")
     if facts["parent"] not in split["train"]:
         problems.append("not_in_frozen_training")
+    if not held:
+        # Two recordings are on hold. An empty list means the wrong file.
+        problems.append("no_holds_listed")
     if facts["parent"] in held:
         problems.append("recording_on_hold")
     if not re.fullmatch(r"[0-9a-f]{64}", facts["source_sha256"]):
@@ -95,6 +99,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--card", type=Path, required=True, help="new private JSON file")
     parser.add_argument("--kib-per-image", type=float, nargs=2, default=(10.0, 60.0), metavar=("LOW", "HIGH"))
     args = parser.parse_args(argv)
+    if args.split.read_bytes() != FROZEN_SPLIT.read_bytes():
+        raise ValueError("The split file is not the frozen V1 split of this checkout")
     facts, split, held = (json.loads(p.read_text(encoding="utf-8")) for p in (args.facts, args.split, args.held))
     if not isinstance(held, list) or not all(isinstance(h, str) for h in held):
         raise ValueError("The held file must be a JSON list of names")
