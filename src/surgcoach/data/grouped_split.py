@@ -10,6 +10,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 import random
+import unicodedata
 
 SPLITS = ("train", "val", "test")
 
@@ -33,6 +34,9 @@ def _group(clips: Iterable[Clip]) -> dict[str, Counter]:
         groups[item.parent][item.label] += 1
     if not groups:
         raise ValueError("No clips")
+    if len({" ".join(unicodedata.normalize("NFKC", p).casefold().split()) for p in groups}) != len(groups):
+        # Two spellings of one parent could land in different partitions.
+        raise ValueError("Two parents differ only in case, width or spacing. Resolve them first")
     return dict(groups)
 
 
@@ -70,6 +74,8 @@ def propose_split(
     groups = _group(clips)
     if set(parents_per_split) != set(SPLITS) or any(type(n) is not int or n < 1 for n in parents_per_split.values()):
         raise ValueError("Give a positive number of parents for train, val and test")
+    if type(min_parents_per_class) is not int or min_parents_per_class < 1 or type(trials) is not int or trials < 1:
+        raise ValueError("Class support and trials must be positive integers")
     if sum(parents_per_split.values()) != len(groups):
         raise ValueError("Partition sizes must add up to the number of parents")
     parents = sorted(groups)
