@@ -6,6 +6,7 @@ import tarfile
 
 import pytest
 
+from scripts import plan_cache_smoke
 from scripts.plan_cache_smoke import build_card, expected_samples, main
 
 SPLIT = {"train": ["alpha", "beta"], "val": ["gamma"], "test": ["delta"]}
@@ -13,8 +14,15 @@ FACTS = {"parent": "alpha", "source_sha256": "a" * 64, "source_bytes": 900_000_0
          "fps": 25, "width": 854, "height": 480, "permission_reference": "synthetic"}
 
 
-def card(tmp_path, held=frozenset(), free=10**12, **change):
+def card(tmp_path, held=frozenset({"beta"}), free=10**12, **change):
     return build_card({**FACTS, **change}, SPLIT, set(held), tmp_path / "new", kib_per_image=(10, 60), free_bytes=free)
+
+
+@pytest.fixture
+def frozen(tmp_path, monkeypatch):
+    path = tmp_path / "frozen.json"
+    path.write_text(json.dumps(SPLIT))
+    monkeypatch.setattr(plan_cache_smoke, "FROZEN_SPLIT", path)
 
 
 def test_sample_count_matches_the_extractor_rule():
@@ -67,9 +75,9 @@ def test_malformed_facts_are_errors(tmp_path, change):
         card(tmp_path, **change)
 
 
-def test_command_writes_one_private_card(tmp_path, capsys):
+def test_command_writes_one_private_card(tmp_path, capsys, frozen):
     paths = {name: tmp_path / f"{name}.json" for name in ("facts", "split", "held", "card")}
-    for name, value in (("facts", FACTS), ("split", SPLIT), ("held", [])):
+    for name, value in (("facts", FACTS), ("split", SPLIT), ("held", ["beta"])):
         paths[name].write_text(json.dumps(value))
     args = [f"--{k}={v}" for k, v in paths.items()] + [f"--destination={tmp_path / 'deep' / 'new'}"]
     assert main(args) == 0
@@ -89,14 +97,14 @@ def test_inconsistent_split_or_hold_is_an_error(tmp_path):
             plan(split)
     with pytest.raises(ValueError, match="held"):
         plan(SPLIT, held={"Alpha"})
-    for sizes in ((0, 5), (9, 5)):
+    for sizes in ((0, 5), (9, 5), (10, float("inf")), (float("nan"), 5)):
         with pytest.raises(ValueError):
             plan(SPLIT, sizes=sizes)
 
 
-def test_command_refuses_unsafe_paths_and_reports_blocks(tmp_path):
+def test_command_refuses_unsafe_paths_and_reports_blocks(tmp_path, frozen):
     paths = {name: tmp_path / f"{name}.json" for name in ("facts", "split", "held")}
-    for name, value in (("facts", {**FACTS, "parent": "gamma"}), ("split", SPLIT), ("held", [])):
+    for name, value in (("facts", {**FACTS, "parent": "gamma"}), ("split", SPLIT), ("held", ["beta"])):
         paths[name].write_text(json.dumps(value))
     base = [f"--{k}={v}" for k, v in paths.items()]
     assert main(base + [f"--destination={tmp_path / 'new'}", f"--card={tmp_path / 'card.json'}"]) == 1
@@ -110,3 +118,18 @@ def test_command_refuses_unsafe_paths_and_reports_blocks(tmp_path):
     paths["held"].write_text('{"alpha": 1}')
     with pytest.raises(ValueError, match="list of names"):
         main(base + [f"--destination={tmp_path / 'y'}", f"--card={tmp_path / 'c4.json'}"])
+
+
+def test_empty_hold_list_blocks(tmp_path):
+    assert card(tmp_path, held=())["problems"] == ["no_holds_listed"]
+
+
+def test_command_accepts_only_the_frozen_split(tmp_path):
+    moved = json.loads(plan_cache_smoke.FROZEN_SPLIT.read_text())
+    assert {k: len(v) for k, v in moved.items()} == {"train": 50, "val": 14, "test": 16}
+    moved["train"].append(moved["test"].pop())
+    (tmp_path / "split.json").write_text(json.dumps(moved))
+    args = [f"--{k}={tmp_path / k}.json" for k in ("facts", "split", "held", "card")] + [f"--destination={tmp_path / 'new'}"]
+    with pytest.raises(ValueError, match="frozen V1 split"):
+        main(args)
+    assert not (tmp_path / "card.json").exists()
