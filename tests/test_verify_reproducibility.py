@@ -11,6 +11,7 @@ import unittest
 
 from scripts.verify_reproducibility import (
     EXPECTED_SPLITS_V1_SHA256,
+    TRUSTED_DIGESTS_PATH,
     sha256_file,
     verify_public_manifests,
     verify_restricted_digests,
@@ -19,6 +20,11 @@ from scripts.verify_reproducibility import (
 
 ROOT = Path(__file__).resolve().parents[1]
 VERIFIER_SCRIPT = ROOT / "scripts" / "verify_reproducibility.py"
+
+
+def trust(inputs: list, outputs: list) -> dict[str, dict[str, str]]:
+    return {"pinned_inputs": {r["name"]: r["sha256"] for r in inputs},
+            "release_outputs": {r["name"]: r["sha256"] for r in outputs}}
 
 
 class VerifyReproducibilityTests(unittest.TestCase):
@@ -142,8 +148,10 @@ class VerifyReproducibilityTests(unittest.TestCase):
                 encoding="utf-8",
             )
 
+            trusted = trust(input_specs, output_specs)
+
             # 1. Exact match passes with zero raw path leakage
-            pass_res = verify_restricted_digests(spec_path, require_restricted=True)
+            pass_res = verify_restricted_digests(spec_path, require_restricted=True, trusted=trusted)
             self.assertEqual("PASS", pass_res["status"], pass_res["errors"])
             self.assertTrue(all(x["status"] == "MATCH" for x in pass_res["pinned_inputs"]))
             self.assertTrue(all(x["status"] == "MATCH" for x in pass_res["release_outputs"]))
@@ -155,7 +163,7 @@ class VerifyReproducibilityTests(unittest.TestCase):
             # 2. 1-byte tamper detected cleanly without leaking paths
             target_tamper = Path(input_specs[0]["path"])
             target_tamper.write_bytes(b"X" + target_tamper.read_bytes()[1:])
-            tamper_res = verify_restricted_digests(spec_path, require_restricted=True)
+            tamper_res = verify_restricted_digests(spec_path, require_restricted=True, trusted=trusted)
             self.assertEqual("FAIL", tamper_res["status"])
             self.assertEqual("MISMATCH", tamper_res["pinned_inputs"][0]["status"])
             self.assertNotIn(str(base), json.dumps(tamper_res))
@@ -163,11 +171,74 @@ class VerifyReproducibilityTests(unittest.TestCase):
 
             # 3. Missing file detected cleanly without leaking paths
             output_paths[-1].unlink()
-            missing_res = verify_restricted_digests(spec_path, require_restricted=True)
+            missing_res = verify_restricted_digests(spec_path, require_restricted=True, trusted=trusted)
             self.assertEqual("FAIL", missing_res["status"])
             self.assertEqual("MISSING", missing_res["release_outputs"][-1]["status"])
             self.assertNotIn(str(base), json.dumps(missing_res))
             self.assertNotIn("secret_mount", json.dumps(missing_res))
+
+    def test_incomplete_or_repeated_items_are_partial(self) -> None:
+        outputs = ("v1_1_manifest_csv", "v1_1_summary_json", "v2_1_manifest_csv", "v2_1_summary_json")
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            rows = []
+            for name in (*(f"input_{i}" for i in range(5)), *outputs):
+                (base / name).write_bytes(name.encode())
+                rows.append({"name": name, "relpath": name, "sha256": sha256_file(base / name)})
+            (base / "copy").write_bytes(b"input_0")
+            spec = base / "spec.json"
+
+            def check(inputs: list, results: list) -> dict:
+                spec.write_text(json.dumps({"pinned_inputs": inputs, "release_outputs": results}), encoding="utf-8")
+                return verify_restricted_digests(spec, require_restricted=True, trusted=trust(rows[:5], rows[5:]))
+
+            self.assertEqual("PASS", check(rows[:5], rows[5:])["status"])
+            same_file = {**rows[0], "name": "input_4"}
+            same_content = {**same_file, "relpath": "copy"}
+            same_name = {**rows[4], "name": "input_0"}
+            wrong_output = {**rows[8], "name": "another_output"}
+            for inputs, results in (
+                (rows[:1], []), (rows[:4], rows[5:]), (rows[:5], rows[5:8]), (rows[:5], [*rows[5:8], wrong_output]),
+                ([*rows[:4], same_file], rows[5:]), ([*rows[:4], same_content], rows[5:]),
+                ([*rows[:4], same_name], rows[5:]),
+            ):
+                result = check(inputs, results)
+                self.assertEqual("PARTIAL", result["status"])
+                self.assertTrue(result["completion_gaps"])
+                self.assertEqual([], result["errors"])
+
+    def test_only_the_trusted_files_complete_s51(self) -> None:
+        names = json.loads(TRUSTED_DIGESTS_PATH.read_text(encoding="utf-8"))
+        self.assertEqual((5, 4), (len(names["pinned_inputs"]), len(names["release_outputs"])))
+        self.assertEqual(EXPECTED_SPLITS_V1_SHA256, names["pinned_inputs"]["splits_v1"])
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            sections: dict[str, list] = {}
+            for section in ("pinned_inputs", "release_outputs"):
+                sections[section] = []
+                for name in names[section]:
+                    (base / name).write_bytes(name.encode())
+                    sections[section].append({"name": name, "relpath": name, "sha256": sha256_file(base / name)})
+            spec = base / "spec.json"
+
+            def check(trusted=None) -> dict:
+                spec.write_text(json.dumps(sections), encoding="utf-8")
+                return verify_restricted_digests(spec, require_restricted=True, trusted=trusted)
+
+            # Right count and names, but the caller hashed other files.
+            result = check()
+            self.assertEqual("PARTIAL", result["status"])
+            self.assertIn("pinned_inputs:not_the_trusted_file", result["completion_gaps"])
+            own = trust(sections["pinned_inputs"], sections["release_outputs"])
+            self.assertEqual("PASS", check(own)["status"])
+            # A digest from storage metadata is recorded, but it does not complete S51.
+            row = sections["pinned_inputs"][-1]
+            sections["pinned_inputs"][-1] = {"name": row["name"], "metadata_sha256": row["sha256"]}
+            result = check(own)
+            self.assertEqual("PARTIAL", result["status"])
+            self.assertEqual("METADATA_MATCH", result["pinned_inputs"][-1]["status"])
+            sections["pinned_inputs"][-1]["metadata_sha256"] = "0" * 64
+            self.assertEqual("FAIL", check(own)["status"])
 
     def test_cli_public_mode_honest_flags(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -11,6 +11,8 @@ Honest reporting guarantee:
   ``verification_tier="restricted_automated"``.
 - ``external_operator_verified`` is always ``False`` because a machine script
   cannot attest independent second-operator sign-off.
+- A spec that matches but omits or repeats a required item reports
+  ``status="PARTIAL"`` and keeps the public tier.
 - Unmounted restricted digests report ``status="NOT_RUN"`` by default and fail
   closed (exit code 2) when ``--require-restricted`` is passed.
 
@@ -56,6 +58,7 @@ EXPECTED_TASK_FLAGS = ("has_phase", "has_tools", "has_cvs", "has_triplets", "has
 EXPECTED_V2_SPLITS = ("train", "val", "test", "ood_test")
 EXPECTED_V2_DOMAINS = ("cholec80", "cholect50_extra", "cholecane_tw")
 EXPECTED_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+TRUSTED_DIGESTS_PATH = Path(__file__).resolve().parents[1] / "configs" / "s51_trusted_digests.json"
 PRIVATE_PATH_OR_URL_RE = re.compile(
     r"^(?:/|[A-Za-z]:[\\/])|://|\\\\|drive\.google\.com|docs\.google\.com",
     re.IGNORECASE,
@@ -848,8 +851,19 @@ def _sanitize_logical_name(raw_name: Any, fallback: str) -> str:
 def verify_restricted_digests(
     digest_spec_path: Path | None,
     require_restricted: bool = False,
+    trusted: dict[str, dict[str, str]] | None = None,
 ) -> dict[str, Any]:
-    """Verify restricted input and output SHA-256 digests without leaking private paths."""
+    """Verify restricted input and output SHA-256 digests without leaking private paths.
+
+    The caller's spec only says where the files are. ``trusted`` says which names and digests
+    S51 needs (default: the committed ``configs/s51_trusted_digests.json``). ``PARTIAL`` means
+    that every listed file matched its own digest but the list is not the trusted set.
+
+    An item with ``metadata_sha256`` and no path reports ``METADATA_MATCH``: a storage service
+    gave the trusted digest, but nobody hashed the file here. It never counts towards ``PASS``.
+    """
+    if trusted is None:
+        trusted = json.loads(TRUSTED_DIGESTS_PATH.read_text(encoding="utf-8"))
     if digest_spec_path is None:
         if require_restricted:
             return {
@@ -905,6 +919,10 @@ def verify_restricted_digests(
     errors: list[str] = []
     results: dict[str, list[dict[str, Any]]] = {"pinned_inputs": [], "release_outputs": []}
     total_items = 0
+    names: list[str] = []
+    files: list[Path] = []
+    digests: list[str] = []
+    matched: dict[tuple[str, str], str] = {}
 
     for section in ("pinned_inputs", "release_outputs"):
         entries = spec.get(section, [])
@@ -922,6 +940,16 @@ def verify_restricted_digests(
                 continue
 
             logical_name = _sanitize_logical_name(item.get("name"), fallback)
+            trusted_sha = trusted[section].get(logical_name)
+            if "metadata_sha256" in item:
+                matches = trusted_sha is not None and item["metadata_sha256"] == trusted_sha
+                state = "METADATA_MATCH" if matches else "MISMATCH"
+                results[section].append({"name": logical_name, "status": state})
+                if matches:
+                    names.append(logical_name)
+                else:
+                    errors.append(f"{section}:{logical_name}:MISMATCH")
+                continue
             expected_sha = item.get("sha256")
             if not isinstance(expected_sha, str) or not EXPECTED_SHA256_RE.fullmatch(expected_sha.strip()):
                 results[section].append({"name": logical_name, "status": "INVALID_SPEC"})
@@ -959,6 +987,10 @@ def verify_restricted_digests(
 
             if actual_sha == expected_norm:
                 results[section].append({"name": logical_name, "status": "MATCH"})
+                names.append(logical_name)
+                files.append(target.resolve())
+                digests.append(actual_sha)
+                matched[section, logical_name] = actual_sha
             else:
                 results[section].append({"name": logical_name, "status": "MISMATCH"})
                 errors.append(f"{section}:{logical_name}:MISMATCH")
@@ -966,9 +998,26 @@ def verify_restricted_digests(
     if total_items == 0:
         errors.append("digest_spec_empty")
 
+    # Matching some files is useful, but it is not S51. Completion needs exactly the trusted
+    # names with the trusted digests, each hashed here from its own file.
+    gaps: list[str] = []
+    for section, rows in results.items():
+        if sorted(row["name"] for row in rows) != sorted(trusted[section]):
+            gaps.append(f"{section}:incomplete")
+        if any(row["status"] == "METADATA_MATCH" for row in rows):
+            gaps.append(f"{section}:metadata_only")
+        if any(row["status"] == "MATCH" and matched.get((section, row["name"])) != trusted[section].get(row["name"])
+               for row in rows):
+            gaps.append(f"{section}:not_the_trusted_file")
+    for label, values in (("name", names), ("file", files), ("sha256", digests)):
+        if len(set(values)) != len(values):
+            gaps.append(f"repeated_{label}")
+    status = "FAIL" if errors else "PARTIAL" if gaps else "PASS"
+
     return {
-        "status": "PASS" if not errors else "FAIL",
-        "reason": "verified" if not errors else "verification_failed",
+        "status": status,
+        "reason": {"FAIL": "verification_failed", "PARTIAL": "incomplete_or_repeated_items", "PASS": "verified"}[status],
+        "completion_gaps": gaps,
         "pinned_inputs": results["pinned_inputs"],
         "release_outputs": results["release_outputs"],
         "errors": errors,
