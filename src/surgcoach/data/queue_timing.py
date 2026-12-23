@@ -52,7 +52,18 @@ def compare_endpoints(
     Pass ``recording_frames`` for any real queue. A row whose end lies outside the
     recording is then invalid and cannot dispute its neighbours. Without it, one
     mistyped end time can remove valid segments from the comparison.
+
+    With ``recording_frames``, every given clipping frame must also exist in its
+    recording, so ``cut == length`` is an error. ``recording_bounds_checked`` in the
+    result is 0 when no lengths were given. Do not report such a run on a real queue.
     """
+    if recording_frames is not None:
+        for parent in first_clipping_frame.keys() & train_parents:
+            cut, total = first_clipping_frame[parent], recording_frames.get(parent)
+            if type(total) is not int or total <= 0:
+                raise ValueError("Missing or invalid recording length")
+            if type(cut) is not int or not 0 <= cut < total:
+                raise ValueError("First clipping frame is outside the recording")
     rows = {}
     groups = defaultdict(list)
     invalid = set()
@@ -114,4 +125,5 @@ def compare_endpoints(
                 affected.add(row.parent)
     return dict(counts, proposed=len(proposed), parents=len(parents),
                 affected_parents=len(affected),
+                recording_bounds_checked=int(recording_frames is not None),
                 removed_anchors=counts["workbook_anchors"] - counts["capped_anchors"])
