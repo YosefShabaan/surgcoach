@@ -21,6 +21,29 @@ def test_reasons(polygon, size, reason):
     assert review_polygon(polygon, size) == reason
 
 
+@pytest.mark.parametrize("polygon, reason", [
+    ([(0, 0), (10, 10), (20, 0), (20, 20), (10, 10), (0, 20)], "self_touching"),
+    ([(0, 0), (20, 0), (20, 20), (10, 0), (0, 20)], "self_touching"),
+    ([(0, 10), (20, 10), (20, 20), (10, 10), (10, 0), (0, 0)], "self_touching"),
+    ([(0, 0), (30, 0), (10, 0), (10, 10)], "self_touching"),
+    ([(0, 0), (10, 0), (10, 10), (5, 10), (5, 20), (5, 10), (0, 10)], "self_touching"),
+    ([*BOX, BOX[0]], None), ([BOX[0], *BOX, BOX[0], BOX[0]], None),
+    ([(0, 0), (5, 0), (10, 0), (10, 10), (0, 10)], None), ([1, 2, 3], "malformed"), ([None] * 3, "malformed")])
+def test_contacts_and_repeated_points(polygon, reason):
+    assert review_polygon(polygon, SIZE) == reason
+    if reason != "malformed":
+        for k in range(len(polygon) - (polygon[0] == polygon[-1])):
+            ring = polygon[:-1] if polygon[0] == polygon[-1] else polygon
+            assert review_polygon(ring[k:] + ring[:k], SIZE) == reason
+            assert review_polygon((ring[k:] + ring[:k])[::-1], SIZE) == reason
+
+
+def test_numpy_coordinates_are_numbers():
+    np = pytest.importorskip("numpy")
+    for kind in (np.int64, np.float32):
+        assert review_polygon(np.array(BOX, dtype=kind), SIZE) is None
+
+
 def test_dimensions_are_never_swapped_or_guessed():
     tall = [(10, 60), (20, 60), (20, 80)]
     assert review_polygon(tall, (100, 50)) == "outside_canvas"
@@ -58,6 +81,8 @@ def test_mapping_matches_a_resized_image():
 def test_a_point_outside_the_crop_is_reported():
     mapped, inside = map_polygon(BOX, crop=(20, 0, 60, 50), output=(40, 50))
     assert not inside and min(x for x, _ in mapped) == -10
+    with pytest.raises(ValueError, match="finite"):
+        map_polygon([(math.nan, 0), (1, 1), (2, 0)], crop=(0, 0, 9, 9), output=(9, 9))
     for bad in ({"crop": (5, 0, 5, 9), "output": (1, 1)}, {"crop": (0, 0, 9, 9), "output": (0, 1)}):
         with pytest.raises(ValueError):
             map_polygon(BOX, **bad)
