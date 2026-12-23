@@ -11,6 +11,8 @@ Honest reporting guarantee:
   ``verification_tier="restricted_automated"``.
 - ``external_operator_verified`` is always ``False`` because a machine script
   cannot attest independent second-operator sign-off.
+- A spec that matches but omits or repeats a required item reports
+  ``status="PARTIAL"`` and keeps the public tier.
 - Unmounted restricted digests report ``status="NOT_RUN"`` by default and fail
   closed (exit code 2) when ``--require-restricted`` is passed.
 
@@ -56,6 +58,10 @@ EXPECTED_TASK_FLAGS = ("has_phase", "has_tools", "has_cvs", "has_triplets", "has
 EXPECTED_V2_SPLITS = ("train", "val", "test", "ood_test")
 EXPECTED_V2_DOMAINS = ("cholec80", "cholect50_extra", "cholecane_tw")
 EXPECTED_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
+REQUIRED_PINNED_INPUTS = 5
+REQUIRED_RELEASE_OUTPUTS = frozenset(
+    {"v1_1_manifest_csv", "v1_1_summary_json", "v2_1_manifest_csv", "v2_1_summary_json"}
+)
 PRIVATE_PATH_OR_URL_RE = re.compile(
     r"^(?:/|[A-Za-z]:[\\/])|://|\\\\|drive\.google\.com|docs\.google\.com",
     re.IGNORECASE,
@@ -849,7 +855,12 @@ def verify_restricted_digests(
     digest_spec_path: Path | None,
     require_restricted: bool = False,
 ) -> dict[str, Any]:
-    """Verify restricted input and output SHA-256 digests without leaking private paths."""
+    """Verify restricted input and output SHA-256 digests without leaking private paths.
+
+    ``PARTIAL`` means that every listed file matched but the list does not cover S51. The
+    digests come from the caller's spec, so its author must take them from the recorded
+    values and not from the files under test.
+    """
     if digest_spec_path is None:
         if require_restricted:
             return {
@@ -905,6 +916,9 @@ def verify_restricted_digests(
     errors: list[str] = []
     results: dict[str, list[dict[str, Any]]] = {"pinned_inputs": [], "release_outputs": []}
     total_items = 0
+    names: list[str] = []
+    files: list[Path] = []
+    digests: list[str] = []
 
     for section in ("pinned_inputs", "release_outputs"):
         entries = spec.get(section, [])
@@ -959,6 +973,9 @@ def verify_restricted_digests(
 
             if actual_sha == expected_norm:
                 results[section].append({"name": logical_name, "status": "MATCH"})
+                names.append(logical_name)
+                files.append(target.resolve())
+                digests.append(actual_sha)
             else:
                 results[section].append({"name": logical_name, "status": "MISMATCH"})
                 errors.append(f"{section}:{logical_name}:MISMATCH")
@@ -966,9 +983,22 @@ def verify_restricted_digests(
     if total_items == 0:
         errors.append("digest_spec_empty")
 
+    # Matching some files is useful, but it is not S51. Completion needs every pinned
+    # input and every V1.1 and V2.1 output, each as its own name, file and content.
+    gaps: list[str] = []
+    if len(results["pinned_inputs"]) != REQUIRED_PINNED_INPUTS:
+        gaps.append("pinned_inputs:incomplete")
+    if {row["name"] for row in results["release_outputs"]} != REQUIRED_RELEASE_OUTPUTS:
+        gaps.append("release_outputs:incomplete")
+    for label, values in (("name", names), ("file", files), ("sha256", digests)):
+        if len(set(values)) != len(values):
+            gaps.append(f"repeated_{label}")
+    status = "FAIL" if errors else "PARTIAL" if gaps else "PASS"
+
     return {
-        "status": "PASS" if not errors else "FAIL",
-        "reason": "verified" if not errors else "verification_failed",
+        "status": status,
+        "reason": {"FAIL": "verification_failed", "PARTIAL": "incomplete_or_repeated_items", "PASS": "verified"}[status],
+        "completion_gaps": gaps,
         "pinned_inputs": results["pinned_inputs"],
         "release_outputs": results["release_outputs"],
         "errors": errors,
