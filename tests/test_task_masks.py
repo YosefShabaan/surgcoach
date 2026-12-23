@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from surgcoach.data.task_masks import MASK_KEYS, TASKS, action_history, apply_exclusions
+from surgcoach.data.task_masks import MASK_KEYS, TASKS, action_history, apply_exclusions, supervised_rows
 
 torch = pytest.importorskip("torch")
 from surgcoach.data import multitask_v2 as v2  # noqa: E402
@@ -177,3 +177,33 @@ def test_active_non_finite_output_is_an_error():
     broken[1, 0] = float("nan")
     with pytest.raises(ValueError, match="Non-finite"):
         masked_multitask_loss({"phase": broken}, batch)
+
+
+def test_excluded_rows_go_to_a_ledger_and_the_v2_validator_accepts_the_rest():
+    pd = pytest.importorskip("pandas")
+    videos = ["video01", "video01", "video02", "video02"]
+    frame = pd.DataFrame({
+        "video_id": videos, "timestamp_sec": [0, 1, 0, 1], "frame_idx": [0, 25, 0, 25], "split": "train",
+        "domain": "cholec80", "img_relpath": "x.jpg", "phase_id": 0, "tool_vec": "0;0;0;0;0;0;0",
+        "two_structures": 0, "triplet_ids": "", "action_id": 0, "has_phase": 1, "has_tools": 1, "has_cvs": 0,
+        "has_triplets": 0, "has_action": 0})
+    before = {key: frame[key].astype(bool).to_numpy() for key in MASK_KEYS}
+    masks = apply_exclusions(before, held=[v == "video02" for v in videos], unusable_image=[False] * 4)
+    for key in MASK_KEYS:
+        frame[key] = masks[key].astype(int)
+    with pytest.raises(ValueError, match="at least one active task"):
+        v2.validate_v2_manifest_df(frame)
+    keep = supervised_rows(masks)
+    manifest, ledger = frame[keep], frame[~keep]
+    v2.validate_v2_manifest_df(manifest)
+    assert len(manifest) + len(ledger) == len(frame)
+    assert set(ledger["video_id"]) == {"video02"} and "video02" not in set(manifest["video_id"])
+
+
+def test_supervised_rows_needs_all_five_masks():
+    masks = {key: np.array([False, key == "has_cvs"]) for key in MASK_KEYS}
+    assert supervised_rows(masks).tolist() == [False, True]
+    for bad in ({**masks, "has_cvs": np.array([0, 1])}, {"has_cvs": masks["has_cvs"]},
+                {**masks, "has_cvs": np.array([True])}):
+        with pytest.raises(ValueError):
+            supervised_rows(bad)
