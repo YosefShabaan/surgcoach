@@ -2,7 +2,8 @@
 import numpy as np
 import pytest
 
-from surgcoach.data.task_masks import MASK_KEYS, TASKS, action_history, apply_exclusions, supervised_rows
+from surgcoach.data.task_masks import (MASK_KEYS, TASKS, action_histories, action_history, apply_exclusions,
+                                       gap_reasons, supervised_rows)
 
 torch = pytest.importorskip("torch")
 from surgcoach.data import multitask_v2 as v2  # noqa: E402
@@ -207,3 +208,30 @@ def test_supervised_rows_needs_all_five_masks():
                 {**masks, "has_cvs": np.array([True])}):
         with pytest.raises(ValueError):
             supervised_rows(bad)
+
+
+def test_a_gap_keeps_its_source_reason_and_gets_no_target():
+    listed = [0, 1, 6, 7, 9]
+    segments = [("Dissecting", 0, 2), ("Clutching", 2, 4), ("Clutching", 4, 5), ("Cutting", 4, 5), ("Idle", 6, 8),
+                ("Cutting", 8, 9)]
+    reasons = gap_reasons(listed, segments, ["Clutching"])
+    # Second 4 has two classes and second 8 a listed class, so both need a person.
+    assert reasons == {2: "excluded_class:Clutching", 3: "excluded_class:Clutching", 4: "conflict",
+                       5: "unexplained", 8: "conflict"}
+    assert not action_history(listed, 6, 3)[:2].any()
+    assert gap_reasons([], segments, ["Clutching"]) == {} and gap_reasons([5], [], []) == {}
+
+
+@pytest.mark.parametrize("listed, segments", [
+    ([-1, 2], []), ([True, 2], []), ([0, 2.0], []), ([0, 2], [("Cutting", 2, 2)]), ([0, 2], [("Cutting", 1.0, 2)])])
+def test_gap_reasons_refuses_invalid_times(listed, segments):
+    with pytest.raises(ValueError):
+        gap_reasons(listed, segments, [])
+
+
+def test_many_histories_equal_single_ones():
+    listed, seconds = [0, 1, 2, 5, 6, 9], [0, 2, 5, 6, 9]
+    many = action_histories(listed, seconds, 4)
+    assert many.shape == (5, 4)
+    assert all((row == action_history(listed, s, 4)).all() for row, s in zip(many, seconds))
+    assert action_histories(listed, [], 4).shape == (0, 4)
