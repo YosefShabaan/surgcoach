@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from surgcoach.data.evidence_pool import Query, annotation_overlap, build_index, eligible, retrieve
+from surgcoach.data.evidence_pool import Evidence, Query, annotation_overlap, build_index, eligible, retrieve
 
 ALLOWED = ("phase_record", "tool_record")
 
@@ -107,3 +107,23 @@ def test_offline_audit_finds_a_relabelled_annotation():
     assert len(eligible(pool, QUERY)) == 2
     assert annotation_overlap(pool, ["Yes, one tool is visible", " "]) == 1
     assert "tool" not in repr(pool)
+
+
+@pytest.mark.parametrize("change", [
+    {"origin": "qa_annotation"}, {"origin": "Phase_Record"}, {"origin": None}, {"available_frame": 99},
+    {"source_frame": True}, {"source_frame": -1}, {"text": " "}, {"parent": ""}])
+@pytest.mark.parametrize("call", [eligible, lambda i, q: retrieve(i, q, score=lambda *a: pytest.fail("scored"))])
+def test_an_index_built_by_hand_gets_the_same_checks(change, call):
+    good = dict(evidence_id="e1", origin="phase_record", parent="p1", source_frame=100, available_frame=125, text="a")
+    bad = Evidence(**{**good, "evidence_id": "e2", **change})
+    assert len(eligible([Evidence(**good)], QUERY)) == 1
+    with pytest.raises(ValueError, match="refuse"):
+        call([Evidence(**good), bad], QUERY)
+
+
+def test_a_repeated_identifier_or_a_plain_row_is_refused_at_query_time():
+    pool = index(item())
+    with pytest.raises(ValueError, match="unique"):
+        eligible(pool * 2, QUERY)
+    with pytest.raises(ValueError, match="refuse"):
+        eligible([item()], QUERY)
