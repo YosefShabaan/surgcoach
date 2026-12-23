@@ -37,7 +37,7 @@ Synthetic batches only. No joint training is enabled and M04 stays open for revi
 
 - `task_masks` turns off all five masks for a held operation or an unusable image, and marks action history by listed second. A gap is never bridged by a list neighbour.
 - `masked_loss` averages each task over its own active rows. An absent task is left out. A fully inactive batch returns no total, so the training step must be skipped. An active sentinel is an error.
-- **Contract conflict** · The V2.0 validator rejects a row with no active mask. A held row therefore cannot stay in a V2.0 manifest with all masks off, as M04 requires. Allow an explicit exclusion reason in the V2.1 contract, or drop held rows and keep their counts in the summary.
+- **Contract conflict** · The V2.0 validator rejects a row with no active mask. A held row therefore cannot stay in a V2.0 manifest with all masks off, as M04 requires. Proposed resolution for a new candidate: `supervised_rows` selects the manifest rows, and the others go to a separate exclusion ledger with a reason. The V2.0 validator and release stay unchanged. AI1 decides, because the private V2.1 grid keeps fully masked rows and has its own rules.
 
 ## Remaining work and dependencies
 
