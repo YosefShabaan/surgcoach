@@ -58,10 +58,7 @@ EXPECTED_TASK_FLAGS = ("has_phase", "has_tools", "has_cvs", "has_triplets", "has
 EXPECTED_V2_SPLITS = ("train", "val", "test", "ood_test")
 EXPECTED_V2_DOMAINS = ("cholec80", "cholect50_extra", "cholecane_tw")
 EXPECTED_SHA256_RE = re.compile(r"^[0-9a-fA-F]{64}$")
-REQUIRED_PINNED_INPUTS = 5
-REQUIRED_RELEASE_OUTPUTS = frozenset(
-    {"v1_1_manifest_csv", "v1_1_summary_json", "v2_1_manifest_csv", "v2_1_summary_json"}
-)
+TRUSTED_DIGESTS_PATH = Path(__file__).resolve().parents[1] / "configs" / "s51_trusted_digests.json"
 PRIVATE_PATH_OR_URL_RE = re.compile(
     r"^(?:/|[A-Za-z]:[\\/])|://|\\\\|drive\.google\.com|docs\.google\.com",
     re.IGNORECASE,
@@ -644,11 +641,20 @@ def _create_synthetic_raw_fixture(raw_root: Path) -> Path:
     return black_csv
 
 
+# The synthetic workbook has its own digest, so the builder is called without the pinned one.
+V1_SYNTHETIC_BUILD = (
+    "import sys; from pathlib import Path; from scripts.build_v1_release import build_v1_1_release as build; "
+    "build(raw_root=Path(sys.argv[1]), splits_v1_path=Path(sys.argv[2]), out_dir=Path(sys.argv[3]), "
+    "seed=int(sys.argv[4]), expected_workbook_sha256=None)"
+)
+
+
 def verify_synthetic_determinism(seed: int = 42, repo_root: Path | None = None) -> dict[str, Any]:
     """Run deterministic synthetic V1 and V2 double-builds and prove raw inputs stay read-only."""
     root = (repo_root or Path(__file__).resolve().parents[1]).resolve()
     v1_script = root / "scripts" / "build_v1_release.py"
     v2_script = root / "scripts" / "build_v2_release.py"
+    splits_path = root / "manifests" / "v1.0" / "splits_v1.json"
     errors: list[str] = []
 
     if not v1_script.is_file() or not v2_script.is_file():
@@ -689,12 +695,11 @@ def verify_synthetic_determinism(seed: int = 42, repo_root: Path | None = None) 
                 [
                     sys.executable,
                     "-B",
-                    str(v1_script),
-                    "--raw-root",
+                    "-c",
+                    V1_SYNTHETIC_BUILD,
                     str(raw_root),
-                    "--out-dir",
+                    str(splits_path),
                     str(out_dir),
-                    "--seed",
                     str(seed),
                 ],
                 cwd=root,
@@ -706,7 +711,13 @@ def verify_synthetic_determinism(seed: int = 42, repo_root: Path | None = None) 
             if proc.returncode != 0:
                 errors.append(f"v1_{label}_exit_{proc.returncode}:{proc.stderr.strip()[:240]}")
                 continue
-            expected_files = ("splits_v1.json", "manifest_two_structures_v1.csv", "summary.json")
+            expected_files = (
+                "manifest_two_structures_v1.csv",
+                "segment_ledger_v1_1.csv",
+                "surgery_decisions_v1_1.csv",
+                "contested_seconds_v1_1.csv",
+                "summary.json",
+            )
             run_map: dict[str, str] = {}
             for fname in expected_files:
                 fpath = out_dir / fname
@@ -721,7 +732,7 @@ def verify_synthetic_determinism(seed: int = 42, repo_root: Path | None = None) 
                 errors.append(f"v1_{label}_summary:{err}")
             else:
                 sha_map = summary_obj.get("sha256", {})
-                if sha_map.get("splits_v1.json") != run_map.get("splits_v1.json"):
+                if sha_map.get("splits_v1.json") != sha256_file(splits_path):
                     errors.append(f"v1_{label}_self_hash:splits_v1.json")
                 if sha_map.get("manifest_two_structures_v1.csv") != run_map.get(
                     "manifest_two_structures_v1.csv"
@@ -729,25 +740,30 @@ def verify_synthetic_determinism(seed: int = 42, repo_root: Path | None = None) 
                     errors.append(f"v1_{label}_self_hash:manifest_two_structures_v1.csv")
                 if label == "run1":
                     v1_summary_checks = {
-                        "trimmed_trailing_phase_rows": summary_obj.get("trimmed_trailing_phase_rows"),
-                        "cvs_audit": summary_obj.get("cvs_audit"),
+                        "trimmed_trailing_phase_rows": summary_obj.get("trimmed_trailing_phase_rows_for_duration_only"),
+                        "cvs_audit": summary_obj.get("segment_audit_572"),
+                        "eligible_counts": summary_obj.get("eligible_counts"),
                         "total_manifest_rows": summary_obj.get("total_manifest_rows"),
                     }
-                    if summary_obj.get("trimmed_trailing_phase_rows") != {"video15": 1, "video37": 1}:
+                    if summary_obj.get("trimmed_trailing_phase_rows_for_duration_only") != {"video15": 1, "video37": 1}:
                         errors.append("v1_run1_trimmed_trailing_phase_rows_mismatch")
                     expected_audit = {
-                        "invalid_clock": 1,
-                        "out_of_bounds": 1,
-                        "overlaps_excluded": 2,
-                        "accepted_rows": 7,
+                        "invalid_clock": 2,
+                        "surgery_hold": 2,
+                        "excluded_overlap": 2,
+                        "all_zero_skipped": 0,
+                        "explicit_zero": 1,
+                        "explicit_cvs": 4,
                     }
-                    if summary_obj.get("cvs_audit") != expected_audit:
+                    if any((summary_obj.get("eligible_counts") or {"missing": 1}).values()):
+                        errors.append("v1_run1_has_eligible_rows")
+                    if summary_obj.get("segment_audit_572") != expected_audit:
                         errors.append("v1_run1_cvs_audit_mismatch")
 
         v1_bit_identical = (
             "run1" in v1_hashes
             and "run2" in v1_hashes
-            and len(v1_hashes["run1"]) == 3
+            and len(v1_hashes["run1"]) == 5
             and v1_hashes["run1"] == v1_hashes["run2"]
         )
         if not v1_bit_identical:
@@ -762,8 +778,10 @@ def verify_synthetic_determinism(seed: int = 42, repo_root: Path | None = None) 
                         str(v2_script),
                         "--raw-root",
                         str(raw_root),
-                        "--v1-dir",
+                        "--v1-1-dir",
                         str(v1_dir),
+                        "--splits-v1",
+                        str(splits_path),
                         "--t50-black-keys",
                         str(black_csv),
                         "--out-dir",
@@ -793,7 +811,7 @@ def verify_synthetic_determinism(seed: int = 42, repo_root: Path | None = None) 
                     errors.append(f"v2_{label}_summary:{err}")
                 else:
                     sha_map = summary_obj.get("sha256", {})
-                    if sha_map.get("splits_v1.json") != v1_hashes[label].get("splits_v1.json"):
+                    if sha_map.get("splits_v1.json") != sha256_file(splits_path):
                         errors.append(f"v2_{label}_self_hash:splits_v1.json")
                     if sha_map.get("manifest_multitask_v2.csv") != run_map.get(
                         "manifest_multitask_v2.csv"
@@ -804,12 +822,12 @@ def verify_synthetic_determinism(seed: int = 42, repo_root: Path | None = None) 
                         v2_summary_checks = {
                             "total_rows": summary_obj.get("total_rows"),
                             "total_surgeries": summary_obj.get("total_surgeries"),
-                            "cholect50_vid56_rows": excl.get("cholect50_vid56_rows"),
+                            "cholect50_vid56_quarantine_keys": excl.get("cholect50_vid56_quarantine_keys"),
                             "cross_choleact_internal_gap_seconds": excl.get(
                                 "cross_choleact_internal_gap_seconds"
                             ),
                         }
-                        if excl.get("cholect50_vid56_rows") != 1:
+                        if excl.get("cholect50_vid56_quarantine_keys") != 1:
                             errors.append("v2_run1_vid56_exclusion_mismatch")
                         if excl.get("cross_choleact_internal_gap_seconds") != 2:
                             errors.append("v2_run1_gap_audit_mismatch")
@@ -854,13 +872,19 @@ def _sanitize_logical_name(raw_name: Any, fallback: str) -> str:
 def verify_restricted_digests(
     digest_spec_path: Path | None,
     require_restricted: bool = False,
+    trusted: dict[str, dict[str, str]] | None = None,
 ) -> dict[str, Any]:
     """Verify restricted input and output SHA-256 digests without leaking private paths.
 
-    ``PARTIAL`` means that every listed file matched but the list does not cover S51. The
-    digests come from the caller's spec, so its author must take them from the recorded
-    values and not from the files under test.
+    The caller's spec only says where the files are. ``trusted`` says which names and digests
+    S51 needs (default: the committed ``configs/s51_trusted_digests.json``). ``PARTIAL`` means
+    that every listed file matched its own digest but the list is not the trusted set.
+
+    An item with ``metadata_sha256`` and no path reports ``METADATA_MATCH``: a storage service
+    gave the trusted digest, but nobody hashed the file here. It never counts towards ``PASS``.
     """
+    if trusted is None:
+        trusted = json.loads(TRUSTED_DIGESTS_PATH.read_text(encoding="utf-8"))
     if digest_spec_path is None:
         if require_restricted:
             return {
@@ -919,6 +943,7 @@ def verify_restricted_digests(
     names: list[str] = []
     files: list[Path] = []
     digests: list[str] = []
+    matched: dict[tuple[str, str], str] = {}
 
     for section in ("pinned_inputs", "release_outputs"):
         entries = spec.get(section, [])
@@ -936,6 +961,16 @@ def verify_restricted_digests(
                 continue
 
             logical_name = _sanitize_logical_name(item.get("name"), fallback)
+            trusted_sha = trusted[section].get(logical_name)
+            if "metadata_sha256" in item:
+                matches = trusted_sha is not None and item["metadata_sha256"] == trusted_sha
+                state = "METADATA_MATCH" if matches else "MISMATCH"
+                results[section].append({"name": logical_name, "status": state})
+                if matches:
+                    names.append(logical_name)
+                else:
+                    errors.append(f"{section}:{logical_name}:MISMATCH")
+                continue
             expected_sha = item.get("sha256")
             if not isinstance(expected_sha, str) or not EXPECTED_SHA256_RE.fullmatch(expected_sha.strip()):
                 results[section].append({"name": logical_name, "status": "INVALID_SPEC"})
@@ -976,6 +1011,7 @@ def verify_restricted_digests(
                 names.append(logical_name)
                 files.append(target.resolve())
                 digests.append(actual_sha)
+                matched[section, logical_name] = actual_sha
             else:
                 results[section].append({"name": logical_name, "status": "MISMATCH"})
                 errors.append(f"{section}:{logical_name}:MISMATCH")
@@ -983,13 +1019,17 @@ def verify_restricted_digests(
     if total_items == 0:
         errors.append("digest_spec_empty")
 
-    # Matching some files is useful, but it is not S51. Completion needs every pinned
-    # input and every V1.1 and V2.1 output, each as its own name, file and content.
+    # Matching some files is useful, but it is not S51. Completion needs exactly the trusted
+    # names with the trusted digests, each hashed here from its own file.
     gaps: list[str] = []
-    if len(results["pinned_inputs"]) != REQUIRED_PINNED_INPUTS:
-        gaps.append("pinned_inputs:incomplete")
-    if {row["name"] for row in results["release_outputs"]} != REQUIRED_RELEASE_OUTPUTS:
-        gaps.append("release_outputs:incomplete")
+    for section, rows in results.items():
+        if sorted(row["name"] for row in rows) != sorted(trusted[section]):
+            gaps.append(f"{section}:incomplete")
+        if any(row["status"] == "METADATA_MATCH" for row in rows):
+            gaps.append(f"{section}:metadata_only")
+        if any(row["status"] == "MATCH" and matched.get((section, row["name"])) != trusted[section].get(row["name"])
+               for row in rows):
+            gaps.append(f"{section}:not_the_trusted_file")
     for label, values in (("name", names), ("file", files), ("sha256", digests)):
         if len(set(values)) != len(values):
             gaps.append(f"repeated_{label}")
