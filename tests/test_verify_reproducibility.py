@@ -169,6 +169,36 @@ class VerifyReproducibilityTests(unittest.TestCase):
             self.assertNotIn(str(base), json.dumps(missing_res))
             self.assertNotIn("secret_mount", json.dumps(missing_res))
 
+    def test_incomplete_or_repeated_items_are_partial(self) -> None:
+        outputs = ("v1_1_manifest_csv", "v1_1_summary_json", "v2_1_manifest_csv", "v2_1_summary_json")
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            rows = []
+            for name in (*(f"input_{i}" for i in range(5)), *outputs):
+                (base / name).write_bytes(name.encode())
+                rows.append({"name": name, "relpath": name, "sha256": sha256_file(base / name)})
+            (base / "copy").write_bytes(b"input_0")
+            spec = base / "spec.json"
+
+            def check(inputs: list, results: list) -> dict:
+                spec.write_text(json.dumps({"pinned_inputs": inputs, "release_outputs": results}), encoding="utf-8")
+                return verify_restricted_digests(spec, require_restricted=True)
+
+            self.assertEqual("PASS", check(rows[:5], rows[5:])["status"])
+            same_file = {**rows[0], "name": "input_4"}
+            same_content = {**same_file, "relpath": "copy"}
+            same_name = {**rows[4], "name": "input_0"}
+            wrong_output = {**rows[8], "name": "another_output"}
+            for inputs, results in (
+                (rows[:1], []), (rows[:4], rows[5:]), (rows[:5], rows[5:8]), (rows[:5], [*rows[5:8], wrong_output]),
+                ([*rows[:4], same_file], rows[5:]), ([*rows[:4], same_content], rows[5:]),
+                ([*rows[:4], same_name], rows[5:]),
+            ):
+                result = check(inputs, results)
+                self.assertEqual("PARTIAL", result["status"])
+                self.assertTrue(result["completion_gaps"])
+                self.assertEqual([], result["errors"])
+
     def test_cli_public_mode_honest_flags(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out_json = Path(tmp) / "report.json"
