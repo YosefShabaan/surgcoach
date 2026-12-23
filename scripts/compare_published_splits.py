@@ -15,11 +15,18 @@ from collections import Counter
 import json
 from pathlib import Path
 
+PARTITIONS = ("train", "val", "test")
 FROZEN_SPLIT = Path(__file__).resolve().parents[1] / "manifests" / "v1.0" / "splits_v1.json"
 
 
 def assignments(split: dict[str, list]) -> dict[int, str]:
-    """Map each recording number to its partition. A number may appear once only."""
+    """Map each recording number to its partition. A number may appear once only.
+
+    Other partition names are refused. The leakage counts look for ``train``, so ``TRAIN``
+    would hide an overlap.
+    """
+    if not split or not set(split) <= set(PARTITIONS):
+        raise ValueError(f"Partition names must be among {PARTITIONS}. Rename them first")
     result: dict[int, str] = {}
     for name, recordings in split.items():
         for recording in recordings:
