@@ -20,6 +20,7 @@ from scripts.build_v1_release import (
     expand_cvs_records,
     normalize_cvs_records,
     parse_clock_to_sec,
+    _read_cvs_xlsx_stdlib,
     read_cvs_xlsx,
     sample_background_frames,
     sample_background_records,
@@ -130,8 +131,18 @@ def test_read_cvs_xlsx_stdlib_inline_str_and_numbers(tmp_path: Path) -> None:
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
   <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
 </Types>"""
+    # Without these parts the file is not a workbook, and pandas refuses it.
+    office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    package = "http://schemas.openxmlformats.org/package/2006/relationships"
+    root_rels = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="{package}"><Relationship Id="rId1" Type="{office}/officeDocument" Target="xl/workbook.xml"/></Relationships>"""
+    book_rels = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="{package}"><Relationship Id="rId1" Type="{office}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"""
+    book_xml = f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="{office}"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>"""
     sheet_xml = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <sheetData>
@@ -155,9 +166,13 @@ def test_read_cvs_xlsx_stdlib_inline_str_and_numbers(tmp_path: Path) -> None:
 </worksheet>"""
     with zipfile.ZipFile(xlsx_path, "w") as zf:
         zf.writestr("[Content_Types].xml", content_types)
+        zf.writestr("_rels/.rels", root_rels)
+        zf.writestr("xl/_rels/workbook.xml.rels", book_rels)
+        zf.writestr("xl/workbook.xml", book_xml)
         zf.writestr("xl/worksheets/sheet1.xml", sheet_xml)
 
     cols, rows = read_cvs_xlsx(xlsx_path)
+    assert (cols, rows) == _read_cvs_xlsx_stdlib(xlsx_path)
     assert cols == ["video", "initial_minute", "initial_second", "final_minute", "final_second", "two_structures"]
     assert rows == [
         {
