@@ -5,6 +5,8 @@ Nothing here runs an evaluation.
 """
 from __future__ import annotations
 
+import datetime
+import re
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
@@ -12,7 +14,8 @@ from dataclasses import dataclass, field
 MEDIA_STATES = ("verified", "failed", "unchecked")
 FREEZE_FIELDS = ("frozen_on", "model_digest", "checkpoint_selected_on", "threshold_digest", "transform_digest",
                  "class_list", "primary_metric", "history_steps", "abstention_rule", "exposure_record",
-                 "coverage_digest", "approved_by")
+                 "coverage_digest", "requested_by")
+PLACEHOLDERS = frozenset({"", "-", "?", "n/a", "na", "none", "null", "pending", "tba", "tbd", "todo", "unknown"})
 
 
 @dataclass(frozen=True)
@@ -38,13 +41,16 @@ def coverage(rows: Sequence[ExternalRow]) -> dict[str, object]:
             raise ValueError("Every external row must stay in ood_test")
         if row.media not in MEDIA_STATES or type(row.second) is not int or row.second < 0:
             raise ValueError("Unknown media state or invalid second")
+        if (not _text(row.operation) or type(row.complete_history) is not bool
+                or not (row.action is None or _text(row.action))):
+            raise ValueError("Invalid operation, action or history flag. Use None for no listed action")
         if (row.operation, row.second) in seen:
             raise ValueError("One operation lists the same second twice")
         seen.add((row.operation, row.second))
         eligible[row.operation] += 0
         if row.media != "verified":
             reasons[f"media_{row.media}"] += 1
-        elif not row.action:
+        elif row.action is None:
             reasons["no_listed_action"] += 1
         else:
             reasons["eligible"] += 1
@@ -61,12 +67,38 @@ def coverage(rows: Sequence[ExternalRow]) -> dict[str, object]:
     }
 
 
+def _text(value: object) -> bool:
+    return isinstance(value, str) and value == value.strip() and value.casefold() not in PLACEHOLDERS
+
+
+def _date(value: object) -> bool:
+    try:
+        return isinstance(value, str) and datetime.date.fromisoformat(value).isoformat() == value
+    except ValueError:
+        return False
+
+
+def _valid(name: str, value: object) -> bool:
+    if name.endswith("_digest"):
+        return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+    if name == "frozen_on":
+        return _date(value)
+    if name == "history_steps":
+        return type(value) is int and value > 0
+    if name == "class_list":
+        return (isinstance(value, (list, tuple)) and len(value) > 0 and all(map(_text, value))
+                and len({v.casefold() for v in value}) == len(value))
+    return _text(value)
+
+
 def freeze_gaps(record: Mapping[str, object]) -> list[str]:
     """List what still prevents a request to run the external evaluation.
 
-    An empty list means the form is complete. It is not an authorization.
+    A blank, placeholder or badly typed value counts as a gap, and so does an unknown
+    field. An empty list means the form is complete. It is not an authorization. The
+    ``requested_by`` field names who asks for the run, and approval is recorded elsewhere.
     """
-    gaps = [name for name in FREEZE_FIELDS if record.get(name) in (None, "", [], ())]
-    if record.get("checkpoint_selected_on") not in (None, "", "val"):
+    gaps = [name for name in FREEZE_FIELDS if not _valid(name, record.get(name))]
+    if "checkpoint_selected_on" not in gaps and record["checkpoint_selected_on"] != "val":
         gaps.append("checkpoint_selected_on must be val")
-    return gaps
+    return gaps + ["unknown field"] * len(set(record) - set(FREEZE_FIELDS))
