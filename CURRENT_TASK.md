@@ -10,7 +10,7 @@ Read the [session handoff](SESSION_HANDOFF.md) before acting. Check the [task re
 
 ## Next action
 
-Yosef chooses the S53 label policy. SW1 then freezes the queue, runs one authorized recording through the cache check and mounts the V3.0 record file to finish S51. Until then, take the next available item in [the blocker register](docs/BLOCKER_REGISTER.md#ready-now) under [the execution policy](docs/AUTONOMOUS_EXECUTION.md).
+One member runs the two Colab notebooks to read real images. Yosef accepts or rejects the weak-label candidate (S53). Until then, take the next available item in [the blocker register](docs/BLOCKER_REGISTER.md#ready-now) under [the execution policy](docs/AUTONOMOUS_EXECUTION.md).
 
 ## Parallel work
 

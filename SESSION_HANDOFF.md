@@ -10,6 +10,7 @@ The public engineering check and the read-only planning review finished. The tes
 
 ## Verified results
 
+- Second session of 23 December 2026. V1.1 (`feat/v1.1-two-structures`) and V2.1 (`feat/v2.1-multitask`, stacked) were prepared from the private candidates. Their real rebuilds still match the recorded digests. A separate reviewer reported 12 findings, then five more on the fixes. Eleven were fixed, with regression tests for the code. The five were fixed too. The twelfth (blank past images are masked for triplets only) is documented as intended. No real image was read and no training ran. Continue with the notebooks named in [Data readiness](docs/DATA_READINESS.md).
 - Session of 23 December 2026 on `integration/data-tools-v1.0-rc1`. V1.0, V2.0, V1.1-rc1 and V2.1-rc1 were each built twice from real inputs and matched their recorded digests. The S54 queue and timing equal the published counts. Limits, new findings and the state of each source are in [Data readiness](docs/DATA_READINESS.md).
 - The same branch combines #40 to #55 with five fixes from the second independent review. The full suite and both independent review suites passed.
 - Session of 22 December 2026, Python 3.13, from the public tree plus the source workbook and the SLAM clip registry. All eleven open branches, #41 to #51, merged locally with this one: setup checks passed, 379 passed and the inherited workbook failure. `main` was not changed.
