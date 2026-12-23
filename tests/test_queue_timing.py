@@ -65,9 +65,9 @@ def test_out_of_recording_end_cannot_dispute_neighbours():
     rows = [Interval("alpha", "typo", 1, 900), Interval("alpha", "a", 0, 1), Interval("alpha", "b", 2, 3)]
     options = dict(proposed={("alpha", "a"), ("alpha", "b")}, first_clipping_frame={"alpha": 1000})
     assert audit(rows, **options)["overlap"] == 2
-    fixed = audit(rows, **options, recording_frames={"alpha": 1000})
+    fixed = audit(rows, **options, recording_frames={"alpha": 1001})
     assert (fixed["overlap"], fixed["compared"]) == (0, 2)
-    edge = dict(first_clipping_frame={"alpha": 1000}, recording_frames={"alpha": 76})
+    edge = dict(first_clipping_frame={"alpha": 75}, recording_frames={"alpha": 76})
     assert audit([Interval("alpha", "a", 1, 3)], **edge)["compared"] == 1
     assert audit([Interval("alpha", "a", 1, 4)], **edge)["invalid"] == 1
     for bad in ({}, {"alpha": 0}, {"alpha": 10.0}):
@@ -86,5 +86,31 @@ def test_zero_length_row_is_invalid_as_in_the_ledger():
 
 
 def test_end_on_the_first_missing_frame_is_outside():
-    options = dict(first_clipping_frame={"alpha": 1000}, recording_frames={"alpha": 75})
+    options = dict(first_clipping_frame={"alpha": 74}, recording_frames={"alpha": 75})
     assert audit([Interval("alpha", "a", 1, 3)], **options)["invalid"] == 1
+
+
+@pytest.mark.parametrize("cut", [100, 101, 5000])
+def test_clipping_frame_must_exist_in_the_recording(cut):
+    row = [Interval("alpha", "a", 0, 2)]
+    with pytest.raises(ValueError, match="outside the recording"):
+        audit(row, first_clipping_frame={"alpha": cut}, recording_frames={"alpha": 100})
+    # The bad cut is reported even when the segment would be excluded for another reason.
+    with pytest.raises(ValueError, match="outside the recording"):
+        audit(row, deferred={("alpha", "a")}, first_clipping_frame={"alpha": cut}, recording_frames={"alpha": 100})
+    assert audit(row, first_clipping_frame={"alpha": cut})["recording_bounds_checked"] == 0
+
+
+def test_exact_cut_with_recording_bounds_against_enumeration():
+    for total in (51, 76, 99):
+        for cut in range(total):
+            result = audit([Interval("alpha", "a", 0, 2)], first_clipping_frame={"alpha": cut},
+                           recording_frames={"alpha": total})
+            assert result["recording_bounds_checked"] == 1
+            assert result["capped_anchors"] == sum(frame < cut for frame in (0, 25, 50))
+
+
+def test_a_cut_without_a_recording_length_is_an_error():
+    with pytest.raises(ValueError, match="recording length"):
+        audit([Interval("alpha", "a", 0, 2)], first_clipping_frame={"alpha": 10, "beta": 10},
+              recording_frames={"alpha": 100})
