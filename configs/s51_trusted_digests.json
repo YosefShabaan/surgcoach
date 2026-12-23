@@ -1,0 +1,16 @@
+{
+  "about": "SHA-256 of the five pinned S51 inputs and the four V1.1 and V2.1 release files. Change a value only with a reviewed release.",
+  "pinned_inputs": {
+    "splits_v1": "a28ef4212881240a9c1bad0a66b92ebb83e1498adfa9b6517405440287ea2764",
+    "v1_0_manifest": "30536b093d5dd1bfdeecaccd5978d09fec47db39a3d6eb9b0313f9f24bb98b06",
+    "v2_0_manifest": "57db7e08585320846983cb03ac592528891d06ee8f2a72342db459e26676f84c",
+    "cvs_workbook": "db257831b3967e3b5da96f3a2eb4481cc8b64737c3b2aff6f00b8b93a7a92b7d",
+    "v3_0_records": "a37191b4bcd214f799aad8dbf74a358079c982eb485edb1dac4c81aa40a9409b"
+  },
+  "release_outputs": {
+    "v1_1_manifest_csv": "18704020329006c5c8742ae888f623104bcbd15840e6ebb4525d7e1790dae9f1",
+    "v1_1_summary_json": "2796cefd064d1a05ce029d7f728083f1cef07cbd4cd0f65f63e32c90ab7cc9ff",
+    "v2_1_manifest_csv": "bb59b27f10893b0988fc7b6d7e2cce2c2fa33eac5dd12e9224e2cd9e07141d63",
+    "v2_1_summary_json": "0edeb8b3d0f32371b59a1ad06b74954efdc91ff9b44ab3ddf390a87f4b8a9c2a"
+  }
+}
