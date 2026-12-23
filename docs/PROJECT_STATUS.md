@@ -1,4 +1,4 @@
-# SurgCoach status | 22 December 2026
+# SurgCoach status | 23 December 2026
 
 **Continue to hold real training, evaluation and joint calibration.** Track [S51](https://github.com/YosefShabaan/surgcoach/issues/4) and [S53](https://github.com/YosefShabaan/surgcoach/issues/6) alongside [eligible engineering work](BLOCKER_REGISTER.md#ready-now). Read [the sprint](SPRINT_CURRENT.md) before starting. Counts below are snapshots, not a percentage of the product.
 
@@ -34,7 +34,7 @@ The [Antigravity guide](ANTIGRAVITY.md#model-setup) records the recommended mode
 
 ## Latest verification
 
-On 23 December 2026 the open engineering branches were corrected after an independent review. Merged locally they gave 642 passes, no failure and no skip on synthetic and public inputs. [#53](https://github.com/YosefShabaan/surgcoach/pull/53) repairs the Excel fixture, so the inherited failure stays on `main` until that PR is merged. The corrections still need a reviewer. No private input was read. The paragraphs below describe earlier revisions.
+On 23 December 2026 the open engineering branches were corrected after an independent review. Checks on real tables then added code to several branches and two new PRs. Merged locally they give 704 passes, no failure and no skip. [#53](https://github.com/YosefShabaan/surgcoach/pull/53) repairs the Excel fixture, so the inherited failure stays on `main` until that PR is merged. The corrections still need a reviewer. The V1 private queue and recordings were not read. The [handoff](../SESSION_HANDOFF.md) lists the real files that were. The paragraphs below describe earlier revisions.
 
 The [active task](../CURRENT_TASK.md) and [session handoff](../SESSION_HANDOFF.md) record the next owner and exact checks. The handoff update adds one documentation test. All nine setup checks passed locally. The full suite had 31 passes, the inherited Excel fixture failure and no skips.
 

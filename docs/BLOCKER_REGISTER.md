@@ -1,6 +1,6 @@
 # Blocker register
 
-22 December 2026 · [Policy and state definitions](AUTONOMOUS_EXECUTION.md#task-states) · [Task register](DATA_PLAN.md#task-register)
+23 December 2026 · [Policy and state definitions](AUTONOMOUS_EXECUTION.md#task-states) · [Task register](DATA_PLAN.md#task-register)
 
 Check the live issues, PRs and handoff before starting. The public baseline is `a7b676b`. Private checks remain outstanding. A task can have both a blocked release step and work that can start now.
 
@@ -29,16 +29,17 @@ Check the live issues, PRs and handoff before starting. The public baseline is `
 | Priority | Task | First deliverable |
 | --- | --- | --- |
 | 1 | Review of open work | Review the corrections in #42 and #44 to #51, then #53 (Excel fixture). All of them merge together without conflicts |
-| 2 | M01, M02, M06 public part | Compare published partitions and look for an independent timing source |
+| 2 | Exposure register | List the training recordings of any pretrained weights, using the rule in [#54](https://github.com/YosefShabaan/surgcoach/pull/54) |
 
 ## Other work
 
 | State | Tasks | Reason |
 | --- | --- | --- |
-| RESEARCH_REQUIRED | M01, M02, M06 | Compare published partitions and seek an independent timing source. Conclusions need authorized rows. |
-| WAITING_FOR_ACCESS | X01 audit, X04 overlays, M08 coverage, X09 | Tools exist for the first three. They need source rows, images or the full motion archives. |
-| WAITING_FOR_OWNER_DECISION | X06, M08 measures | AI2 chooses the question representation and tokenizer. AI3 accepts the external measures. |
+| WAITING_FOR_OWNER_DECISION | M01, M06 | Published partitions are compared in [#54](https://github.com/YosefShabaan/surgcoach/pull/54). AI1 decides whether the five extra CholecT50 recordings enter a single-source study. |
+| RESEARCH_REQUIRED | M02 | No published timing source was found. Joint timing stays on hold. |
+| WAITING_FOR_ACCESS | X01 audit of the two gallbladder question sets, X04 and X08 on full source records, M08 full clip registry, M07 triplet images, X09 | Tools exist for all but X09. The public SurgViVQA files, the public mask sample and the real action table are already checked. |
+| WAITING_FOR_OWNER_DECISION | X06, M08 measures | AI2 chooses the text encoder, with a proposal in [#55](https://github.com/YosefShabaan/surgcoach/pull/55). AI3 accepts the external measures and the causal clip cut. |
 | WAITING_FOR_OWNER_DECISION | X02 real use, K04 background, M04 manifest | AI3 and SW2 name the first approved evidence origin. A background policy is needed before any background row counts. AI1 accepts the exclusion ledger for fully masked rows. |
-| BLOCKED_BY_DEPENDENCY | M03, M05, M07, X03, X07, X08 | See the data plan. Synthetic fixtures may be prepared. |
+| BLOCKED_BY_DEPENDENCY | M03, M05, X03, X07 | See the data plan. The X07 protocol is drafted in [#55](https://github.com/YosefShabaan/surgcoach/pull/55). |
 
 Update a row when evidence changes. Remove it when the task is COMPLETED.
