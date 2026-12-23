@@ -91,6 +91,9 @@ class ReviewPolicy:
     Give a superseded protocol a ``last`` date. Earlier decisions under it stay valid.
     Remove it from ``protocols`` if those decisions must stop counting too.
     ``as_of`` is explicit so that the same inputs always give the same result.
+    ``held_parents`` lists every operation on hold and has no default. Pass an empty set
+    only when no operation is held. A hold covers the whole operation, so every ledger
+    row of a held operation must carry ``held`` and no other row may.
     """
 
     source_sha256: str
@@ -101,6 +104,7 @@ class ReviewPolicy:
     protocols: Mapping[str, Protocol]
     boundary_rules: frozenset[str]
     authorized_uses: frozenset[str]
+    held_parents: frozenset[str]
     as_of: datetime.date
 
 
@@ -186,7 +190,7 @@ def _check_policy(policy: ReviewPolicy) -> list[str]:
     for digest in (policy.source_sha256, policy.split_sha256, policy.ledger_sha256):
         if not isinstance(digest, str) or not _DIGEST.fullmatch(digest):
             reasons.append("policy_digest")
-    for group in (policy.reviewers, policy.boundary_rules, policy.authorized_uses):
+    for group in (policy.reviewers, policy.boundary_rules, policy.authorized_uses, policy.held_parents):
         # A plain string would make membership a substring test.
         if not isinstance(group, (set, frozenset)) or not all(_is_text(item) for item in group):
             reasons.append("policy_values")
@@ -245,6 +249,14 @@ def _unflagged_overlaps(segments: Iterable[Segment]) -> list[str]:
             ):
                 reasons.append("ledger_overlap")
     return reasons
+
+
+def _check_holds(segments: Iterable[Segment], held: frozenset[str], parents: Iterable[str]) -> list[str]:
+    """Compare the ledger with the trusted list of held operations, in both directions."""
+    # A misspelled hold must not silently release an operation.
+    reasons = ["policy_hold"] * len(held - set(parents))
+    return reasons + ["ledger_hold" for item in segments
+                      if ("held" in item.exclusions) != (item.parent_id in held)]
 
 
 def _parse_date(value: str) -> datetime.date | None:
@@ -336,9 +348,10 @@ def evaluate_review(
         raise ReviewContractError(["ledger_shape"])
     if not isinstance(split_file, bytes) or hashlib.sha256(split_file).hexdigest() != policy.split_sha256:
         raise ReviewContractError(["split_digest"])
-    segments, reasons = _check_ledger(rows, parse_split(split_file))
+    parents = parse_split(split_file)
+    segments, reasons = _check_ledger(rows, parents)
     if not reasons:
-        reasons = _unflagged_overlaps(rows)
+        reasons = _check_holds(rows, policy.held_parents, parents) + _unflagged_overlaps(rows)
     if not reasons and ledger_digest(rows) != policy.ledger_sha256:
         reasons = ["ledger_digest"]
     if reasons:
