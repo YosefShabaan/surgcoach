@@ -9,4 +9,4 @@ Check base and head revisions, intended issue and allowed paths. Review the full
 
 Run the smallest relevant tests first, then the agreed suite on the head. Compare failures with the same interpreter on the base. Check split, causal and eligibility invariants. Distinguish introduced failures from inherited failures and missing dependencies.
 
-Return findings ordered by impact, file and line, reproduction, result and rollback. No finding is also a valid result. Note untested areas. Do not post, approve or merge unless the user explicitly requests that action.
+Return findings ordered by impact, file and line, reproduction, result and rollback. No finding is also a valid result. Note untested areas. Identify self-checks accurately. Require a separate reviewer when the issue calls for independent evidence. Do not post, approve or merge unless the user explicitly requests that action.

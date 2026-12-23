@@ -9,4 +9,4 @@ Read AGENTS.md, CURRENT_TASK.md, SESSION_HANDOFF.md, docs/PROJECT_STATUS.md, doc
 
 Identify the current tree as default, PR base, review candidate or unknown using actual files and provenance. Check the issue dependencies against the linked tracker. Keep reported historical data separate from local observations. If the integration snapshot is unavailable, say which checks can still run.
 
-Return the revision, three verified facts, the immediate blocker and one executable next step. Do not initiate training, edit files or retrieve restricted inputs as part of orientation.
+Return the revision, three verified facts, the immediate blocker and the READY task chosen from docs/BLOCKER_REGISTER.md. Orientation itself is read-only. In a working session, continue straight into that task under docs/AUTONOMOUS_EXECUTION.md. Do not start training or retrieve restricted inputs.

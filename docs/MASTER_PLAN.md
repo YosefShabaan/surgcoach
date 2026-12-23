@@ -8,6 +8,8 @@ A reviewer replays a recorded procedure at 1×. The system uses only evidence al
 
 ## Engineering workflow
 
+Agents follow [the execution policy](AUTONOMOUS_EXECUTION.md). Preparation and synthetic work may start before a gate opens. The gate itself needs its listed evidence.
+
 Use the [Antigravity model setup](ANTIGRAVITY.md#model-setup) and [handoff procedure](ANTIGRAVITY.md#handoff) for planning, implementation and technical review. The team retains the gate decisions. The [replay architecture](ARCHITECTURE.md) specifies the predictors used in the recorded-video experiments.
 
 ## How the work fits together

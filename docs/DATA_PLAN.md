@@ -2,11 +2,13 @@
 
 22 December 2026 · [Status](PROJECT_STATUS.md) · [Current sprint](SPRINT_CURRENT.md) · [Product map](MASTER_PLAN.md) · [Task register](#task-register)
 
-**Decision** · Keep real V1 supervision, joint calibration and evaluation on hold. Start with [S51](https://github.com/YosefShabaan/surgcoach/issues/4) and [S53](https://github.com/YosefShabaan/surgcoach/issues/6). The first 15 tasks support V1. The other 17 have their own gates.
+**Decision** · Keep real V1 supervision, joint calibration and evaluation on hold. Keep tracking [S51](https://github.com/YosefShabaan/surgcoach/issues/4) and [S53](https://github.com/YosefShabaan/surgcoach/issues/6). The first 15 tasks support V1. The other 17 have their own gates.
 
 ## Engineering support
 
-Use [Carbon High for planning and Helium High for execution](ANTIGRAVITY.md#model-setup). Ask Neon Extra to review critical changes in a separate read-only conversation. Start with the [public S51 check](ANTIGRAVITY.md#first-prompt). Follow the [issue-by-issue guide](ANTIGRAVITY.md#work-by-issue) for later handoffs. The assigned people retain responsibility for evidence, authorization and release decisions.
+The register below lists what each task needs to finish. [The blocker register](BLOCKER_REGISTER.md) lists what can start now. A dependency blocks completion and real use. It does not block research, tooling or synthetic tests.
+
+Use [Carbon High for planning and Helium High for execution](ANTIGRAVITY.md#model-setup). Ask Neon Extra to review critical changes in a separate read-only conversation. Reuse the [public S51 check](ANTIGRAVITY.md#interpret-the-result) where applicable. Follow the [issue-by-issue guide](ANTIGRAVITY.md#work-by-issue) for later handoffs. The assigned people retain responsibility for evidence, authorization and release decisions.
 
 ## Changes since 1.7
 

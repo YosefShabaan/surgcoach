@@ -19,6 +19,7 @@ Use the date, issue, decision, supporting evidence, impact, owner and reopening 
 - D10 · AI1 tracks 32 distinct work items. Add native-source parity before M05 and verify the QA input path before X03. CholeCANE and SurgViVQA require separate external protocols. These changes do not block V1.
 
 - D11 · Use [the Antigravity guide](ANTIGRAVITY.md#model-setup) for engineering model selection. Separate planning, execution and technical review so a second conversation can check high-risk changes. The project lead can change the pairing if access, quota or the task changes. This decision leaves the data gates and predictor comparison intact.
+- D12 · 22 December 2026 · The project lead chose continuous work within the agreed data plan. Follow [the execution policy](AUTONOMOUS_EXECUTION.md) without task or PR quotas. Keep existing split, test, authorization, independent review and release requirements. This decision covers workflow only.
 
 ## Replanning
 

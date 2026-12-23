@@ -2,7 +2,7 @@
 
 ## Pick one issue
 
-Read [AGENTS.md](AGENTS.md), [the sprint](docs/SPRINT_CURRENT.md) and dependencies. Confirm the actual base, permission scope and work already in the tree. Start a focused branch such as `docs/S51-baseline`, `fix/R11-review-contract` or `test/K03-replay-parity`. Keep independent changes in separate PRs.
+Read [AGENTS.md](AGENTS.md), [the execution policy](docs/AUTONOMOUS_EXECUTION.md), [the sprint](docs/SPRINT_CURRENT.md) and dependencies. Check that nobody has claimed the issue. Confirm the actual base, permission scope and work already in the tree. Start a focused branch such as `docs/S51-baseline`, `fix/R11-review-contract` or `test/K03-replay-parity`. Keep independent changes in separate PRs.
 
 Use the latest default branch except for an explicit stack. Follow [A, B and C integration order](docs/REVIEW_BASELINE.md). Use a feature branch for implementation and a PR for review. This is a team workflow. It does not configure GitHub branch protection.
 
