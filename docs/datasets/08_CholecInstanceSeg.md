@@ -39,7 +39,7 @@ Source records reference image canvases and one or more polygon instances. Prese
 3. Map accepted polygons with `map_polygon`, using the same crop and size as the image. A polygon that leaves the crop is flagged. Then cut its raster mask with the image, using nearest-neighbour resize.
 4. An authorized person inspects native overlays from several operations, including records near the canvas edge. Agree on the sample before opening images. Correct geometry does not prove that the image is the right one.
 
-The check rejects proper edge crossings only. Touching edges and wrong instances need the overlay.
+The check separates `self_crossing` from `self_touching`. A touching shape can be a real mask with a bridge around a hole, so it waits for the overlay and is not counted as valid. A wrong instance also needs the overlay.
 
 ## Validation and definition of done
 
