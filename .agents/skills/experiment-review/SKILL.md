@@ -1,12 +1,12 @@
 ---
 name: experiment-review
-description: "Review experiment eligibility and fair comparison of the SurgCoach frame and causal temporal baselines."
+description: "Review experiment eligibility, approval gates, and fair comparison of SurgCoach frame and causal temporal baselines."
 ---
 
 # Experiment Review
 
-Check K05, release digests, train and validation permissions, parent separation and support per surgery first. If blocked, return missing evidence and review the design only. Do not launch a training or evaluation job.
+Check `K05`, active owner policy in [DECISIONS.md](../../../docs/DECISIONS.md), release digests, train and validation permissions, parent separation, and class support per surgery first. If real execution is gated, document the missing evidence in [BLOCKER_REGISTER.md](../../../docs/BLOCKER_REGISTER.md), do not launch training or evaluation, and complete the design and synthetic comparability review anyway.
 
-For A01, A02 and A03 compare decision anchors, warm-up, preprocessing, random seeds, budget, sampling, masking and aggregation. Confirm temporal direction, future-mutation tests and validation-only selection. Keep final test unopened.
+For `A01`, `A02`, and `A03`, compare decision anchors, warm-up windows, preprocessing, random seeds, training budget, sampling, loss masking, temporal direction, and aggregation. Confirm future-mutation invariance tests and validation-only selection. Keep sealed `test` strictly unopened.
 
-Report comparability risks and the minimum correction per variant. Specify segment and surgery metrics, coverage, latency and review-card outcomes. Clearly label proposals and distinguish abstention from accuracy.
+Report comparability risks and the minimum correction per variant. Specify segment- and surgery-level metrics (`macro-F1`, ordinal `MAE`, grade `0-vs-2` confusion, false-alert rate on grade `0/1` windows), coverage, latency, and review-card outcomes. Clearly label proposals and distinguish abstention from accuracy.

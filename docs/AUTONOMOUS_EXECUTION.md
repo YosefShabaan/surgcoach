@@ -1,6 +1,6 @@
 # Autonomous execution policy
 
-22 December 2026 · [Agent rules](../AGENTS.md) · [Blocker register](BLOCKER_REGISTER.md) · [Decision log](DECISIONS.md)
+22 December 2026 · [Agent rules](../AGENTS.md) · [Decision policy](DECISION_POLICY.md) · [Research protocol](RESEARCH_PROTOCOL.md) · [Blocker register](BLOCKER_REGISTER.md) · [Decision log](DECISIONS.md)
 
 **This is the single source for how agents choose work, research problems and escalate.** Other files link here. The invariants in [AGENTS.md](../AGENTS.md#non-negotiable-invariants) and the release gates in the [data plan](DATA_PLAN.md#release-gates) take precedence over speed.
 

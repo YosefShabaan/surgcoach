@@ -20,9 +20,10 @@ Check the live issues, PRs and handoff before starting. The public baseline is `
 
 ## Existing work
 
-- [PR #41](https://github.com/YosefShabaan/surgcoach/pull/41) contains the S51 digest checker and S53 evidence proposal. Reuse that work. The checker compares the supplied list, so verify completeness against the pinned inventory separately. No scientific decision has been made.
-- [PR #42](https://github.com/YosefShabaan/surgcoach/pull/42) contains the R11 contract and [PR #43](https://github.com/YosefShabaan/surgcoach/pull/43) the S52 public summary.
+- [PR #41](https://github.com/YosefShabaan/surgcoach/pull/41) contains the S51 digest checker (`scripts/verify_digests.py`) and S53 evidence proposal (`docs/research/S51_S53_EVIDENCE.md`). Reuse that work. The checker compares the supplied list, so verify completeness against the pinned inventory separately. This branch adds `scripts/verify_reproducibility.py` to complement `scripts/verify_digests.py` with public manifest parity, 80-surgery synthetic double-build V1/V2 determinism, and 5-part OOXML dual-path checks. No scientific decision has been made.
+- [PR #42](https://github.com/YosefShabaan/surgcoach/pull/42) contains the R11 contract and [PR #43](https://github.com/YosefShabaan/surgcoach/pull/43) the S52 public summary (`docs/research/S52_SOURCE_PERMISSIONS.md`).
 - Synthetic work under review: [#44](https://github.com/YosefShabaan/surgcoach/pull/44) S54, [#45](https://github.com/YosefShabaan/surgcoach/pull/45) K01 and K03, [#46](https://github.com/YosefShabaan/surgcoach/pull/46) M04, [#47](https://github.com/YosefShabaan/surgcoach/pull/47) X05, [#48](https://github.com/YosefShabaan/surgcoach/pull/48) X01 and X02, [#49](https://github.com/YosefShabaan/surgcoach/pull/49) M08, [#50](https://github.com/YosefShabaan/surgcoach/pull/50) X04, [#51](https://github.com/YosefShabaan/surgcoach/pull/51) R12, R14 and K04 tools. Extend these. Do not write them again.
+- Isolated combined-stack check (`#40–#51` on `origin/main` `a7b676b`, Python `3.12.16`): `docs/datasets/03_CVS.md` auto-merges cleanly across `[41, 44, 51]` (3 disjoint hunks); suite reports **`358 passed, 1 inherited failed, 2 skipped, 5 subtests passed`** (`4.80s`; skips: missing `torch`/`torchvision`). Technical review of `#43, #48–#51` found 0 privacy/leakage/invariant violations and only minor/moderate hardening notes (non-blocking); `#43` can also adopt live-verified `Cholec80-CVS` Figshare `CC0` and the multi-way `Cross-CholeAct` license conflict note.
 
 ## Ready now
 
