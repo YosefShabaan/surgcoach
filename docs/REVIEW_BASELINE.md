@@ -44,3 +44,16 @@ On a synthetic training row we observed all three cases enabling eligibility wit
 | Valid independent synthetic decision with explicitly authorized training use | Enable only that synthetic training segment. Keep validation and test permissions independent. |
 
 Validate a trusted decision source, reviewer code, protocol version, decision date and disposition as well as the fields above. Preserve original observations and prior decisions. A spreadsheet row is not proof of reviewer authority. Include both a legitimate synthetic control and rejection fixtures in the handoff verifier. Never copy the existing boolean-only proof into a real approval workflow.
+
+### Synthetic contract on the public tree
+
+`src/surgcoach/data/review_contract.py` implements the checks above that code can enforce, against synthetic inputs. `tests/test_review_contract.py` holds the rejection matrix and the positive controls. It is not connected to a release builder and no real decision was used. R11 stays open.
+
+- **Decision file** · One JSON object with the workbook, split and ledger digests, the frame unit and rate, and a list of decisions. Each decision has exactly these fields: segment, parent, split, start, stop, boundary rule, visibility, disposition, reviewer code, date, protocol version and intended use.
+- **Trusted policy** · Expected digests, frame rate, allowed reviewer codes, protocol date ranges, boundary rules, authorized uses, held operations and the evaluation date live outside the decision file. The code cannot authenticate a person, so both files need restricted storage.
+- **Bound inputs** · The module hashes the split bytes and every ledger row, so a relabelled operation or changed grade is rejected. The workbook digest is provenance only. The builder must prove that the ledger came from that workbook.
+- **Fail closed** · One bad entry rejects the whole file. Two entries for one segment are rejected even when they agree. Errors report reason counts without identifiers.
+- **Whole-operation holds** · The policy lists the held operations and has no default. The ledger must mark every row of a held operation and no other row. A partly marked, missing or misspelled hold rejects the input. Skips, overlaps and invalid clocks stay segment-level. The S54 ledger gives one disposition per row, so a builder must add `held` to overlapping or invalid rows of a held operation as well.
+- **Limits by design** · Reviewed bounds can shorten a segment and never extend it. Training and validation need separate authorization. The sealed test split has no allowed use. Holds, skips, overlaps, provisional rows and invalid clocks cannot be accepted. An overlap that the ledger forgot to flag rejects the ledger. Rows with an invalid clock are left out of that check because their times are unusable.
+
+**Still open** · The code cannot tell seconds from frames when the declared unit is wrong. It does not archive earlier decisions. The fixtures are not in the private handoff verifier. Before real use, pin the digests from a reviewed build, connect the contract to the confirmed candidate tree and complete S52, S53 and S54.

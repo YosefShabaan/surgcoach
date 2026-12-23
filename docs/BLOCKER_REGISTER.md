@@ -1,22 +1,22 @@
 # Blocker register
 
-22 December 2026 · [Policy and state definitions](AUTONOMOUS_EXECUTION.md#task-states) · [Task register](DATA_PLAN.md#task-register)
+23 December 2026 · [Policy and state definitions](AUTONOMOUS_EXECUTION.md#task-states) · [Task register](DATA_PLAN.md#task-register)
 
-Check the live issues, PRs and handoff before starting. The public baseline is `a7b676b`. Private checks remain outstanding. A task can have both a blocked release step and work that can start now.
+Check the live issues, PRs and handoff before starting. The public baseline is `a7b676b`. Real-file results are in [Data readiness](DATA_READINESS.md). A task can have both a blocked release step and work that can start now.
 
 ## Blocked V1 work
 
 | Task | State | Blocker and evidence | Investigation and proposed resolution | Role · decision | Can continue now |
 | --- | --- | --- | --- | --- | --- |
-| S51 | WAITING_FOR_ACCESS | Five private inputs and the V1.1 and V2.1 outputs were never checked in a public session. The public part was rerun: 31 passes and the known workbook failure. | Hash comparison needs no human judgment. Let a script in the private workspace compare the digests. Report this as internal automated verification. An independent operator is needed only for the claim of independent verification. | SW1 · Accept the split between the two claims | Review #41 and check coverage of all five inputs and both outputs |
+| S51 | WAITING_FOR_ACCESS | Eight of nine digests match after two real builds. The V3.0 record file (379 MB) could not be downloaded. [Data readiness](DATA_READINESS.md). | Run `scripts/verify_reproducibility.py` once where that file is mounted. | SW1 · Accept the split between internal and independent verification | Everything that does not use V3.0 records |
 | S52 | BLOCKED_BY_DEPENDENCY | Follows S51. Agreements are private. | Public terms are summarized in [#43](https://github.com/YosefShabaan/surgcoach/pull/43). Two VQA repositories hold no licence file. Confirming the team's own agreements needs a person. | AI1 · Who contacts the authors | Private register template |
 | S53 | WAITING_FOR_OWNER_DECISION | No reviewer is appointed. | [#41](https://github.com/YosefShabaan/surgcoach/pull/41) now matches the ledger totals and adds a second published rating of the same recordings. Agreement on Two Structures was moderate in training. The rater details are unverified. | AI3 · Which label policy to use | Source verification, review tool, anonymized queue format |
-| S54 | WAITING_FOR_ACCESS | The review queue is private. | [#44](https://github.com/YosefShabaan/surgcoach/pull/44) reproduces the 572-row ledger from the public workbook, including 282 pending and 179 in training. The 146 proposals, 14 deferrals and 74 anchors need the private queue. | SW1 · None | Run the three audit modules in the private workspace |
-| S55 | WAITING_FOR_ACCESS | Candidate worktrees A, B and C are private. | Routes are already documented in the [engineering review](REVIEW_BASELINE.md#integration-routes). | AI1 · Merge decisions | Review checklist per route |
+| S54 | VERIFIED | The ledger, queue and timing checks ran on the real files and equal every published count. Checked by the author of the tools, not by an independent reviewer. [Data readiness](DATA_READINESS.md). | Review the result with [#44](https://github.com/YosefShabaan/surgcoach/pull/44). | AI1 · Accept S54 | Freeze the queue after S53 |
+| S55 | WAITING_FOR_OWNER_DECISION | Candidate code A, B and C is private. A and B reproduced their recorded outputs. C has three retrieval gaps. [Data readiness](DATA_READINESS.md). | Open one PR per route in the [documented order](REVIEW_BASELINE.md#integration-routes). Fix C first. | AI1 · Publish the candidate code | Review checklist per route |
 | R11 real use | BLOCKED_BY_DEPENDENCY | S52, S53 and S54. | The contract and rejection matrix are in [#42](https://github.com/YosefShabaan/surgcoach/pull/42). They are not connected to a builder. | AI1 · Accept the contract | Review #42 |
 | R12, R13 | WAITING_FOR_EXPERT_REVIEW | Clinical judgment. Scope depends on the S53 decision. | Reduce the queue to ambiguous and conflicting segments if the owner accepts that policy. | Qualified reviewer | Review form and aggregate agreement script |
 | R14, R15, K04, K05 | BLOCKED_BY_DEPENDENCY | Need accepted labels, a real cache and release decisions. | None until the inputs exist. | AI3, AI1 · K05 is an owner decision | Support and build-comparison scripts on synthetic rows |
-| K02 | WAITING_FOR_ACCESS | Real recording and authorization. | [#45](https://github.com/YosefShabaan/surgcoach/pull/45) has the run card planner. It blocks a held, untrained or unpermitted recording. | SW1 · Approve the run card | Fill one private card |
+| K02 | WAITING_FOR_ACCESS | One real recording. The smallest is about 0.6 GB and the session route stops at 10 MB. | Use Colab with Drive access or a lab machine. [#45](https://github.com/YosefShabaan/surgcoach/pull/45) has the run card planner. | SW1 · Approve the run card | Fill one private card |
 
 ## Existing work
 
