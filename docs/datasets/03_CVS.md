@@ -35,7 +35,7 @@ The original workbook has 572 segments. Retain source digest, sheet and row, ope
 Tested on synthetic rows. They prepare and count human decisions and make none.
 
 - `surgcoach.data.review_support` selects the six-segment pilot, writes forms without grade or operation, compares two reviews and measures support per grade. Set the minimum number of operations before looking at the count. Keep the linkage private.
-- `surgcoach.data.build_check` compares two clean builds by bytes. `trace_supervision` gives each supervised row one status against approved and blocked intervals. A release needs only `traced` and `background` rows.
+- `surgcoach.data.build_check` compares two clean builds by bytes. `trace_supervision` gives each supervised row one status against approved and blocked intervals. A release may hold only `traced` and `background` rows. Test rows are always a problem. Background counts only inside an interval that names an approved policy. None exists, so every background row is now unauthorized.
 
 The current V1 manifest names its label origin `source_type` with other values. K04 must write an explicit `label_source` column, `reviewed_segment` or `background`. Do not rename the old column.
 
