@@ -28,7 +28,7 @@ Three public modules make the counts repeatable. They read no media and take no 
 
 - `source_ledger` gives each workbook row one disposition in a fixed order: invalid, overlap, held, all-zero, pending. Applied to the original workbook on 22 December 2026, this rule reproduced every ledger total above: 5, 76, 3, 206 and 282 pending across 67 operations, with 179 in frozen training. Two rules matter. A zero-length row is invalid. A row that ends outside its recording is also invalid and cannot dispute its neighbours. Ignoring them gives 278 and 175. That run bounded the length of the one affected recording from its tool file. A full run should pass every decoded length.
 - `queue_membership` intersects historical proposals with the frozen split and counts every excluded key. It never lists validation or test keys.
-- `queue_timing` compares the two endpoint rules. Pass `recording_frames` on a real queue.
+- `queue_timing` compares the two endpoint rules. Pass `recording_frames` on a real queue. It also checks that each first clipping frame exists in its recording. A result with `recording_bounds_checked` 0 is not valid for a real queue.
 
 The 146 historical proposals, 14 deferrals and 74 disputed anchors still need the private queue.
 
