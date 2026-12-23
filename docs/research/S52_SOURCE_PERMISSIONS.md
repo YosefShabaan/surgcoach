@@ -13,7 +13,7 @@
 | Source | Terms found | Where | Still open |
 | --- | --- | --- | --- |
 | Cholec80 | CC BY-NC-SA 4.0 | [CAMMA datasets page](https://camma.unistra.fr/datasets/) | Record the access date and version used |
-| Cholec80-CVS | Article CC BY 4.0. Code MIT. Annotation file not confirmed | [Article](https://doi.org/10.1038/s41597-023-02073-7), [code](https://github.com/ManuelRios18/CHOLEC80-CVS-PUBLIC) | The Figshare page did not open. Read its licence field |
+| Cholec80-CVS | Article CC BY 4.0. Code MIT. Annotation record CC0, as read by the project owner in [#52](https://github.com/YosefShabaan/surgcoach/pull/52) | [Article](https://doi.org/10.1038/s41597-023-02073-7), [code](https://github.com/ManuelRios18/CHOLEC80-CVS-PUBLIC) | Record the date and version of that reading. The frames still follow Cholec80 terms |
 | CholecT50 | CC BY-NC-SA 4.0. Redistribution only under the same licence | [Repository](https://github.com/CAMMA-public/cholect50) | The approval is personal to the requester. Check whether teammates are covered |
 | Cross-CholeAct and CholeCANE | Dataset record CC BY 4.0. Article CC BY-NC-ND 4.0. The Cholec80 part also follows Cholec80 terms | Dataset record and article, as recorded in the team's download report | The two licences disagree. Use the stricter one until the authors clarify |
 | SSG-VQA | CC BY-NC-SA 4.0, non-commercial scientific research | [Repository](https://github.com/CAMMA-public/SSG-VQA) | None for research use |
@@ -29,7 +29,7 @@ One surgery must stay in one frozen split across every derivative.
 | Derivative | Public parent evidence | Requirement before use |
 | --- | --- | --- |
 | Cholec80-CVS | Rows number the Cholec80 recordings 1 to 80 | Exact number match. Keep both recording holds |
-| CholecT50 | 45 recordings come from Cholec80 and 5 from an in-house set | Map each ID explicitly. The other 5 have no Cholec80 parent |
+| CholecT50 | 45 recordings come from Cholec80 and 5 from an in-house set. The authors' [overlap file](https://github.com/CAMMA-public/camma_dataset_overlaps) gives each its own identity | Map each ID explicitly. The other 5 have no Cholec80 parent |
 | Cross-CholeAct | 80 recordings are Cholec80. 30 CholeCANE recordings are a separate source | Apply the frozen split and ignore the native one. Keep CholeCANE external |
 | SSG-VQA | Built on CholecT45 | Inherit the CholecT50 mapping |
 | Cholec80-VQA | Built on Cholec80 | Inherit the Cholec80 parent. Check numbering on the files |
