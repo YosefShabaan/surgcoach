@@ -48,6 +48,19 @@ def test_blank_answer_does_not_create_a_conflict():
     assert review([row(), row(answer="")]) == [None, "blank_answer"]
 
 
+@pytest.mark.parametrize("change", [{"split": "test"}, {"split": "val"}, {"recording": "r9"}, {"question": " "}])
+def test_a_quarantined_answer_cannot_change_a_valid_row(change):
+    valid = row()
+    results = {tuple(review([valid, row(**{**change, "answer": answer})])) for answer in ("yes", "no", "", "other")}
+    assert {r[0] for r in results} == {None}
+
+
+def test_quarantine_does_not_hide_a_conflict_between_valid_rows():
+    rows = [row(), row(answer="no"), row(answer="maybe", split="test")]
+    assert review(rows) == ["conflicting_answers", "conflicting_answers", "split_mismatch"]
+    assert review(rows[::-1]) == ["split_mismatch", "conflicting_answers", "conflicting_answers"]
+
+
 def test_different_frames_and_parents_stay_apart():
     assert review([row(), row(frame=50, answer="no"),
                    row(recording="r2", split="val", answer="no")]) == [None] * 3

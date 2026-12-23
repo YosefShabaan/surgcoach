@@ -48,13 +48,17 @@ def test_the_scorer_never_sees_a_refused_item():
 
 def test_origin_is_checked_before_indexing():
     rows = [item(), item("e2", origin="ssg_vqa"), item("e3", origin="SSG_VQA "), item("e4", origin=None),
-            item("e5", origin="unknown")]
+            item("e5", origin="unknown"), item("e6", origin=""), item("e7", origin="qa_annotation"),
+            item("e8", origin="Phase_Record")]
     pool, refused = build_index(rows, allowed_origins=ALLOWED)
-    assert names(pool) == ["e1"] and refused == {"origin": 4}
+    assert names(pool) == ["e1"] and refused == {"origin": 7}
 
 
-@pytest.mark.parametrize("origins", [(), "phase_record", ("phase_record", "ssg_vqa"), ("Cholec80_VQA",)])
-def test_question_sources_cannot_be_permitted(origins):
+@pytest.mark.parametrize("origins", [
+    (), "phase_record", ("",), (" ",), (None,), ("unknown",), ("qa_annotation",), ("phase_record", "ssg_vqa"),
+    ("Cholec80_VQA",), ("Cholec80-VQA",), ("SSG-VQA",), ("ssg vqa",), ("SSGVQA",), ("ＳＳＧ_VQA",), ("SurgViVQA",),
+    ("Phase_Record",), ("phase_record ",)])
+def test_only_registered_origins_can_be_permitted(origins):
     with pytest.raises(ValueError):
         build_index([item()], allowed_origins=origins)
 
