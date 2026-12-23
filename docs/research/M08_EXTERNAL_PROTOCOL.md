@@ -21,8 +21,8 @@ Does action recognition trained on the project training split still work on oper
 
 1. **Coverage.** Decode every clip without looking at predictions. Mark each row verified, failed or unchecked. `external_coverage.coverage` gives the totals. Rows must reconcile to 59,996 and operations to 30.
 2. **Timing.** Use a small sample fixed in advance. Compare the clip start and frame rate with the listed second. If the relation stays unknown, stop here.
-3. **Freeze.** Select the checkpoint and thresholds on the internal validation split only. Fill the twelve fields in `FREEZE_FIELDS`. `freeze_gaps` lists what is missing.
-4. **Authorization.** A person approves one run. A complete form is not an approval.
+3. **Freeze.** Select the checkpoint and thresholds on the internal validation split only. Fill the twelve fields in `FREEZE_FIELDS`. `freeze_gaps` lists what is missing, blank, a placeholder or of the wrong type.
+4. **Authorization.** A person approves one run. A complete form is not an approval. The form names who requests the run. Record the approval separately.
 5. **One run.** Report every operation, including those with no eligible rows. A second run after any change is a new, exploratory result and must be labelled so.
 
 ## Proposed measures
