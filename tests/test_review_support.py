@@ -62,6 +62,11 @@ def test_agreement_times_only_jointly_assessable_forms():
                                 "lowest_iou": 0.5, "largest_start_gap_frames": 0, "largest_stop_gap_frames": 50}
     with pytest.raises(ValueError, match="different forms"):
         agreement([(review("a"), review("b"))])
+    with pytest.raises(ValueError, match="own form"):
+        agreement([(review("a"), review("a"))] * 6)
+    for start, stop in ((None, 100), (5, 5), (-1, 5), (0, 5.0)):
+        with pytest.raises(ValueError, match="integer"):
+            agreement([(review("a"), review("a", start=start, stop=stop))])
     with pytest.raises(ValueError, match="Visibility"):
         agreement([(review("a", None), review("a"))])
 
@@ -76,6 +81,12 @@ def test_support_counts_operations_and_worst_removal():
     after = class_support(items, minimum_parents=2, accepted={"a", "b", "d", "e", "f", "g"})
     assert after["grades"][0]["operations"] == 1 and not after["three_class_supported"]
     assert not class_support(items[3:], minimum_parents=2)["three_class_supported"]
+
+
+def test_sealed_grades_and_loose_types_are_refused():
+    for change in ({"split": "test"}, {"split": "ood_test"}, {"grade": True}, {"grade": -1}, {"start_frame": -1}):
+        with pytest.raises(ValueError):
+            replace(seg("a", "p1", 1), **change)
 
 
 def test_support_rejects_mixed_splits_and_unknown_ids():
