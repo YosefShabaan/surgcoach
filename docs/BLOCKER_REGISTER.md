@@ -28,7 +28,7 @@ Check the live issues, PRs and handoff before starting. The public baseline is `
 
 | Priority | Task | First deliverable |
 | --- | --- | --- |
-| 1 | Review of open work | Review #41 to #51. They merge together without conflicts |
+| 1 | Review of open work | Review the corrections in #42 and #44 to #51, then #53 (Excel fixture). All of them merge together without conflicts |
 | 2 | M01, M02, M06 public part | Compare published partitions and look for an independent timing source |
 
 ## Other work
@@ -38,6 +38,7 @@ Check the live issues, PRs and handoff before starting. The public baseline is `
 | RESEARCH_REQUIRED | M01, M02, M06 | Compare published partitions and seek an independent timing source. Conclusions need authorized rows. |
 | WAITING_FOR_ACCESS | X01 audit, X04 overlays, M08 coverage, X09 | Tools exist for the first three. They need source rows, images or the full motion archives. |
 | WAITING_FOR_OWNER_DECISION | X06, M08 measures | AI2 chooses the question representation and tokenizer. AI3 accepts the external measures. |
+| WAITING_FOR_OWNER_DECISION | X02 real use, K04 background, M04 manifest | AI3 and SW2 name the first approved evidence origin. A background policy is needed before any background row counts. AI1 accepts the exclusion ledger for fully masked rows. |
 | BLOCKED_BY_DEPENDENCY | M03, M05, M07, X03, X07, X08 | See the data plan. Synthetic fixtures may be prepared. |
 
 Update a row when evidence changes. Remove it when the task is COMPLETED.

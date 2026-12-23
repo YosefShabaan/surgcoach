@@ -34,6 +34,8 @@ The [Antigravity guide](ANTIGRAVITY.md#model-setup) records the recommended mode
 
 ## Latest verification
 
+On 23 December 2026 the open engineering branches were corrected after an independent review. Merged locally they gave 642 passes, no failure and no skip on synthetic and public inputs. [#53](https://github.com/YosefShabaan/surgcoach/pull/53) repairs the Excel fixture, so the inherited failure stays on `main` until that PR is merged. The corrections still need a reviewer. No private input was read. The paragraphs below describe earlier revisions.
+
 The [active task](../CURRENT_TASK.md) and [session handoff](../SESSION_HANDOFF.md) record the next owner and exact checks. The handoff update adds one documentation test. All nine setup checks passed locally. The full suite had 31 passes, the inherited Excel fixture failure and no skips.
 
 At the earlier plan 1.8 revision `35036aa`, the public check passed all eight documentation tests. The full public suite had 30 passes and the same single spreadsheet fixture failure as the base. The public 1.7 runtime and setup checks gave 27 passes and one inherited spreadsheet fixture failure locally and in an isolated Antigravity rerun. The separate private candidate gave 50 passes. No independent private-input reconciliation was performed in those runs. The [1.8 data register](DATA_PLAN.md) distinguishes native-source loader work, external evaluation and deferred expansions. The [integration matrix](datasets/DATA_INTEGRATION.md#cross-source-mapping-matrix) identifies the conditions for each join.
