@@ -16,12 +16,16 @@ import numpy as np
 
 
 def history_seconds(cached: Collection[int], second: int, steps: int) -> list[int | None]:
-    """Return ``[second - steps + 1 .. second]``, with None where no frame is cached."""
+    """Return ``[second - steps + 1 .. second]``, with None where no frame is cached.
+
+    A time before zero is always empty, even when the cache wrongly lists it. Otherwise a
+    reader backed by an array would return its last frame, which is the future.
+    """
     if type(second) is not int or second < 0 or type(steps) is not int or steps < 1:
         raise ValueError("Expected second >= 0 and steps >= 1 as integers")
     if second not in cached:
         raise ValueError("The frame of the labelled second itself is not cached")
-    return [s if s in cached else None for s in range(second - steps + 1, second + 1)]
+    return [s if s >= 0 and s in cached else None for s in range(second - steps + 1, second + 1)]
 
 
 def load_history(
