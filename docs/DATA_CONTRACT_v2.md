@@ -1,93 +1,68 @@
-# SurgCoach Data Contract — Release v2.0 (Multi-task Student AI)
+# SurgCoach Data Contract — Release v2.1-rc1 (Multi-task Student AI)
+
+> **Status:** Candidate release (`v2.1-rc1`). Frozen `manifests/v1.0/` and `manifests/v2.0/` remain
+> completely untouched. `joint_training_status` is `BLOCKED_PENDING_ALIGNMENT_AND_CVS_REVIEW`.
 
 ## Scope & Split Integrity
-- **Tasks:** Phase recognition (7), Tool presence (7 binary), CVS Two Structures (`0/1/2`), Surgical Triplets (100 binary), and Cross-CholeAct Actions (7 canonical classes).
-- **Split anchor:** Every `cholec80` surgery (`video01..video80`) is strictly locked to frozen [`manifests/v1.0/splits_v1.json`](../manifests/v1.0/splits_v1.json) (`50 train / 14 val / 16 test`, zero cross-task leakage).
+- **Tasks:** Phase (7), Tools (7 binary), CVS Two Structures (`0/1/2` from V1.1-rc1), Triplets (100 binary), and Cross-CholeAct Actions (7 canonical classes).
+- **Split anchor:** Every `cholec80` surgery (`video01..video80`) matches frozen [`manifests/v1.0/splits_v1.json`](../manifests/v1.0/splits_v1.json) (`50 train / 14 val / 16 test`).
 - **Extra domains:**
-  - `cholect50_extra` (`VID92`, `VID96`, `VID103`, `VID110`, `VID111`): routed strictly to `split="train"`.
-  - `cholecane_tw` (30 `CholeCANE_*` Taiwan surgeries from Cross-CholeAct): routed strictly to `split="ood_test"` for out-of-distribution evaluation.
-- **No modifications to V1:** `manifests/v1.0/` and `src/surgcoach/data/two_structures.py` remain untouched.
+  - `cholect50_extra` (`VID92`, `VID96`, `VID103`, `VID110`, `VID111`): `split="train"`, tagged `identity_verified=0, joint_training_eligible=0`.
+  - `cholecane_tw` (30 Taiwan surgeries): `split="ood_test"`, `joint_training_eligible=0`.
 
-## Manifest Schema (`manifests/v2.0/manifest_multitask_v2.csv`)
-| Column | Type | Values / Sentinel When `has_* == 0` |
-| --- | --- | --- |
-| `video_id` | str | `video01..video80`, `VID92..VID111`, or `CholeCANE_01..CholeCANE_50` |
-| `frame_idx` | int | 0-indexed frame at 25 FPS (`timestamp_sec * 25`) |
-| `timestamp_sec` | int | Integer second at 1 FPS |
-| `split` | str | `train`, `val`, `test`, or `ood_test` (strictly disjoint by `video_id`) |
-| `domain` | str | `cholec80`, `cholect50_extra`, or `cholecane_tw` |
-| `img_relpath` | str | Relative path under `cache_root` (`video01/000010.jpg`, `cholect50_extra/VID92/000010.jpg`, `cholecane_tw/CholeCANE_01/000477.jpg`) |
-| `phase_id` | int | `0..6` (`-1` when `has_phase=0`) |
-| `has_phase` | int | `0` or `1` |
-| `tool_vec` | str | 7 binary values separated by `;`, e.g. `1;0;0;0;0;0;0` (`0;0;0;0;0;0;0` when `has_tools=0`) |
-| `has_tools` | int | `0` or `1` |
-| `two_structures` | int | `0`, `1`, or `2` (`-1` when `has_cvs=0`) |
-| `has_cvs` | int | `0` or `1` |
-| `triplet_ids` | str | Sorted unique triplet IDs `0..99` separated by `;`, e.g. `7;14` (`-1` when `has_triplets=0`) |
-| `has_triplets` | int | `0` or `1` |
-| `action_id` | int | Canonical `0..6` (`-1` when `has_action=0`) |
-| `has_action` | int | `0` or `1` |
+## Key V2.1-rc1 Repairs Over v2.0
+1. **Mandatory V1.1-rc1 & black-key inputs:** `--v1-1-dir` and `--t50-black-keys` are required; missing or empty inputs raise explicitly. Output writes go through `io_safety.ensure_safe_output_dir` and `write_verified_text`.
+2. **CVS provenance separated from loss target:** Preserves `cvs_observed_grade`, `has_cvs_observation`, and `cvs_grade_origin` separately from loss-facing `has_cvs` and `two_structures`. All excluded-overlap seconds (including all 601 historical V1.0 train background overlap keys) are verified `has_cvs=0, two_structures=-1`. Rows with no V1.1 CVS row use the explicit sentinel `cvs_grade_origin="no_cvs_row"` (never `"none"`, which the null-token guard treats as missing).
+3. **Full surgery-hold masking:** `video15` and `video37` (`3,292` rows) are marked `surgery_hold=1` with all 5 loss-facing task masks set to `0`.
+4. **VID56 quarantine ledger:** Emits `vid56_quarantine_v2_1.csv` preserving all 1,837 `VID56` source keys (never merged into `video56`).
+5. **Observed black-frame triplet preservation:** On the 68 observed black shared CholecT50 frames, `recorded_triplet_ids` preserves the raw triplet IDs while `is_black_frame=1, has_triplets=0, triplet_ids="-1"`.
+6. **Cross-CholeAct key-based history & gaps:** Computes `action_hist3_complete`, `action_hist3_reason`, and `action_hist16_complete` from listed keys (`72,512` complete, `160` before first listed, `14` after internal gaps across `72,686` listed Cholec80 endpoints). All 81 unlisted internal gap seconds remain unlabelled (`is_action_gap=1, has_action=0`).
+7. **Alignment governance (`src/surgcoach/data/alignment_policy.py`):** Requires triple-train agreement (`v1_split == c80_reference == source_reference == "train"`), excludes the 12 historical RGB-probed case IDs from unbiased calibration selection (no offsets stored), enforces frame-exact causal subsecond availability (`+2` frames = `+80 ms` masked until arrival), rejects ties/contradictions, and applies no global shift.
+8. **Dataset safety (`src/surgcoach/data/multitask_v2.py`):** Defaults to `allow_unverified_identities=False`, `exclude_surgery_holds=True`, `exclude_black_frames=True`; uses `resolve_causal_window_slots` (no endpoint substitution, `FileNotFoundError` on missing endpoint); adds `check_domain_cache_availability` (per-domain check) and `compute_masked_task_denominators`.
 
-> Always mask each task loss by its corresponding boolean `has_*` tensor. Sentinels prevent `NaN`s in CSV loading and are never negative supervision targets.
-
-## Label Vocabularies
-- **Phases (`0..6`):** `Preparation`, `CalotTriangleDissection`, `ClippingCutting`, `GallbladderDissection`, `GallbladderPackaging`, `CleaningCoagulation`, `GallbladderRetraction`
-- **Tools (`0..6`):** `Grasper`, `Bipolar`, `Hook`, `Scissors`, `Clipper`, `Irrigator`, `SpecimenBag`
-- **CVS Two Structures:** `0`, `1`, `2` (copied verbatim from V1.0 `manifest_two_structures_v1.csv`)
-- **Triplets:** `0..99` multi-label (`100`-dim binary vector)
-- **Actions (`0..6`, contiguous remap from raw Cross-CholeAct IDs skipping `4`):**
-  - `0`: `Dissecting` (raw `0`)
-  - `1`: `Exposing` (raw `1`)
-  - `2`: `Cutting` (raw `2`)
-  - `3`: `Suctioning_Irrigating` (raw `3`)
-  - `4`: `Coagulating` (raw `5`)
-  - `5`: `Clipping_Unclipping` (raw `6`)
-  - `6`: `Idle` (raw `7`)
-
-## Exclusions & Data Hygiene
-- **CholecT50 `VID56`:** Excluded completely (50-frame duration mismatch vs `video56`).
-- **CholecT50 black RGB frames** (`t50_black_keys_0f87997a5257/black_keys.csv`):
-  - Shared `cholec80` keys: triplet mask set to `has_triplets=0` (underlying Cholec80 phase/tool/CVS/action rows retained).
-  - `cholect50_extra` keys: dropped completely (along with `UNASSIGNED` frames so every `cholect50_extra` row carries active triplet supervision).
-- **CholecT50 `UNASSIGNED` frames:** Never converted to negative triplet targets (`has_triplets=0`).
-- **Cross-CholeAct internal gaps:** The 81 unlisted `[start, stop)` seconds (`Clutching`: 41, `Gauze_wiping`: 40) are excluded from action supervision (`has_action=0`).
-- **Cholec80 terminal seconds & phase trimming:** Known trailing off-by-one phase rows on `video15` and `video37` are trimmed identically to V1.0; the 80 terminal seconds without tool annotations have `has_tools=0`.
-
-## PyTorch Usage
-```python
-from torch.utils.data import DataLoader
-from surgcoach.data.multitask_v2 import MultiTaskSurgicalDataset, get_default_v2_transforms
-
-# Single-frame (window_sec=1) OR strictly causal past-only window (window_sec=16: [t-15..t])
-train_ds = MultiTaskSurgicalDataset(
-    manifest_csv="/content/drive/MyDrive/SurgCoach/manifests/v2.0/manifest_multitask_v2.csv",
-    cache_root="/content/cache_1fps_v2",
-    split="train",
-    transform=get_default_v2_transforms("train", image_size=256),  # NO RandomHorizontalFlip!
-    window_sec=16,
-    splits_v1_json="/content/drive/MyDrive/SurgCoach/manifests/v1.0/splits_v1.json",
-)
-ood_ds = MultiTaskSurgicalDataset(
-    manifest_csv="/content/drive/MyDrive/SurgCoach/manifests/v2.0/manifest_multitask_v2.csv",
-    cache_root="/content/cache_1fps_v2",
-    split="ood_test",
-    transform=get_default_v2_transforms("val", image_size=256),
-    window_sec=1,
-)
-
-loader = DataLoader(train_ds, batch_size=8, shuffle=True, num_workers=4, pin_memory=True)
-batch = next(iter(loader))
-# batch["image"]: FloatTensor [B, 16, 3, 256, 256] (or [B, 3, 256, 256] for window_sec=1)
-# Masks: batch["has_phase"], batch["has_tools"], batch["has_cvs"], batch["has_triplets"], batch["has_action"]
-```
-
-## Build Script
+## Rebuild Command
 ```bash
-python scripts/build_v2_release.py \
+PYTHONPATH=.:src python3 scripts/build_v2_release.py \
   --raw-root /content/drive/MyDrive/cholec \
-  --v1-dir /content/drive/MyDrive/SurgCoach/manifests/v1.0 \
+  --v1-1-dir /content/drive/MyDrive/SurgCoach/manifests/v1.1-rc1 \
+  --splits-v1 /content/drive/MyDrive/SurgCoach/manifests/v1.0/splits_v1.json \
+  --v1-0-manifest /content/drive/MyDrive/SurgCoach/manifests/v1.0/manifest_two_structures_v1.csv \
   --t50-targets /content/drive/MyDrive/SurgCoach/reports/t50_full_targets_9209503c8f80/frame_targets.csv.gz \
   --t50-black-keys /content/drive/MyDrive/SurgCoach/reports/t50_black_keys_0f87997a5257/black_keys.csv \
-  --out-dir /content/drive/MyDrive/SurgCoach/manifests/v2.0
+  --out-dir /content/drive/MyDrive/SurgCoach/manifests/v2.1-rc1
 ```
-Note: `--t50-targets` also accepts raw `CholecT50.zip` directly (reading `labels/VID*.json` without unpacking PNGs).
+
+## Single-task views (use these for training each task)
+
+The manifest names one Cholec80 image per row. Triplets and actions were labelled on other media,
+and small frame offsets between those media and Cholec80 are not calibrated. Joint training is
+therefore blocked (`joint_training_eligible=0`). `MultiTaskSurgicalDataset` returns `has_triplets=0`
+and `has_action=0` on Cholec80 frames unless `allow_uncalibrated_timing=True` is passed.
+
+`scripts/build_task_views.py` writes one file per task. Each label points to the media it was made on:
+
+| View | Media | Window |
+| :---- | :---- | :---- |
+| `phase`, `tools`, `cvs` | 1 FPS Cholec80 cache | past seconds up to the label |
+| `triplets` | CholecT50 PNG of the same key | past keys up to the label, blank images masked |
+| `action` | Cross-CholeAct clip of that second | the clip, fully past at `past_only_until_sec` |
+
+Files hold train and validation rows. Test and CholeCANE rows are only counted. The five CholecT50
+recordings outside Cholec80 need an owner decision (`--extra-recordings`). `cvs` stays empty until
+an accepted V1.1 folder is given as `--v1-1-dir` of `build_v2_release.py`.
+Counts by split and class: `manifests/v2.1-rc1/views_summary.json`.
+
+```bash
+PYTHONPATH=.:src python3 scripts/build_v2_release.py --raw-root <raw> --v1-1-dir <v1.1 dir> --splits-v1 <splits_v1.json> \
+  --t50-targets <t50_frame_targets.csv.gz> --t50-black-keys <t50_black_keys.csv> --v1-0-manifest <v1.0 manifest> --out-dir <v2.1 dir>
+PYTHONPATH=.:src python3 scripts/build_task_views.py --v2-1-dir <v2.1 dir> --t50-targets <t50_frame_targets.csv.gz> \
+  --action-lists <raw>/Cross-CholeAct/metadata/cross_CholeAct --out-dir <views dir>
+PYTHONPATH=.:src python3 scripts/run_real_task_check.py --views-dir <views dir> --out-dir <private dir> \
+  --cache-tars <folder of video*.tar> --cache-root <local folder> --t50-media <CholecT50.zip> --action-media <folder with Cholec80_Action>
+```
+
+```py
+from surgcoach.data.task_views import TaskViewDataset
+train = TaskViewDataset("<views dir>/view_phase.csv", "<unpacked cache>", "train", window=8)
+# sample: image [T,3,H,W], history_mask [T], target, window_timestamps_sec [T], past_only_until_sec
+```
