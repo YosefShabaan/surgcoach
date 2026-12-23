@@ -344,12 +344,11 @@ class MultiTaskSurgicalDataset:
         if exclude_black_frames:
             sub = sub.loc[sub["is_black_frame"].astype(int) == 0].copy()
         if not allow_uncalibrated_timing:
-            # Triplets and actions were labelled on other media. Until their timing against Cholec80
-            # is accepted, they must not supervise a Cholec80 frame. Use the task views instead.
+            # Triplets were labelled on the CholecT50 images. Until their timing against Cholec80
+            # is accepted, they must not supervise a Cholec80 frame. Use the task view instead.
             uncalibrated = (sub["domain"] == "cholec80") & (sub["joint_training_eligible"].astype(int) == 0)
-            sub.loc[uncalibrated, ["has_triplets", "has_action"]] = 0
+            sub.loc[uncalibrated, "has_triplets"] = 0
             sub.loc[uncalibrated, "triplet_ids"] = "-1"
-            sub.loc[uncalibrated, "action_id"] = -1
         if domains is not None:
             sub = sub.loc[sub["domain"].isin(set(domains))].copy()
         if require_any_task is not None:

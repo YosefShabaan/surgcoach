@@ -1,9 +1,9 @@
 """Single-task views of the V2.1 manifest.
 
-The multitask manifest points every shared recording at its Cholec80 frame. Triplet and
-action labels were made on other media, and their timing against Cholec80 is not calibrated.
-A view therefore pairs each label with the media it was made on. Views never join two
-sources, so they need no joint timing decision.
+Phase, tools, CVS and action were labelled on the Cholec80 videos, so they use Cholec80 frames.
+Cross-CholeAct ships no Cholec80 clip, only a script that cuts them from the same videos, and its
+labels agree with the Cholec80 tool labels best at zero offset. Triplets were labelled on the
+CholecT50 images, so they use those. CholeCANE has its own published clips.
 """
 from __future__ import annotations
 
@@ -74,12 +74,12 @@ def build_view(manifest: Iterable[Mapping[str, str]], task: str, *, members: Map
             if int(row["is_black_frame"]):
                 raise ValueError("A black CholecT50 image carries a triplet target")
             media, ref, target = "cholect50_png", members[key], row["triplet_ids"]
-        elif task == "action":
-            # A clip shows the second after its start, so it is past only one second later.
-            media, ref, target, available = "cross_choleact_clip", clips[key], row["action_id"], second + 1
+        elif task == "action" and row["domain"] != "cholec80":
+            # A published clip runs from one second before the label to two seconds after it starts.
+            media, ref, target, available = "cross_choleact_clip", clips[key], row["action_id"], second + 2
         else:
             media, ref = "cholec80_1fps_cache", row["img_relpath"]
-            target = {"phase": "phase_id", "tools": "tool_vec", "cvs": "two_structures"}[task]
+            target = {"phase": "phase_id", "tools": "tool_vec", "cvs": "two_structures", "action": "action_id"}[task]
             target = row[target]
         rows.append({"task": task, "split": row["split"], "domain": row["domain"], "video_id": row["video_id"],
                      "timestamp_sec": second, "target": target, "media": media, "media_ref": ref,
@@ -152,12 +152,10 @@ def encode_target(task: str, raw: str):
 class TaskViewDataset:
     """Read one task from the media its labels were made on.
 
-    ``media_root`` is the unpacked 1 FPS cache for phase, tools and CVS, the CholecT50 folder
-    or ZIP for triplets, and the unpacked Cross-CholeAct folder for action.
+    ``media_root`` is the unpacked 1 FPS Cholec80 cache, or the CholecT50 folder or ZIP for triplets.
 
     A window ends at the labelled second. A missing past image is zero with ``history_mask``
-    False; a missing current image raises. An action sample is ``window`` frames spread over
-    its own clip, which is complete only at ``past_only_until_sec``.
+    False; a missing current image raises.
     """
 
     def __init__(self, view_csv: str | Path, media_root: str | Path, split: str, *, window: int = 8, size: int = 256,
@@ -210,29 +208,13 @@ class TaskViewDataset:
                 raise ValueError("The labelled image is blank")
         return images, times
 
-    def _clip_images(self, row: Mapping[str, str]) -> tuple[list[object], list[int]]:
-        import av
-        from PIL import Image
-
-        data = self._read(row["media_ref"])
-        if data is None:
-            raise FileNotFoundError(f"The labelled clip is missing: {row['media_ref']}")
-        with av.open(io.BytesIO(data)) as container:
-            frames = [f.to_image().convert("RGB").resize((self.size, self.size), Image.Resampling.BILINEAR)
-                      for f in container.decode(video=0)]
-        if not frames:
-            raise ValueError("A clip has no frame")
-        last = len(frames) - 1
-        picks = [round(i * last / max(1, self.window - 1)) for i in range(self.window)] if self.window > 1 else [last]
-        return [frames[i] for i in picks], [int(row["timestamp_sec"])] * self.window
-
     def __getitem__(self, index: int) -> dict[str, object]:
         import numpy as np
         from PIL import Image
         import torch
 
         row = self.rows[index]
-        images, times = self._clip_images(row) if self.task == "action" else self._past_images(row)
+        images, times = self._past_images(row)
         mask = [image is not None for image in images]
         filled = [image if image is not None else Image.new("RGB", (self.size, self.size)) for image in images]
         if self.clip_transform is not None:
