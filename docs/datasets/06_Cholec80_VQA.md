@@ -33,6 +33,16 @@ Keep the native recording, frame, question, answer, formulation, question type a
 - [ ] [X02 #25](https://github.com/YosefShabaan/surgcoach/issues/25) · Create an independent, timestamped evidence pool before testing retrieval.
 - [ ] [X03 #26](https://github.com/YosefShabaan/surgcoach/issues/26) · Compare retrieval on versus off using identical eligible validation questions.
 
+## Prepared tools
+
+Tested on synthetic rows. The audit also ran on all 86,364 source rows on 23 December 2026. It gave 7,538 one-to-one keys, 997 ambiguous keys and no blank or conflicting answer. See [Data readiness](../DATA_READINESS.md#new-findings). The two held operations supply 3,292 training rows, which must be excluded.
+
+- `surgcoach.data.question_audit` groups rows by verified parent, frame and normalized question. `pair_forms` counts one-to-one, ambiguous and unmatched families between the class and sentence forms. Line order is never used.
+- `audit_summary` returns aggregate counts only. Rows with a wrong split, unknown parent or blank text are set aside first. Two different answers among the remaining rows of one form exclude every row of that family. A class answer and a sentence answer are never compared.
+- `surgcoach.data.evidence_pool` accepts only origins on a closed list, checked before indexing, and filters before ranking. The two listed names are placeholders for synthetic tests. No real evidence source is approved under D06. An empty result means abstain.
+
+**Run order** · Verify the parent map and the frame clock first. Then run the audit on training rows. The recorded 8,571 matches and 7,538 one-to-one keys used an earlier text rule, so explain any difference before replacing them.
+
 ## Validation and definition of done
 
 - Reconcile 28,044 + 6,062 + 9,076 per form. No parent operation or equivalent question family may cross partitions in the accepted sample.
