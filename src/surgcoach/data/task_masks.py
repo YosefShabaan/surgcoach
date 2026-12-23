@@ -31,6 +31,22 @@ def apply_exclusions(
     return {key: arrays[key] & allowed for key in MASK_KEYS}
 
 
+def supervised_rows(masks: Mapping[str, Sequence[bool]]) -> np.ndarray:
+    """Mark rows with at least one active task.
+
+    The V2.0 validator refuses a row with no active task. A candidate manifest should
+    therefore list only these rows. Write the others to a separate exclusion ledger with
+    their reason, so that the totals still reconcile. Frames of an excluded row stay in
+    the cache, but a held operation has no supervised row that could use them.
+    """
+    if set(masks) != set(MASK_KEYS):
+        raise ValueError("Expected exactly the five task masks")
+    arrays = [np.asarray(masks[key]) for key in MASK_KEYS]
+    if any(a.dtype != np.bool_ or a.ndim != 1 or a.shape != arrays[0].shape for a in arrays):
+        raise ValueError("Masks must be boolean vectors of one length")
+    return np.logical_or.reduce(arrays)
+
+
 def action_history(listed: Iterable[int], second: int, steps: int) -> np.ndarray:
     """Mark which of ``[second - steps + 1 .. second]`` are explicitly listed.
 
