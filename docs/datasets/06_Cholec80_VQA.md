@@ -38,8 +38,8 @@ Keep the native recording, frame, question, answer, formulation, question type a
 Tested on synthetic rows. Not run on the source files.
 
 - `surgcoach.data.question_audit` groups rows by verified parent, frame and normalized question. `pair_forms` counts one-to-one, ambiguous and unmatched families between the class and sentence forms. Line order is never used.
-- `audit_summary` returns aggregate counts only. Two different answers in the same form exclude every row of that family. A class answer and a sentence answer are never compared.
-- `surgcoach.data.evidence_pool` refuses question sources before indexing and filters before ranking. An empty result means abstain.
+- `audit_summary` returns aggregate counts only. Rows with a wrong split, unknown parent or blank text are set aside first. Two different answers among the remaining rows of one form exclude every row of that family. A class answer and a sentence answer are never compared.
+- `surgcoach.data.evidence_pool` accepts only origins on a closed list, checked before indexing, and filters before ranking. The two listed names are placeholders for synthetic tests. No real evidence source is approved under D06. An empty result means abstain.
 
 **Run order** · Verify the parent map and the frame clock first. Then run the audit on training rows. The recorded 8,571 matches and 7,538 one-to-one keys used an earlier text rule, so explain any difference before replacing them.
 
