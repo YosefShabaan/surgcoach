@@ -1,6 +1,6 @@
 # Session handoff
 
-**Active task** · [S54 #7](https://github.com/YosefShabaan/surgcoach/issues/7) · 22 December 2026
+**Active task** · [S54 #7](https://github.com/YosefShabaan/surgcoach/issues/7) · 23 December 2026
 
 **Resume from** · [Current task](CURRENT_TASK.md) · [Rules](AGENTS.md) · [Project status](docs/PROJECT_STATUS.md)
 
@@ -10,6 +10,9 @@ The public engineering check and the read-only planning review finished. The tes
 
 ## Verified results
 
+- Real-data checks, 23 December 2026. Read: the full Cross-CholeAct action table, 2,494 rows of its clip registry, both public SurgViVQA files, ten public CholecInstanceSeg sample frames and the published partitions. Only aggregates are in Git. No held-out grade, prediction or test score was opened. Action labels of held-out and external recordings were read only for coverage counts. Enter that in the exposure register.
+- Main results: published training partitions hold 12 to 22 of our 30 held-out recordings ([#54](https://github.com/YosefShabaan/surgcoach/pull/54)). All missing action seconds are classes the source leaves out ([#46](https://github.com/YosefShabaan/surgcoach/pull/46), [#49](https://github.com/YosefShabaan/surgcoach/pull/49)). Each external clip checked runs one second into the future ([#49](https://github.com/YosefShabaan/surgcoach/pull/49)). One instrument can have several polygons ([#50](https://github.com/YosefShabaan/surgcoach/pull/50)). A constant answer scores 59.6% on SurgViVQA ([#55](https://github.com/YosefShabaan/surgcoach/pull/55)).
+- New code: `gap_reasons`, `causal_frame_range`, `instance_masks`, `causal_history`, `vqa_protocol` and `compare_published_splits.py`. All open branches merge locally: 704 passed, no failure, no skip. With #52: 712 passed. The 16 review checks still pass. Fifteen deliberate mistakes in the new code were each caught by a test. No other person has reviewed this code.
 - Review corrections, 23 December 2026, Python 3.13. An independent review of #40 to #51 supplied 16 synthetic checks. Before the fixes 2 passed and 14 failed. All 16 pass now. Every one of the 14 failures was reproduced first.
 - The corrected branches with [#53](https://github.com/YosefShabaan/surgcoach/pull/53) merge without conflicts: 642 passed, no failure and no skip. The tree before the fixes gave 379 passed and the workbook failure. With #52 added: 650 passed.
 - Fixed after the review: #42 whole-operation holds, #44 clipping bounds, #48 origins and quarantine order, #49 freeze form, #51 authorization and repeated forms. A second audit by the author also fixed #45 planner inputs, #46 fully masked rows, #47 parent spellings and #50 touching polygons. No one has reviewed these fixes yet.
@@ -35,7 +38,7 @@ Independent verification of private inputs and release outputs is **NOT RUN** in
 
 - D12 covers continuous engineering within the data plan. [PR #40](https://github.com/YosefShabaan/surgcoach/pull/40) carries the revised instructions. Check the actual branch before relying on them. Keep scientific decisions separate.
 - [PR #41](https://github.com/YosefShabaan/surgcoach/pull/41) adds a digest tool and a research proposal. Its counts now equal the ledger. Keep the real queue private.
-- Open PRs, all based on `a7b676b`: #42 R11 contract, #43 S52 permissions, #44 S54, #45 K01 and K03, #46 M04, #47 X05, #48 X01 and X02, #49 M08, #50 X04, #51 R12, R14 and K04 tools. An AI reviewer checked earlier revisions of #42 and #44 to #47. Fixes made after that review were checked by tests only. #48 to #51 had no separate review.
+- Open PRs, all based on `a7b676b`: #54 published partitions, #55 X06 and X07, #42 R11 contract, #43 S52 permissions, #44 S54, #45 K01 and K03, #46 M04, #47 X05, #48 X01 and X02, #49 M08, #50 X04, #51 R12, R14 and K04 tools. An AI reviewer checked earlier revisions of #42 and #44 to #47. Fixes made after that review were checked by tests only. #48 to #51 had no separate review.
 - Needed from people: Yosef on the S53 label policy, SW1 on the private S54 run and one K01 run card, AI2 on the JPEG tolerance and the X06 tokenizer, AI3 on the X05 rule, the M08 measures and the minimum support per grade, and one person to ask two VQA authors about a licence.
 - Category A work that can start now. For [G0 P01 and V01a](docs/MASTER_PLAN.md#engineering-map), start with a numbered synthetic fixture and an exact presentation-time cutoff. Check a gap, a future frame in the same second, pause, seek and case switch. Missing slots must stay masked. Mutating future frames must not affect earlier outputs. Keep this separate from candidate integration and private verification.
 - Preserve the approved [decision log](docs/DECISIONS.md). No model conversation or local environment is required to reconstruct this public checkpoint.
