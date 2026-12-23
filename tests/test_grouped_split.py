@@ -88,3 +88,16 @@ def test_search_finds_the_known_best_balance():
 def test_empty_input_is_an_error():
     with pytest.raises(ValueError, match="No clips"):
         propose_split([], parents_per_split=SIZES)
+
+
+@pytest.mark.parametrize("twin", ["P1", "ｐ1"])
+def test_two_spellings_of_one_parent_are_an_error(twin):
+    data = clips() + [Clip("twin/a", twin, "A")]
+    with pytest.raises(ValueError, match="differ only"):
+        propose_split(data, parents_per_split={**SIZES, "train": 9}, trials=5)
+
+
+@pytest.mark.parametrize("options", [{"min_parents_per_class": 0}, {"min_parents_per_class": True}, {"trials": 0}])
+def test_support_rule_cannot_be_switched_off(options):
+    with pytest.raises(ValueError, match="positive"):
+        propose_split(clips(), parents_per_split=SIZES, **{"trials": 5, **options})
