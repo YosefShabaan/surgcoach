@@ -51,3 +51,11 @@ def test_invalid_requests_are_refused(second, steps):
 def test_mixed_frames_are_refused():
     with pytest.raises(ValueError):
         load_history(reader(bad=1), {1, 2}, 2, 2)
+
+
+def test_a_negative_cache_entry_is_never_read():
+    source, calls = np.arange(4).reshape(4, 1), []
+    frames, mask = load_history(lambda i: calls.append(i) or source[i], {-2, -1, 0, 1}, 1, 4)
+    assert calls == [1, 0] and mask.tolist() == [False, False, True, True]
+    assert frames[:, 0].tolist() == [0, 0, 0, 1]
+    assert silent_fills({-1, 0}, [0], 2) == {"windows": 1, "slots": 1}
