@@ -38,7 +38,7 @@ LEDGER = (
 POLICY = ReviewPolicy(
     source_sha256=SOURCE, split_sha256=SPLIT, ledger_sha256=ledger_digest(LEDGER), fps=25,
     reviewers=frozenset({"R1"}), protocols={"p1": Protocol(datetime.date(2026, 1, 1))}, boundary_rules=frozenset({"b1"}),
-    authorized_uses=frozenset({"training"}), as_of=datetime.date(2026, 6, 1),
+    authorized_uses=frozenset({"training"}), held_parents=frozenset(), as_of=datetime.date(2026, 6, 1),
 )
 DECISION = {
     "segment_id": "seg_train", "parent_id": "op_train", "split": "train",
@@ -176,11 +176,47 @@ def test_stale_file_is_rejected(change, code):
     assert reasons(document(**change)) == {code: 1}
 
 
-@pytest.mark.parametrize("exclusion", ["held", "skipped", "overlap", "provisional", "invalid_clock"])
+@pytest.mark.parametrize("exclusion", ["skipped", "overlap", "provisional", "invalid_clock"])
 def test_hard_exclusion_survives_a_valid_looking_decision(exclusion):
     ledger = (replace(LEDGER[0], exclusions=(exclusion,)),) + LEDGER[1:]
     assert reasons(**with_ledger(ledger, DECISION)) == {"hard_exclusion": 1}
     assert run(**with_ledger(ledger, {**DECISION, "disposition": "reject"})).eligible == ()
+
+
+def held_inputs(ledger, *decisions, held=("op_train",)):
+    inputs = with_ledger(ledger, *decisions)
+    return {**inputs, "policy": replace(inputs["policy"], held_parents=frozenset(held))}
+
+
+HELD = tuple(replace(row, exclusions=("held",)) if row.parent_id == "op_train" else row for row in LEDGER)
+
+
+def test_hold_covers_every_segment_of_the_operation():
+    for entry in (DECISION, {**DECISION, "segment_id": "seg_other", "start_frame": 300, "stop_frame": 400}):
+        assert reasons(**held_inputs(HELD, entry)) == {"hard_exclusion": 1}
+        assert run(**held_inputs(HELD, {**entry, "disposition": "reject"})).eligible == ()
+
+
+@pytest.mark.parametrize("marked", [0, 1])
+@pytest.mark.parametrize("held", [(), ("op_train",)])
+def test_partly_marked_hold_rejects_the_ledger(marked, held):
+    ledger = tuple(replace(row, exclusions=("held",)) if i == marked else row for i, row in enumerate(LEDGER))
+    assert reasons(**held_inputs(ledger, DECISION, held=held)) == {"ledger_hold": 1}
+    with pytest.raises(ReviewContractError):
+        run(None, ledger=ledger, policy=held_inputs(ledger, held=held)["policy"])
+
+
+def test_hold_missing_from_the_whole_ledger_is_found():
+    assert reasons(**held_inputs(LEDGER, DECISION)) == {"ledger_hold": 2}
+    assert reasons(**held_inputs(LEDGER, DECISION, held=("Op_train",))) == {"policy_hold": 1}
+
+
+def test_segment_exclusion_stays_separate_from_a_hold():
+    other = {**DECISION, "segment_id": "seg_other", "start_frame": 300, "stop_frame": 400}
+    ledger = (replace(LEDGER[0], exclusions=("skipped",)),) + LEDGER[1:]
+    assert [s.segment_id for s in run(**with_ledger(ledger, other)).eligible] == ["seg_other"]
+    both = (replace(HELD[0], exclusions=("overlap", "held")),) + HELD[1:]
+    assert reasons(**held_inputs(both, DECISION)) == {"hard_exclusion": 1}
 
 
 def test_reversed_bounds_reject_the_file_for_any_disposition():
@@ -291,7 +327,7 @@ def test_bad_ledger_is_rejected(change, code):
 
 @pytest.mark.parametrize("change", [
     {"source_sha256": ""}, {"split_sha256": "A" * 64}, {"ledger_sha256": None}, {"reviewers": "R1"},
-    {"reviewers": frozenset({1})}, {"boundary_rules": "b1"}, {"fps": 0}, {"fps": 25.0},
+    {"reviewers": frozenset({1})}, {"boundary_rules": "b1"}, {"held_parents": "op_val"}, {"fps": 0}, {"fps": 25.0},
     {"protocols": [("p1", Protocol(datetime.date(2026, 1, 1)))]},
     {"protocols": {1: Protocol(datetime.date(2026, 1, 1))}},
     {"protocols": {"p1": datetime.date(2026, 1, 1)}},
