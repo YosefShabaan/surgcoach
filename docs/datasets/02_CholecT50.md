@@ -27,6 +27,7 @@ Keep Full and Challenge archives separate. Each entry has a release, native reco
 
 - Of 45 candidate shared recordings, 44 counts agree. One sequence has 1,837 keys versus 1,835 on the candidate clock. A 50-frame span difference survives a constant offset. Quarantine the whole sequence including the two labelled nonblack tail keys.
 - The five extra identities account for 10,374 source keys. Removing 1,042 black and 1,517 unassigned keys in the extra subset leaves 7,815 identity-unverified candidate records. No joint use.
+- **Update, 23 December 2026** · The dataset authors publish a separate source identity for each of the five extra recordings. None belongs to Cholec80. See [published partitions](../research/PUBLISHED_PARTITIONS.md). Admission still needs an owner decision.
 - The V2.1 candidate masks 1,717 black shared rows including the 68 observed labels. Another 136 black frames belong to the quarantined sequence. These counts reconcile with the 1,042 excluded extra black frames.
 - Earlier limited timing probes found two different offsets. Keep the historical recordings outside new calibration and see the [integration policy](DATA_INTEGRATION.md).
 
