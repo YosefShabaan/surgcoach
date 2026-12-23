@@ -1,8 +1,8 @@
 # Current task
 
-**Active task** · [S54 #7](https://github.com/YosefShabaan/surgcoach/issues/7) · Data sprint 5 · 22 December 2026
+**Active task** · [S54 #7](https://github.com/YosefShabaan/surgcoach/issues/7) · Data sprint 5 · 23 December 2026
 
-**State** · WAITING_FOR_ACCESS · The public ledger is reproduced and the queue tools are tested in [#44](https://github.com/YosefShabaan/surgcoach/pull/44). The real queue still needs authorized inputs and S51.
+**State** · VERIFIED by the author of the tools · The real ledger, queue and timing equal the published counts. See [Data readiness](docs/DATA_READINESS.md). Review of [#44](https://github.com/YosefShabaan/surgcoach/pull/44) is still open.
 
 **Owner** · SW1 with AI1 review per the data plan. Check the live issue for current work.
 
@@ -10,7 +10,7 @@ Read the [session handoff](SESSION_HANDOFF.md) before acting. Check the [task re
 
 ## Next action
 
-SW1 runs the three modules from [#44](https://github.com/YosefShabaan/surgcoach/pull/44) once in the private workspace, with every decoded recording length, and compares the result with `PUBLISHED_COUNTS` and `PUBLISHED_TIMING`. Without that access, review an open PR or take the next available item in [the blocker register](docs/BLOCKER_REGISTER.md#ready-now) under [the execution policy](docs/AUTONOMOUS_EXECUTION.md).
+Yosef chooses the S53 label policy. SW1 then freezes the queue, runs one authorized recording through the cache check and mounts the V3.0 record file to finish S51. Until then, take the next available item in [the blocker register](docs/BLOCKER_REGISTER.md#ready-now) under [the execution policy](docs/AUTONOMOUS_EXECUTION.md).
 
 ## Parallel work
 

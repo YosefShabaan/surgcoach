@@ -1,6 +1,6 @@
 # Session handoff
 
-**Active task** · [S54 #7](https://github.com/YosefShabaan/surgcoach/issues/7) · 22 December 2026
+**Active task** · [S54 #7](https://github.com/YosefShabaan/surgcoach/issues/7) · 23 December 2026
 
 **Resume from** · [Current task](CURRENT_TASK.md) · [Rules](AGENTS.md) · [Project status](docs/PROJECT_STATUS.md)
 
@@ -10,6 +10,8 @@ The public engineering check and the read-only planning review finished. The tes
 
 ## Verified results
 
+- Session of 23 December 2026 on `integration/data-tools-v1.0-rc1`. V1.0, V2.0, V1.1-rc1 and V2.1-rc1 were each built twice from real inputs and matched their recorded digests. The S54 queue and timing equal the published counts. Limits, new findings and the state of each source are in [Data readiness](docs/DATA_READINESS.md).
+- The same branch combines #40 to #55 with five fixes from the second independent review. The full suite and both independent review suites passed.
 - Session of 22 December 2026, Python 3.13, from the public tree plus the source workbook and the SLAM clip registry. All eleven open branches, #41 to #51, merged locally with this one: setup checks passed, 379 passed and the inherited workbook failure. `main` was not changed.
 - S54 ledger reproduced: 572 rows, 5 invalid, 76 overlaps, 3 held, 206 all-zero, 282 pending and 179 in training. The earlier 278 and 175 missed two rules, for zero-length rows and rows ending outside the recording. Only the affected recording's length was bounded in that run.
 - A second published rating exists for the same recordings. Agreement on Two Structures was moderate on the 50 training recordings. Details and limits are in #41. No held-out rating was tabulated.
