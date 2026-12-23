@@ -4,6 +4,10 @@ Rows are checked before indexing and filtered again before ranking. The query ha
 no answer field, so a reference answer cannot influence what is returned. An empty
 result means abstain.
 
+``EVIDENCE_ORIGINS`` is a closed list. An origin outside it, in any spelling, is refused
+even when a caller tries to permit it. Add a name only after its source is approved
+under decision D06.
+
 The origin is a declaration. This module cannot detect an annotation that was
 relabelled with a permitted origin. Run ``annotation_overlap`` offline to look for one.
 """
@@ -16,7 +20,8 @@ from dataclasses import dataclass, field
 from surgcoach.data.question_audit import normalize_text
 
 FIELDS = ("evidence_id", "origin", "parent", "source_frame", "available_frame", "text")
-QUESTION_ORIGINS = frozenset({"cholec80_vqa", "ssg_vqa", "surgvivqa"})
+# Proposed names for synthetic tests. No real evidence source is approved yet.
+EVIDENCE_ORIGINS = frozenset({"phase_record", "tool_record"})
 
 
 @dataclass(frozen=True)
@@ -44,12 +49,12 @@ def build_index(
     rows: Iterable[Mapping[str, object]], *, allowed_origins: Collection[str]
 ) -> tuple[tuple[Evidence, ...], dict[str, int]]:
     """Copy the six permitted fields of allowed rows and count what was refused."""
-    allowed = {normalize_text(origin) for origin in allowed_origins}
-    if isinstance(allowed_origins, str) or not allowed or allowed & QUESTION_ORIGINS:
-        raise ValueError("Name the permitted origins. Question sources cannot be permitted")
+    allowed = set() if isinstance(allowed_origins, str) else set(allowed_origins)
+    if not allowed or not allowed <= EVIDENCE_ORIGINS:
+        raise ValueError("Permit only registered evidence origins")
     index, refused, seen = [], Counter(), set()
     for row in rows:
-        if not isinstance(row.get("origin"), str) or normalize_text(row["origin"]) not in allowed:
+        if not isinstance(row.get("origin"), str) or row["origin"] not in allowed:
             refused["origin"] += 1
             continue
         if any(name not in row for name in FIELDS):

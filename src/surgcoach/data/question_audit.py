@@ -54,16 +54,16 @@ def review_rows(
     A conflict is two different answers to one family in the same source and form.
     Every row of a conflict is excluded, so no variant wins silently. Class and
     sentence answers are different targets and are never compared.
+
+    Rows with another exclusion reason are set aside before answers are compared. The
+    answer of a row under the wrong split therefore cannot change a valid row.
     """
     missing = set(parents.values()) - set(splits)
     if missing:
         raise ValueError(f"{len(missing)} mapped parents have no frozen split")
     families = family_keys(rows, parents)
-    answers = defaultdict(set)
-    for row, family in zip(rows, families):
-        if family is not None and normalize_text(row.answer):
-            answers[(row.source, row.form, family)].add(normalize_text(row.answer))
     result: list[str | None] = []
+    answers = defaultdict(set)
     for row, family in zip(rows, families):
         if family is None:
             result.append("unverified_parent")
@@ -73,11 +73,11 @@ def review_rows(
             result.append("blank_question")
         elif not normalize_text(row.answer):
             result.append("blank_answer")
-        elif len(answers[(row.source, row.form, family)]) > 1:
-            result.append("conflicting_answers")
         else:
+            answers[(row.source, row.form, family)].add(normalize_text(row.answer))
             result.append(None)
-    return result
+    return ["conflicting_answers" if reason is None and len(answers[(row.source, row.form, family)]) > 1 else reason
+            for row, family, reason in zip(rows, families, result)]
 
 
 def pair_forms(
