@@ -1,6 +1,7 @@
 """Keep question annotations out of the retrieval evidence (X02).
 
-Rows are checked before indexing and filtered again before ranking. The query has
+Rows are checked before indexing. ``eligible`` and ``retrieve`` repeat the check, so an
+index built by hand has no way around it. The query has
 no answer field, so a reference answer cannot influence what is returned. An empty
 result means abstain.
 
@@ -45,6 +46,18 @@ class Query:
             raise ValueError("Query frame must be a non-negative integer")
 
 
+def _refusal(values: Mapping[str, object]) -> str | None:
+    """Say why one item may not be used as evidence, or None when it may."""
+    if not isinstance(values["origin"], str) or values["origin"] not in EVIDENCE_ORIGINS:
+        return "origin"
+    frames = (values["source_frame"], values["available_frame"])
+    if any(type(f) is not int or f < 0 for f in frames) or frames[1] < frames[0]:
+        return "invalid_time"
+    if any(not isinstance(values[n], str) or not values[n].strip() for n in ("evidence_id", "parent", "text")):
+        return "empty_value"
+    return None
+
+
 def build_index(
     rows: Iterable[Mapping[str, object]], *, allowed_origins: Collection[str]
 ) -> tuple[tuple[Evidence, ...], dict[str, int]]:
@@ -60,12 +73,8 @@ def build_index(
         if any(name not in row for name in FIELDS):
             refused["missing_field"] += 1
             continue
-        frames = (row["source_frame"], row["available_frame"])
-        if any(type(f) is not int or f < 0 for f in frames) or frames[1] < frames[0]:
-            refused["invalid_time"] += 1
-            continue
-        if any(not isinstance(row[n], str) or not row[n].strip() for n in ("evidence_id", "parent", "text")):
-            refused["empty_value"] += 1
+        if reason := _refusal(row):
+            refused[reason] += 1
             continue
         if row["evidence_id"] in seen:
             raise ValueError("Evidence identifiers must be unique")
@@ -80,7 +89,14 @@ def eligible(index: Sequence[Evidence], query: Query) -> list[Evidence]:
     The described frame must be before the query frame, so a sibling of the query frame
     is refused. The text must also have been available by then. Text equal to the
     question is refused as a self hit.
+
+    A caller can construct ``Evidence`` without ``build_index``. Every item is therefore
+    checked again here, and one invalid item stops the query before anything is ranked.
     """
+    if any(not isinstance(item, Evidence) or _refusal(vars(item)) for item in index):
+        raise ValueError("The index holds an item that build_index would refuse")
+    if len({item.evidence_id for item in index}) != len(index):
+        raise ValueError("Evidence identifiers must be unique")
     question, kept = normalize_text(query.question), {}
     for item in sorted(index, key=lambda e: (e.available_frame, e.source_frame, e.evidence_id)):
         text = normalize_text(item.text)
