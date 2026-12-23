@@ -1,0 +1,869 @@
+{
+  "manifest_sha256": "bb59b27f10893b0988fc7b6d7e2cce2c2fa33eac5dd12e9224e2cd9e07141d63",
+  "extra_recordings": false,
+  "views": {
+    "phase": {
+      "sha256": "fa0a0ab410943f7781e1c12d50ec071383bb21d474a7762b08bc54d856db8a08",
+      "test": {
+        "samples": 36057,
+        "recordings": 16
+      },
+      "train": {
+        "samples": 115189,
+        "recordings": 48,
+        "classes": {
+          "0": {
+            "samples": 4901,
+            "recordings": 44
+          },
+          "1": {
+            "samples": 46848,
+            "recordings": 48
+          },
+          "2": {
+            "samples": 9340,
+            "recordings": 48
+          },
+          "3": {
+            "samples": 35971,
+            "recordings": 48
+          },
+          "4": {
+            "samples": 4630,
+            "recordings": 48
+          },
+          "5": {
+            "samples": 9325,
+            "recordings": 44
+          },
+          "6": {
+            "samples": 4174,
+            "recordings": 48
+          }
+        }
+      },
+      "val": {
+        "samples": 30040,
+        "recordings": 14,
+        "classes": {
+          "0": {
+            "samples": 1655,
+            "recordings": 12
+          },
+          "1": {
+            "samples": 10949,
+            "recordings": 14
+          },
+          "2": {
+            "samples": 2009,
+            "recordings": 14
+          },
+          "3": {
+            "samples": 10919,
+            "recordings": 14
+          },
+          "4": {
+            "samples": 1511,
+            "recordings": 14
+          },
+          "5": {
+            "samples": 1724,
+            "recordings": 13
+          },
+          "6": {
+            "samples": 1273,
+            "recordings": 14
+          }
+        }
+      }
+    },
+    "tools": {
+      "sha256": "14ebece6f8367098a324579a3015263e9081947f0b51bb8c3ea7e672400b6582",
+      "test": {
+        "samples": 36041,
+        "recordings": 16
+      },
+      "train": {
+        "samples": 115141,
+        "recordings": 48,
+        "classes": {
+          "0": {
+            "samples": 62012,
+            "recordings": 48
+          },
+          "1": {
+            "samples": 5546,
+            "recordings": 43
+          },
+          "2": {
+            "samples": 65672,
+            "recordings": 48
+          },
+          "3": {
+            "samples": 2149,
+            "recordings": 48
+          },
+          "4": {
+            "samples": 3818,
+            "recordings": 48
+          },
+          "5": {
+            "samples": 6017,
+            "recordings": 34
+          },
+          "6": {
+            "samples": 7280,
+            "recordings": 48
+          },
+          "none": {
+            "samples": 13793,
+            "recordings": 48
+          }
+        }
+      },
+      "val": {
+        "samples": 30026,
+        "recordings": 14,
+        "classes": {
+          "0": {
+            "samples": 17382,
+            "recordings": 14
+          },
+          "1": {
+            "samples": 1248,
+            "recordings": 12
+          },
+          "2": {
+            "samples": 16355,
+            "recordings": 14
+          },
+          "3": {
+            "samples": 514,
+            "recordings": 14
+          },
+          "4": {
+            "samples": 984,
+            "recordings": 14
+          },
+          "5": {
+            "samples": 1232,
+            "recordings": 13
+          },
+          "6": {
+            "samples": 1979,
+            "recordings": 14
+          },
+          "none": {
+            "samples": 4369,
+            "recordings": 14
+          }
+        }
+      }
+    },
+    "triplets": {
+      "sha256": "b5bd53992248d28c2d10bef0f3cdfdd174c65ef0e44bd0365bafd484c7b360e0",
+      "test": {
+        "samples": 12879,
+        "recordings": 7
+      },
+      "train": {
+        "samples": 51813,
+        "recordings": 28,
+        "classes": {
+          "0": {
+            "samples": 50,
+            "recordings": 1
+          },
+          "1": {
+            "samples": 91,
+            "recordings": 3
+          },
+          "2": {
+            "samples": 31,
+            "recordings": 3
+          },
+          "3": {
+            "samples": 38,
+            "recordings": 1
+          },
+          "4": {
+            "samples": 308,
+            "recordings": 9
+          },
+          "5": {
+            "samples": 26,
+            "recordings": 2
+          },
+          "6": {
+            "samples": 96,
+            "recordings": 4
+          },
+          "7": {
+            "samples": 1528,
+            "recordings": 26
+          },
+          "8": {
+            "samples": 8,
+            "recordings": 1
+          },
+          "9": {
+            "samples": 29,
+            "recordings": 2
+          },
+          "10": {
+            "samples": 36,
+            "recordings": 5
+          },
+          "11": {
+            "samples": 39,
+            "recordings": 1
+          },
+          "12": {
+            "samples": 2695,
+            "recordings": 28
+          },
+          "13": {
+            "samples": 67,
+            "recordings": 7
+          },
+          "14": {
+            "samples": 469,
+            "recordings": 1
+          },
+          "15": {
+            "samples": 41,
+            "recordings": 3
+          },
+          "16": {
+            "samples": 364,
+            "recordings": 5
+          },
+          "17": {
+            "samples": 24821,
+            "recordings": 28
+          },
+          "18": {
+            "samples": 452,
+            "recordings": 15
+          },
+          "19": {
+            "samples": 7653,
+            "recordings": 28
+          },
+          "20": {
+            "samples": 3298,
+            "recordings": 24
+          },
+          "21": {
+            "samples": 259,
+            "recordings": 7
+          },
+          "22": {
+            "samples": 306,
+            "recordings": 6
+          },
+          "23": {
+            "samples": 51,
+            "recordings": 3
+          },
+          "24": {
+            "samples": 15,
+            "recordings": 1
+          },
+          "25": {
+            "samples": 56,
+            "recordings": 2
+          },
+          "26": {
+            "samples": 55,
+            "recordings": 5
+          },
+          "27": {
+            "samples": 249,
+            "recordings": 6
+          },
+          "28": {
+            "samples": 253,
+            "recordings": 7
+          },
+          "29": {
+            "samples": 1449,
+            "recordings": 23
+          },
+          "30": {
+            "samples": 134,
+            "recordings": 4
+          },
+          "32": {
+            "samples": 73,
+            "recordings": 1
+          },
+          "33": {
+            "samples": 15,
+            "recordings": 1
+          },
+          "34": {
+            "samples": 49,
+            "recordings": 3
+          },
+          "35": {
+            "samples": 37,
+            "recordings": 1
+          },
+          "36": {
+            "samples": 305,
+            "recordings": 3
+          },
+          "37": {
+            "samples": 176,
+            "recordings": 1
+          },
+          "38": {
+            "samples": 8,
+            "recordings": 1
+          },
+          "39": {
+            "samples": 91,
+            "recordings": 1
+          },
+          "40": {
+            "samples": 81,
+            "recordings": 2
+          },
+          "41": {
+            "samples": 8,
+            "recordings": 1
+          },
+          "42": {
+            "samples": 9,
+            "recordings": 1
+          },
+          "43": {
+            "samples": 29,
+            "recordings": 2
+          },
+          "44": {
+            "samples": 135,
+            "recordings": 9
+          },
+          "45": {
+            "samples": 55,
+            "recordings": 7
+          },
+          "46": {
+            "samples": 10,
+            "recordings": 1
+          },
+          "47": {
+            "samples": 10,
+            "recordings": 1
+          },
+          "48": {
+            "samples": 13,
+            "recordings": 2
+          },
+          "49": {
+            "samples": 15,
+            "recordings": 3
+          },
+          "50": {
+            "samples": 9,
+            "recordings": 1
+          },
+          "51": {
+            "samples": 156,
+            "recordings": 14
+          },
+          "52": {
+            "samples": 134,
+            "recordings": 14
+          },
+          "53": {
+            "samples": 33,
+            "recordings": 4
+          },
+          "56": {
+            "samples": 21,
+            "recordings": 1
+          },
+          "57": {
+            "samples": 1779,
+            "recordings": 25
+          },
+          "58": {
+            "samples": 4723,
+            "recordings": 28
+          },
+          "59": {
+            "samples": 2081,
+            "recordings": 16
+          },
+          "60": {
+            "samples": 16856,
+            "recordings": 28
+          },
+          "61": {
+            "samples": 2411,
+            "recordings": 14
+          },
+          "62": {
+            "samples": 217,
+            "recordings": 7
+          },
+          "63": {
+            "samples": 319,
+            "recordings": 17
+          },
+          "64": {
+            "samples": 103,
+            "recordings": 5
+          },
+          "65": {
+            "samples": 17,
+            "recordings": 1
+          },
+          "66": {
+            "samples": 155,
+            "recordings": 1
+          },
+          "67": {
+            "samples": 21,
+            "recordings": 3
+          },
+          "68": {
+            "samples": 402,
+            "recordings": 25
+          },
+          "69": {
+            "samples": 472,
+            "recordings": 28
+          },
+          "70": {
+            "samples": 20,
+            "recordings": 2
+          },
+          "71": {
+            "samples": 68,
+            "recordings": 1
+          },
+          "75": {
+            "samples": 45,
+            "recordings": 1
+          },
+          "76": {
+            "samples": 93,
+            "recordings": 1
+          },
+          "77": {
+            "samples": 22,
+            "recordings": 3
+          },
+          "78": {
+            "samples": 653,
+            "recordings": 25
+          },
+          "79": {
+            "samples": 962,
+            "recordings": 28
+          },
+          "80": {
+            "samples": 13,
+            "recordings": 1
+          },
+          "81": {
+            "samples": 53,
+            "recordings": 3
+          },
+          "82": {
+            "samples": 1829,
+            "recordings": 20
+          },
+          "83": {
+            "samples": 41,
+            "recordings": 1
+          },
+          "84": {
+            "samples": 54,
+            "recordings": 2
+          },
+          "86": {
+            "samples": 29,
+            "recordings": 2
+          },
+          "87": {
+            "samples": 86,
+            "recordings": 1
+          },
+          "88": {
+            "samples": 276,
+            "recordings": 11
+          },
+          "89": {
+            "samples": 8,
+            "recordings": 3
+          },
+          "90": {
+            "samples": 107,
+            "recordings": 7
+          },
+          "92": {
+            "samples": 251,
+            "recordings": 8
+          },
+          "93": {
+            "samples": 10,
+            "recordings": 2
+          },
+          "94": {
+            "samples": 2264,
+            "recordings": 28
+          },
+          "95": {
+            "samples": 441,
+            "recordings": 19
+          },
+          "96": {
+            "samples": 1767,
+            "recordings": 27
+          },
+          "97": {
+            "samples": 119,
+            "recordings": 10
+          },
+          "98": {
+            "samples": 249,
+            "recordings": 9
+          },
+          "99": {
+            "samples": 320,
+            "recordings": 16
+          }
+        }
+      },
+      "val": {
+        "samples": 13875,
+        "recordings": 8,
+        "classes": {
+          "1": {
+            "samples": 346,
+            "recordings": 2
+          },
+          "3": {
+            "samples": 38,
+            "recordings": 1
+          },
+          "4": {
+            "samples": 59,
+            "recordings": 1
+          },
+          "7": {
+            "samples": 1370,
+            "recordings": 8
+          },
+          "9": {
+            "samples": 37,
+            "recordings": 2
+          },
+          "10": {
+            "samples": 128,
+            "recordings": 2
+          },
+          "11": {
+            "samples": 13,
+            "recordings": 1
+          },
+          "12": {
+            "samples": 781,
+            "recordings": 8
+          },
+          "13": {
+            "samples": 53,
+            "recordings": 3
+          },
+          "17": {
+            "samples": 6671,
+            "recordings": 8
+          },
+          "18": {
+            "samples": 101,
+            "recordings": 3
+          },
+          "19": {
+            "samples": 2302,
+            "recordings": 8
+          },
+          "20": {
+            "samples": 662,
+            "recordings": 5
+          },
+          "21": {
+            "samples": 26,
+            "recordings": 1
+          },
+          "22": {
+            "samples": 47,
+            "recordings": 2
+          },
+          "23": {
+            "samples": 109,
+            "recordings": 2
+          },
+          "24": {
+            "samples": 16,
+            "recordings": 1
+          },
+          "26": {
+            "samples": 13,
+            "recordings": 1
+          },
+          "27": {
+            "samples": 50,
+            "recordings": 2
+          },
+          "28": {
+            "samples": 10,
+            "recordings": 1
+          },
+          "29": {
+            "samples": 378,
+            "recordings": 4
+          },
+          "30": {
+            "samples": 34,
+            "recordings": 1
+          },
+          "33": {
+            "samples": 78,
+            "recordings": 1
+          },
+          "34": {
+            "samples": 52,
+            "recordings": 2
+          },
+          "35": {
+            "samples": 9,
+            "recordings": 1
+          },
+          "36": {
+            "samples": 43,
+            "recordings": 1
+          },
+          "39": {
+            "samples": 4,
+            "recordings": 1
+          },
+          "45": {
+            "samples": 12,
+            "recordings": 1
+          },
+          "51": {
+            "samples": 13,
+            "recordings": 2
+          },
+          "52": {
+            "samples": 35,
+            "recordings": 4
+          },
+          "53": {
+            "samples": 28,
+            "recordings": 3
+          },
+          "57": {
+            "samples": 421,
+            "recordings": 6
+          },
+          "58": {
+            "samples": 1208,
+            "recordings": 8
+          },
+          "59": {
+            "samples": 265,
+            "recordings": 4
+          },
+          "60": {
+            "samples": 4949,
+            "recordings": 8
+          },
+          "61": {
+            "samples": 579,
+            "recordings": 5
+          },
+          "62": {
+            "samples": 69,
+            "recordings": 3
+          },
+          "63": {
+            "samples": 39,
+            "recordings": 2
+          },
+          "64": {
+            "samples": 11,
+            "recordings": 1
+          },
+          "68": {
+            "samples": 74,
+            "recordings": 7
+          },
+          "69": {
+            "samples": 123,
+            "recordings": 8
+          },
+          "71": {
+            "samples": 22,
+            "recordings": 1
+          },
+          "73": {
+            "samples": 56,
+            "recordings": 1
+          },
+          "77": {
+            "samples": 15,
+            "recordings": 1
+          },
+          "78": {
+            "samples": 152,
+            "recordings": 7
+          },
+          "79": {
+            "samples": 387,
+            "recordings": 8
+          },
+          "82": {
+            "samples": 474,
+            "recordings": 7
+          },
+          "84": {
+            "samples": 35,
+            "recordings": 1
+          },
+          "88": {
+            "samples": 41,
+            "recordings": 3
+          },
+          "89": {
+            "samples": 6,
+            "recordings": 2
+          },
+          "90": {
+            "samples": 17,
+            "recordings": 3
+          },
+          "91": {
+            "samples": 11,
+            "recordings": 1
+          },
+          "92": {
+            "samples": 40,
+            "recordings": 3
+          },
+          "94": {
+            "samples": 789,
+            "recordings": 8
+          },
+          "95": {
+            "samples": 41,
+            "recordings": 1
+          },
+          "96": {
+            "samples": 654,
+            "recordings": 8
+          },
+          "97": {
+            "samples": 32,
+            "recordings": 3
+          },
+          "98": {
+            "samples": 46,
+            "recordings": 3
+          },
+          "99": {
+            "samples": 102,
+            "recordings": 4
+          }
+        }
+      }
+    },
+    "action": {
+      "sha256": "d13dc8dae51a8f9629b828fa3e9c3c457214f56bd07e1f9b3555f96093c4fcca",
+      "ood_test": {
+        "samples": 59996,
+        "recordings": 30
+      },
+      "test": {
+        "samples": 16157,
+        "recordings": 16
+      },
+      "train": {
+        "samples": 44648,
+        "recordings": 48,
+        "classes": {
+          "0": {
+            "samples": 27848,
+            "recordings": 48
+          },
+          "1": {
+            "samples": 4124,
+            "recordings": 48
+          },
+          "2": {
+            "samples": 1461,
+            "recordings": 48
+          },
+          "3": {
+            "samples": 683,
+            "recordings": 14
+          },
+          "4": {
+            "samples": 565,
+            "recordings": 31
+          },
+          "5": {
+            "samples": 3314,
+            "recordings": 48
+          },
+          "6": {
+            "samples": 6653,
+            "recordings": 48
+          }
+        }
+      },
+      "val": {
+        "samples": 10886,
+        "recordings": 14,
+        "classes": {
+          "0": {
+            "samples": 6617,
+            "recordings": 14
+          },
+          "1": {
+            "samples": 1033,
+            "recordings": 14
+          },
+          "2": {
+            "samples": 368,
+            "recordings": 14
+          },
+          "3": {
+            "samples": 154,
+            "recordings": 6
+          },
+          "4": {
+            "samples": 133,
+            "recordings": 8
+          },
+          "5": {
+            "samples": 828,
+            "recordings": 14
+          },
+          "6": {
+            "samples": 1753,
+            "recordings": 14
+          }
+        }
+      }
+    },
+    "cvs": {
+      "sha256": "19186815f0a9c37bf27847dc17ca9d3cd2f099148a0bf99a5fa11598fe81c144"
+    }
+  }
+}
