@@ -1,0 +1,82 @@
+{
+  "active": false,
+  "candidate_rows": 8560,
+  "candidate_sha256": "1a7e5f8935a3021ab4128f0480cb60bb49dee061bd811b161cbce61ebdbfeb65",
+  "policy": {
+    "label": "published segment grade, inherited by each second",
+    "label_source": "source_team_weak",
+    "min_seconds": 3,
+    "min_seconds_applies_to": "source interval length, and anchors left after the clipping rule",
+    "never_used": [
+      "background",
+      "all_zero_skipped",
+      "held_operation",
+      "invalid_clock",
+      "test_split"
+    ],
+    "pending_dispositions": [
+      "explicit_cvs",
+      "explicit_zero"
+    ],
+    "policy_id": "two-structures-source-weak/1",
+    "review_if": [
+      "other_clock_issue_in_recording",
+      "shorter_than_min_seconds",
+      "overlapping_segment"
+    ],
+    "sampling": "one anchor per second at frame second*25",
+    "stop": "earlier of the source end second and the last anchor before the first ClippingCutting frame",
+    "visibility": "unknown"
+  },
+  "policy_sha256": "936bd87bf60fed83062044f157a37fc379a3d9e9a6ab0b68504f4d7222353f66",
+  "segments": {
+    "test/sealed": 127,
+    "train/candidate": 150,
+    "train/excluded": 144,
+    "train/review/other_clock_issue_in_recording": 23,
+    "train/review/overlapping_segment": 59,
+    "train/review/shorter_than_min_seconds": 6,
+    "val/candidate": 31,
+    "val/excluded": 24,
+    "val/review/overlapping_segment": 7,
+    "val/review/shorter_than_min_seconds": 1
+  },
+  "source_sha256": {
+    "manifest_two_structures_v1.csv": "18704020329006c5c8742ae888f623104bcbd15840e6ebb4525d7e1790dae9f1",
+    "segment_ledger_v1_1.csv": "57c036814b4b84eace241465b71fc1d2722cb60350c46977b275cd5d30ad6a0e",
+    "surgery_decisions_v1_1.csv": "8a1c1ee426a7c36f900f39255d0bd608430d97ef3426f69ad60fb1223367b47a"
+  },
+  "split_sha256": "a28ef4212881240a9c1bad0a66b92ebb83e1498adfa9b6517405440287ea2764",
+  "support": {
+    "train/0": {
+      "operations": 9,
+      "seconds": 1057,
+      "segments": 30
+    },
+    "train/1": {
+      "operations": 36,
+      "seconds": 4928,
+      "segments": 91
+    },
+    "train/2": {
+      "operations": 20,
+      "seconds": 894,
+      "segments": 29
+    },
+    "val/0": {
+      "operations": 2,
+      "seconds": 202,
+      "segments": 6
+    },
+    "val/1": {
+      "operations": 8,
+      "seconds": 1087,
+      "segments": 15
+    },
+    "val/2": {
+      "operations": 6,
+      "seconds": 392,
+      "segments": 10
+    }
+  }
+}
