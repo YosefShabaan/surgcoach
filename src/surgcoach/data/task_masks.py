@@ -53,9 +53,44 @@ def action_history(listed: Iterable[int], second: int, steps: int) -> np.ndarray
     Seconds are compared by value, never by position in the list, so a gap cannot be
     bridged by an earlier neighbour. Later seconds cannot affect the result.
     """
-    if type(second) is not int or type(steps) is not int or steps < 1:
+    return action_histories(listed, [second], steps)[0]
+
+
+def action_histories(listed: Iterable[int], seconds: Sequence[int], steps: int) -> np.ndarray:
+    """Return one ``action_history`` row per entry of ``seconds``. The list is checked once."""
+    if type(steps) is not int or steps < 1 or any(type(s) is not int for s in seconds):
         raise ValueError("Second and steps must be integers and steps must be positive")
     known = set(listed)
     if any(type(value) is not int or value < 0 for value in known):
         raise ValueError("Listed seconds must be non-negative integers")
-    return np.array([value in known for value in range(second - steps + 1, second + 1)], dtype=bool)
+    return np.array([[value in known for value in range(s - steps + 1, s + 1)] for s in seconds],
+                    dtype=bool).reshape(len(seconds), steps)
+
+
+def gap_reasons(
+    listed: Iterable[int], segments: Iterable[tuple[str, int, int]], unlisted_classes: Iterable[str]
+) -> dict[int, str]:
+    """Explain each second missing between the first and last listed action second.
+
+    ``segments`` are (action, start, end) with ``end`` excluded, in the clock of the list.
+    ``excluded_class:<name>`` means that the source annotated an action it leaves out of its
+    benchmark list. ``conflict`` means that a listed class, or two classes, cover the second.
+    ``unexplained`` means that no segment covers it. A reason never supplies a target.
+    """
+    known, excluded = set(listed), set(unlisted_classes)
+    segments = list(segments)
+    if any(type(v) is not int or v < 0 for v in known) or any(
+            type(a) is not int or type(b) is not int or not 0 <= a < b for _, a, b in segments):
+        raise ValueError("Seconds must be non-negative integers and segments must not be empty")
+    reasons = {}
+    for second in range(min(known, default=0), max(known, default=-1) + 1):
+        if second in known:
+            continue
+        names = {name for name, start, end in segments if start <= second < end}
+        if not names:
+            reasons[second] = "unexplained"
+        elif len(names) == 1 and names <= excluded:
+            reasons[second] = f"excluded_class:{names.pop()}"
+        else:
+            reasons[second] = "conflict"
+    return reasons
