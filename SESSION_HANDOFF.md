@@ -10,6 +10,9 @@ The public engineering check and the read-only planning review finished. The tes
 
 ## Verified results
 
+- Review corrections, 23 December 2026, Python 3.13. An independent review of #40 to #51 supplied 16 synthetic checks. Before the fixes 2 passed and 14 failed. All 16 pass now. Every one of the 14 failures was reproduced first.
+- The corrected branches with [#53](https://github.com/YosefShabaan/surgcoach/pull/53) merge without conflicts: 642 passed, no failure and no skip. The tree before the fixes gave 379 passed and the workbook failure. With #52 added: 650 passed.
+- Fixed after the review: #42 whole-operation holds, #44 clipping bounds, #48 origins and quarantine order, #49 freeze form, #51 authorization and repeated forms. A second audit by the author also fixed #45 planner inputs, #46 fully masked rows, #47 parent spellings and #50 touching polygons. No one has reviewed these fixes yet.
 - Session of 22 December 2026, Python 3.13, from the public tree plus the source workbook and the SLAM clip registry. All eleven open branches, #41 to #51, merged locally with this one: setup checks passed, 379 passed and the inherited workbook failure. `main` was not changed.
 - S54 ledger reproduced: 572 rows, 5 invalid, 76 overlaps, 3 held, 206 all-zero, 282 pending and 179 in training. The earlier 278 and 175 missed two rules, for zero-length rows and rows ending outside the recording. Only the affected recording's length was bounded in that run.
 - A second published rating exists for the same recordings. Agreement on Two Structures was moderate on the 50 training recordings. Details and limits are in #41. No held-out rating was tabulated.
