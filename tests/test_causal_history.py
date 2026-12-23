@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from surgcoach.data.causal_history import history_seconds, load_history, silent_fills
-from surgcoach.data.multitask_v2 import MultiTaskSurgicalDataset
+from surgcoach.data.two_structures import resolve_causal_window_slots
 
 
 def reader(log=None, bad=None):
@@ -33,13 +33,11 @@ def test_later_frames_never_matter_and_are_never_read():
 def test_the_fills_of_the_released_loader_are_counted(tmp_path):
     assert silent_fills({0, 1, 2, 3}, [0, 1, 2, 3], 3) == {"windows": 2, "slots": 3}
     assert silent_fills({0, 1, 2, 3}, [3], 1) == {"windows": 0, "slots": 0}
-    # The behaviour that is counted: a time before zero becomes 0 and a gap becomes the current frame.
+    # The V2.0 loader filled such slots with another frame. The V1.1 and V2.1 loaders leave them empty.
     for second in (0, 5):
         (tmp_path / f"{second:06d}.jpg").touch()
-    current = tmp_path / "000005.jpg"
-    resolve = MultiTaskSurgicalDataset._resolve_frame_path
-    assert resolve(None, tmp_path, -2, ".jpg", current).name == "000000.jpg"
-    assert resolve(None, tmp_path, 4, ".jpg", current) == current
+    slots = resolve_causal_window_slots(tmp_path, "video01", 5, 8)
+    assert [s["path"].name if s["path"] else None for s in slots] == [None, None, "000000.jpg", *[None] * 4, "000005.jpg"]
 
 
 @pytest.mark.parametrize("second, steps", [(4, 3), (-1, 3), (True, 3), (5, 0), (5, 2.0)])

@@ -180,25 +180,27 @@ def test_active_non_finite_output_is_an_error():
         masked_multitask_loss({"phase": broken}, batch)
 
 
-def test_excluded_rows_go_to_a_ledger_and_the_v2_validator_accepts_the_rest():
+def test_the_v2_validator_accepts_held_rows_only_without_targets():
     pd = pytest.importorskip("pandas")
-    videos = ["video01", "video01", "video02", "video02"]
+    videos = ["video01", "video01", "video15", "video15"]
+    held = [v == "video15" for v in videos]
     frame = pd.DataFrame({
         "video_id": videos, "timestamp_sec": [0, 1, 0, 1], "frame_idx": [0, 25, 0, 25], "split": "train",
         "domain": "cholec80", "img_relpath": "x.jpg", "phase_id": 0, "tool_vec": "0;0;0;0;0;0;0",
-        "two_structures": 0, "triplet_ids": "", "action_id": 0, "has_phase": 1, "has_tools": 1, "has_cvs": 0,
-        "has_triplets": 0, "has_action": 0})
+        "two_structures": -1, "triplet_ids": "-1", "action_id": -1, "has_phase": 1, "has_tools": 1, "has_cvs": 0,
+        "has_triplets": 0, "has_action": 0, "identity_verified": 1, "joint_training_eligible": 0,
+        "surgery_hold": [int(h) for h in held], "is_black_frame": 0, "cvs_observed_grade": -1, "has_cvs_observation": 0,
+        "cvs_grade_origin": "no_cvs_row", "recorded_triplet_ids": "-1", "is_action_gap": 0, "action_hist3_complete": 0,
+        "action_hist3_reason": "no_action", "action_hist16_complete": 0})
+    with pytest.raises(ValueError, match="Held surgery rows"):
+        v2.validate_v2_manifest_df(frame)
     before = {key: frame[key].astype(bool).to_numpy() for key in MASK_KEYS}
-    masks = apply_exclusions(before, held=[v == "video02" for v in videos], unusable_image=[False] * 4)
+    masks = apply_exclusions(before, held=held, unusable_image=[False] * 4)
     for key in MASK_KEYS:
         frame[key] = masks[key].astype(int)
-    with pytest.raises(ValueError, match="at least one active task"):
-        v2.validate_v2_manifest_df(frame)
+    v2.validate_v2_manifest_df(frame)
     keep = supervised_rows(masks)
-    manifest, ledger = frame[keep], frame[~keep]
-    v2.validate_v2_manifest_df(manifest)
-    assert len(manifest) + len(ledger) == len(frame)
-    assert set(ledger["video_id"]) == {"video02"} and "video02" not in set(manifest["video_id"])
+    assert set(frame[~keep]["video_id"]) == {"video15"} and "video15" not in set(frame[keep]["video_id"])
 
 
 def test_supervised_rows_needs_all_five_masks():
