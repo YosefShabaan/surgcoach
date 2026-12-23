@@ -68,3 +68,14 @@ def test_questions_are_padded_and_never_cut():
 def test_blank_questions_are_refused(questions, encode):
     with pytest.raises(ValueError):
         encode_questions(encode, questions, max_tokens=4, pad_id=0)
+
+
+@pytest.mark.parametrize("token", [-1, 3.75, 3.0, True, np.True_, np.float32(3), "3", None])
+def test_token_ids_must_be_non_negative_integers(token):
+    with pytest.raises(ValueError, match="integers"):
+        encode_questions(lambda t: [1, token], ["why"], max_tokens=4, pad_id=0)
+
+
+def test_numpy_token_ids_are_accepted():
+    tokens, _ = encode_questions(lambda t: np.array([0, 5], dtype=np.int32), ["why"], max_tokens=2, pad_id=0)
+    assert tokens.tolist() == [[0, 5]]
