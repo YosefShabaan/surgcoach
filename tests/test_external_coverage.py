@@ -21,15 +21,41 @@ def test_every_row_has_one_status_and_empty_operations_stay_visible():
 
 @pytest.mark.parametrize("rows", [
     [row(split="train")], [row(split="val")], [row(media="ok")], [row(second=-1)], [row(second=True)],
-    [row(), row(action="Cutting")]])
+    [row(), row(action="Cutting")], [row(op=" ")], [row(action=" ")], [row(action="")], [row(history=1)]])
 def test_invalid_input_is_rejected(rows):
     with pytest.raises(ValueError):
         coverage(rows)
 
 
-def test_freeze_form():
-    full = dict.fromkeys(FREEZE_FIELDS, "x") | {"checkpoint_selected_on": "val"}
-    assert freeze_gaps(full) == []
+FORM = {
+    "frozen_on": "2026-12-23", "model_digest": "a" * 64, "checkpoint_selected_on": "val", "threshold_digest": "b" * 64,
+    "transform_digest": "c" * 64, "class_list": ["Clipping", "Cutting"], "primary_metric": "macro F1",
+    "history_steps": 3, "abstention_rule": "count as wrong", "exposure_record": "synthetic record",
+    "coverage_digest": "d" * 64, "requested_by": "role AI3"}
+
+
+def test_complete_form_and_every_missing_field():
+    assert tuple(FORM) == FREEZE_FIELDS and freeze_gaps(FORM) == []
     assert freeze_gaps({}) == list(FREEZE_FIELDS)
-    assert freeze_gaps(full | {"class_list": []}) == ["class_list"]
-    assert freeze_gaps(full | {"checkpoint_selected_on": "ood_test"}) == ["checkpoint_selected_on must be val"]
+    for name in FREEZE_FIELDS:
+        assert freeze_gaps({k: v for k, v in FORM.items() if k != name}) == [name]
+
+
+@pytest.mark.parametrize("name", FREEZE_FIELDS)
+@pytest.mark.parametrize("value", [None, "", " ", "\t\n", "\u00a0", "TBD", "unknown", " padded", [], (), {}, 0, True, float("nan")])
+def test_empty_placeholder_or_mistyped_values_are_gaps(name, value):
+    assert freeze_gaps(FORM | {name: value}) == [name]
+
+
+@pytest.mark.parametrize("change", [
+    {"frozen_on": "2026-02-30"}, {"frozen_on": "20261223"}, {"model_digest": "a" * 63}, {"model_digest": "A" * 64},
+    {"history_steps": -1}, {"history_steps": 3.0}, {"class_list": ["Clipping", " "]},
+    {"class_list": ["Clipping", "clipping"]}, {"class_list": "Clipping"}])
+def test_malformed_values_are_gaps(change):
+    assert freeze_gaps(FORM | change) == list(change)
+
+
+def test_selection_split_and_unknown_fields():
+    for split in ("ood_test", "test", "train"):
+        assert freeze_gaps(FORM | {"checkpoint_selected_on": split}) == ["checkpoint_selected_on must be val"]
+    assert freeze_gaps(FORM | {"approved_by": "someone"}) == ["unknown field"]
