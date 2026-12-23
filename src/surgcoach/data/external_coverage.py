@@ -1,15 +1,17 @@
-"""Coverage register and freeze check for the external CholeCANE set (M08).
+"""Coverage register, causal clip range and freeze check for the external CholeCANE set (M08).
 
-Neither function reads media, predictions or label values beyond a class name.
+No function here reads media, predictions or label values beyond a class name.
 Nothing here runs an evaluation.
 """
 from __future__ import annotations
 
 import datetime
+import math
 import re
 from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from fractions import Fraction
 
 MEDIA_STATES = ("verified", "failed", "unchecked")
 FREEZE_FIELDS = ("frozen_on", "model_digest", "checkpoint_selected_on", "threshold_digest", "transform_digest",
@@ -102,3 +104,22 @@ def freeze_gaps(record: Mapping[str, object]) -> list[str]:
     if "checkpoint_selected_on" not in gaps and record["checkpoint_selected_on"] != "val":
         gaps.append("checkpoint_selected_on must be val")
     return gaps + ["unknown field"] * len(set(record) - set(FREEZE_FIELDS))
+
+
+def causal_frame_range(
+    *, clip_start: Fraction, fps: Fraction, frames: int, second: int, duration: Fraction
+) -> range:
+    """Return the clip frames shown inside ``[second + 1 - duration, second + 1)``.
+
+    A published clip can run past the second that its label describes. Frames that start
+    at or after the end of that second are future frames and are dropped. Frame ``i`` starts
+    at ``clip_start + i / fps``. Use the frame rate of each file, because it differs between
+    recordings. An empty range means that the clip has no frame for this window.
+    """
+    if any(type(v) not in (int, Fraction) for v in (clip_start, fps, duration)) or fps <= 0 or duration <= 0:
+        raise ValueError("Times and frame rate must be exact. Use Fraction, for example Fraction(60000, 1001)")
+    if any(type(v) is not int or v < 0 for v in (frames, second)):
+        raise ValueError("Frame count and second must be non-negative integers")
+    stop = math.ceil((second + 1 - clip_start) * fps)
+    first = math.ceil((second + 1 - duration - clip_start) * fps)
+    return range(min(max(first, 0), frames), min(max(stop, 0), frames))
