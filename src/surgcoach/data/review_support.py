@@ -14,6 +14,10 @@ from dataclasses import dataclass, field
 GRADES = (0, 1, 2)
 
 
+def _interval(start: object, stop: object) -> bool:
+    return type(start) is int and type(stop) is int and 0 <= start < stop
+
+
 @dataclass(frozen=True)
 class Candidate:
     segment_id: str = field(repr=False)
@@ -25,8 +29,10 @@ class Candidate:
     boundary_dispute: bool = False
 
     def __post_init__(self) -> None:
-        if self.grade not in GRADES or not 0 <= self.start_frame < self.stop_frame:
+        if type(self.grade) is not int or self.grade not in GRADES or not _interval(self.start_frame, self.stop_frame):
             raise ValueError("Expected a grade of 0, 1 or 2 and a non-empty interval")
+        if self.split not in ("train", "val"):
+            raise ValueError("Test grades are sealed and are never counted here")
 
 
 def select_pilot(
@@ -78,10 +84,14 @@ def interval_iou(a: tuple[int, int], b: tuple[int, int]) -> float:
 def agreement(pairs: Sequence[tuple[dict[str, object], dict[str, object]]]) -> dict[str, object]:
     """Compare two independent reviews of the same forms. Return aggregates only.
 
-    Timing is compared only where both reviewers called the segment assessable.
+    Timing is compared only where both reviewers called the segment assessable. Each form
+    counts once, so a repeated form is an error.
     """
     if not pairs:
         raise ValueError("No reviews to compare")
+    forms = [a["form_id"] for a, _ in pairs]
+    if any(not isinstance(f, str) or not f.strip() for f in forms) or len(set(forms)) != len(forms):
+        raise ValueError("Every pair needs its own form")
     same, ious, starts, stops = 0, [], [], []
     for a, b in pairs:
         if a["form_id"] != b["form_id"]:
@@ -89,6 +99,8 @@ def agreement(pairs: Sequence[tuple[dict[str, object], dict[str, object]]]) -> d
         for review in (a, b):
             if review["visibility"] not in ("assessable", "not_assessable", "unknown"):
                 raise ValueError("Visibility is missing or unknown to the form")
+            if review["visibility"] == "assessable" and not _interval(review["reviewed_start"], review["reviewed_stop"]):
+                raise ValueError("An assessable form needs integer start and stop frames")
         same += a["visibility"] == b["visibility"]
         if a["visibility"] == b["visibility"] == "assessable":
             ious.append(interval_iou((a["reviewed_start"], a["reviewed_stop"]),
