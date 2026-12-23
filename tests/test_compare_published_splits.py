@@ -15,7 +15,8 @@ def test_both_leakage_directions_are_counted_and_totals_reconcile():
     assert report["shared"] + report["not_in_frozen"] == report["native_recordings"] == 6
 
 
-@pytest.mark.parametrize("split", [{"train": [1, "VID01"]}, {"train": [1], "test": [1]}, {"train": ["x"]}])
+@pytest.mark.parametrize("split", [{"train": [1, "VID01"]}, {"train": [1], "test": [1]}, {"train": ["x"]},
+                                   {"TRAIN": [1]}, {"training": [1]}, {"train": [1], "fold_1": [2]}, {}])
 def test_unclear_partitions_are_refused(split):
     with pytest.raises(ValueError):
         assignments(split)
