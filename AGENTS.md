@@ -20,8 +20,8 @@ SurgCoach is a Surgical Video Understanding Platform for recorded laparoscopic c
 - Every script that writes an artifact must be deterministic (fixed seed) and emit a `summary.json` with exact row/video counts and SHA-256 hashes.
 
 ## Required Agent Workflow
-1. **Explore, Plan, Continue:** Inspect the relevant files and record a short plan. Do not wait for approval on category A work. Follow [the execution policy](docs/AUTONOMOUS_EXECUTION.md) for research, escalation and choosing the next task.
-2. **Verify changes:** Test affected behavior and run the project checks. Compare failures with the same base environment. Record inherited failures separately. Fix new regressions before integration.
+1. **Explore, Plan, Continue:** Inspect the relevant files and record a short plan. Do not wait for approval on category A work. Follow [the execution policy](docs/AUTONOMOUS_EXECUTION.md), [the decision policy](docs/DECISION_POLICY.md) and [the research protocol](docs/RESEARCH_PROTOCOL.md) for research, escalation and choosing the next task.
+2. **Verify changes:** Test affected behavior and run the project checks (including `scripts/verify_reproducibility.py`, which complements PR `#41`'s `scripts/verify_digests.py` for public manifest parity and synthetic V1/V2 determinism). Compare failures with the same base environment. Record inherited failures separately. Fix new regressions before integration.
 3. **Keep Diffs Focused:** Do not refactor unrelated modules or touch V2 files when working on V1 tasks.
 
 ## Start every SurgCoach session

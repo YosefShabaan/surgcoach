@@ -120,7 +120,9 @@ class ProjectSetupTests(unittest.TestCase):
 
     def test_skill_discovery(self):
         required = set("surgcoach-context data-audit leakage-check causality-check "
-                       "dataset-validation experiment-review pr-review update-status session-handoff".split())
+                       "dataset-validation experiment-review pr-review update-status session-handoff "
+                       "autonomous-execution research-first blocker-resolution decision-analysis "
+                       "parallel-execution".split())
         for name in required:
             path = SKILLS / name / "SKILL.md"
             header, fields, body = read(path).split("---", 2)
@@ -138,6 +140,20 @@ class ProjectSetupTests(unittest.TestCase):
         self.assertIn("python -B -m pytest tests/", prompt)
         for target in re.findall(r"(?:docs/[\w/]+|AGENTS)\.md", prompt):
             self.assertTrue((ROOT / target).is_file(), target)
+
+    def test_policy_and_research_extensions(self):
+        decision_policy = read(DOCS / "DECISION_POLICY.md")
+        for category in ("Category A", "Category B", "Category C", "Category D"):
+            self.assertIn(category, decision_policy)
+        self.assertIn("Yosef", decision_policy)
+
+        research_protocol = read(DOCS / "RESEARCH_PROTOCOL.md")
+        self.assertIn("10.1038/s41597-023-02073-7", research_protocol)
+        self.assertIn("10.6084/m9.figshare.22183885", research_protocol)
+
+        agents = read(ROOT / "AGENTS.md")
+        self.assertIn("docs/DECISION_POLICY.md", agents)
+        self.assertIn("docs/RESEARCH_PROTOCOL.md", agents)
 
     def test_execution_policy(self):
         policy = read(DOCS / "AUTONOMOUS_EXECUTION.md")

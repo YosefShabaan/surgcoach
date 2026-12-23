@@ -148,6 +148,11 @@ Use the workspace skills below directly from the slash menu or read their SKILL.
 | [/pr-review](../.agents/skills/pr-review/SKILL.md) | Review a SurgCoach pull request against its real base and report evidence, regressions and privacy risks. |
 | [/update-status](../.agents/skills/update-status/SKILL.md) | Update the public SurgCoach checkpoint after a verified milestone or an identified blocker. |
 | [/session-handoff](../.agents/skills/session-handoff/SKILL.md) | Prepare a short, privacy-safe SurgCoach handoff for a new chat, teammate or engineering agent. |
+| [/autonomous-execution](../.agents/skills/autonomous-execution/SKILL.md) | Execute the SurgCoach 12-step autonomous engineering loop across parallel tracks without unnecessary stops. |
+| [/research-first](../.agents/skills/research-first/SKILL.md) | Conduct primary-source scientific and technical research before escalating a Category B question or blocker. |
+| [/blocker-resolution](../.agents/skills/blocker-resolution/SKILL.md) | Audit suspected blockers to separate self-imposed hurdles from genuine gates and route work to READY tasks. |
+| [/decision-analysis](../.agents/skills/decision-analysis/SKILL.md) | Classify decisions into Category A–D and emit evidence-backed 8-part briefs for owner policy choices. |
+| [/parallel-execution](../.agents/skills/parallel-execution/SKILL.md) | Coordinate multi-agent execution across Carbon, Helium, Neon and cross-agent handoffs with disjoint file ownership. |
 
 ## References
 
