@@ -31,6 +31,14 @@ A source key includes release, native recording, time base and native frame or s
 - For each authorized source use evidence at or before the displayed frame. Preserve unknowns, unlisted seconds and quarantine. Keep unverified identities isolated. Skip tasks with no eligible targets. Masked counts overlap.
 - V3.0 historically returned the query itself in the top five for 298 of 300 training questions. V3.1 evaluation abstained on all 300 due to the origin gate. This is a reported isolation outcome. No real benefit or answer quality was measured.
 
+### Prepared for M04
+
+Synthetic batches only. No joint training is enabled and M04 stays open for review.
+
+- `task_masks` turns off all five masks for a held operation or an unusable image, and marks action history by listed second. A gap is never bridged by a list neighbour.
+- `masked_loss` averages each task over its own active rows. An absent task is left out. A fully inactive batch returns no total, so the training step must be skipped. An active sentinel is an error.
+- **Contract conflict** · The V2.0 validator rejects a row with no active mask. A held row therefore cannot stay in a V2.0 manifest with all masks off, as M04 requires. Proposed resolution for a new candidate: `supervised_rows` selects the manifest rows, and the others go to a separate exclusion ledger with a reason. The V2.0 validator and release stay unchanged. AI1 decides, because the private V2.1 grid keeps fully masked rows and has its own rules.
+
 ## Remaining work and dependencies
 
 - [ ] [S51 #4](https://github.com/YosefShabaan/surgcoach/issues/4) · Reproduce the separate private release digests on authorized inputs. Keep prior results distinct from the public tests.
