@@ -6,10 +6,10 @@
 
 **When** · Night of 23 to 24 December 2026, in the private Colab session. An AI agent ran it.
 
-| Recording | Frozen split | CholecT50 images opened | Video read | Result seen |
+| Recording | Frozen split | CholecT50 images opened | Video read | Result |
 | --- | --- | ---: | --- | --- |
-| VID01 | Validation | 12 | About four seconds around each key | Shift of −1 frame in every key |
-| VID04 | Test | 11 | About four seconds around each key | Shift of −1 frame in every key |
+| VID01 | Validation | 12 | About four seconds around each key | One shift value, kept private |
+| VID04 | Test | 11 | About four seconds around each key | One shift value, kept private |
 
 **What was read** · Pixels only, as 107×60 grey copies inside the script. No picture was shown to a person or an agent. No phase, tool, triplet, action or CVS label was read.
 
@@ -19,7 +19,9 @@
 
 **What depends on them** · Nothing. No shift is applied anywhere, no threshold was set from them, and no label, view, split or cache changed. The rebuilt release files are byte for byte the same.
 
-**What they do reveal** · Both shifts repeat a value that also occurs in training. VID01 was already on the list of 12 recordings probed in an earlier audit. VID04 was not.
+**Earlier text of this page** · The first version of this page printed the two values. They were taken out on 25 December and remain in the history of the branch.
+
+**Prior use** · VID01 was already on the list of 12 recordings probed in an earlier audit. VID04 was not.
 
 **Effect on evaluation** · No sign that any test result would change, because no model, label or parameter used them. The test split stays in use. Two precautions apply:
 
