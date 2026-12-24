@@ -1,5 +1,4 @@
 """Single-task views: right media, sealed test, causal windows, and the V1.1 to V2.1 link."""
-from fractions import Fraction
 import io
 import json
 import zipfile
@@ -40,8 +39,11 @@ def test_each_label_points_to_its_own_media():
     assert [(r["video_id"], r["timestamp_sec"], r["media_ref"]) for r in view("triplets")] == [
         ("video01", 0, "CholecT50/videos/VID01/000000.png")]  # Black, held and extra recordings are out.
     action = {(r["video_id"], r["timestamp_sec"]): r for r in view("action")}
-    assert action["video01", 3]["media_ref"] == "Cholec80_Action/videos/video01/00_03_Coagulating.mp4"
-    assert action["video01", 3]["past_only_until_sec"] == 4 and action["CholeCANE_01", 10]["split"] == "ood_test"
+    assert action["video01", 3]["media_ref"] == "video01/000003.jpg" and action["video01", 3]["past_only_until_sec"] == 3
+    # The published clip of second 10 runs until second 12.
+    cane = action["CholeCANE_01", 10]
+    assert cane["media_ref"] == "CholeCANE_Action/videos/CholeCANE_01/00_10_Idle.mp4" and cane["past_only_until_sec"] == 12
+    assert cane["split"] == "ood_test"
     phase = view("phase")
     assert {r["video_id"] for r in phase} == {"video01", "video02", "video56"}
     assert all(r["media_ref"] == f"{r['video_id']}/{r['timestamp_sec']:06d}.jpg" for r in phase)
@@ -120,40 +122,6 @@ def test_triplet_windows_use_only_past_visible_images(tmp_path, zipped):
         TaskViewDataset(write_view(tmp_path / "b.csv", [triplet_row(1)]), root, "train")[0]
 
 
-def test_action_clips_and_the_real_task_report(tmp_path):
-    av = pytest.importorskip("av")
-    views = tmp_path / "views"
-    views.mkdir()
-    rows = [{**triplet_row(s), "task": "action", "target": "4", "media_ref": f"Cholec80_Action/videos/video01/00_0{s}_X.mp4",
-             "past_only_until_sec": s + 1} for s in (1, 2)]
-    write_view(views / "view_action.csv", rows)
-    for r in rows:
-        path = tmp_path / "act" / r["media_ref"]
-        path.parent.mkdir(parents=True, exist_ok=True)
-        with av.open(str(path), "w") as box:
-            stream = box.add_stream("mpeg4", rate=25)
-            stream.width, stream.height, stream.pix_fmt = 32, 32, "yuv420p"
-            for i in range(25):
-                frame = av.VideoFrame.from_image(Image.new("RGB", (32, 32), (10 * i,) * 3))
-                frame.pts, frame.time_base = i, Fraction(1, 25)
-                box.mux(stream.encode(frame))
-            box.mux(stream.encode())
-    sample = TaskViewDataset(views / "view_action.csv", tmp_path / "act", "train", window=5, size=16)[0]
-    levels = sample["image"].mean(dim=(1, 2, 3))
-    assert (levels.diff() > 0).all() and sample["past_only_until_sec"] == 2 and int(sample["target"]) == 4
-    write_view(views / "view_triplets.csv", [triplet_row()])
-
-    def report(**kw):
-        import argparse
-        return run_real_task_check.run(argparse.Namespace(**{
-            "views_dir": views, "out_dir": tmp_path / "out", "cache_root": None, "cache_tars": None, "t50_media": None,
-            "action_media": tmp_path / "act", "tasks": ["action", "triplets"], "window": 3, "batches": 1, **kw}))
-    result = report()
-    assert result["action/train"]["status"] == "REAL_DATA_VERIFIED" and result["action/train"]["samples"] == 2
-    assert result["triplets/train"]["status"] == "NOT_RUN" and result["action/val"]["status"] == "BLOCKED"
-    assert report(t50_media=tmp_path)["triplets/train"] == {"status": "FAILED", "labels": 1, "missing_media": 1}
-
-
 def test_the_task_check_unpacks_only_current_archives(tmp_path):
     from tests.test_run_real_data_check import movie
     from scripts.extract_1fps_cache_v1 import extract_video_to_tar
@@ -165,8 +133,13 @@ def test_the_task_check_unpacks_only_current_archives(tmp_path):
     views.mkdir()
     write_view(views / "view_phase.csv", [{**triplet_row(4), "task": "phase", "target": "2", "media_ref": "video01/000004.jpg"}])
     args = argparse.Namespace(views_dir=views, out_dir=tmp_path / "out", cache_root=tmp_path / "local", cache_tars=tars,
-                              t50_media=None, action_media=None, tasks=["phase"], window=3, batches=1)
-    assert run_real_task_check.run(args)["phase/train"]["status"] == "REAL_DATA_VERIFIED"
+                              t50_media=None, tasks=["phase", "triplets"], window=3, batches=1)
+    write_view(views / "view_triplets.csv", [triplet_row()])
+    result = run_real_task_check.run(args)
+    assert result["phase/train"]["status"] == "REAL_DATA_VERIFIED" and result["phase/val"]["status"] == "BLOCKED"
+    assert result["triplets/train"]["status"] == "NOT_RUN"
+    args.t50_media = tmp_path
+    assert run_real_task_check.run(args)["triplets/train"] == {"status": "FAILED", "labels": 1, "missing_media": 1}
     (tars / "video01.tar").rename(tars / "video01.tar.stale")
     assert run_real_task_check.run(args)["phase/train"]["status"] == "FAILED"
 
@@ -207,7 +180,7 @@ def test_uncalibrated_labels_do_not_supervise_cholec80_frames(tmp_path):
     pd.DataFrame(manifest(), columns=MANIFEST_V2_COLUMNS).to_csv(path, index=False)
     closed = MultiTaskSurgicalDataset(path, tmp_path, "train").get_task_counts()
     opened = MultiTaskSurgicalDataset(path, tmp_path, "train", allow_uncalibrated_timing=True).get_task_counts()
-    assert (closed["has_triplets"], closed["has_action"]) == (0, 0) and (opened["has_triplets"], opened["has_action"]) == (1, 2)
+    assert (closed["has_triplets"], closed["has_action"]) == (0, 2) and (opened["has_triplets"], opened["has_action"]) == (1, 2)
     assert closed["has_phase"] == opened["has_phase"] == 3
     # Labels of the CholeCANE recordings sit on their own media, so they stay.
     with pytest.raises(PermissionError, match="sealed"):
