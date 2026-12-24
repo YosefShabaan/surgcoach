@@ -21,7 +21,19 @@ def release(tmp_path):
     for folder in ("cache_1fps_v1_tars", "cache_t50_256_tars"):
         pack((str(tmp_path / "z.zip"), "VID02", names, str(root / folder)))
     (root / "cache_1fps_v1_tars/VID02.tar").rename(root / "cache_1fps_v1_tars/video02.tar")
+    for closed in ("video04", "video15"):  # A test and a held recording.
+        (root / f"cache_1fps_v1_tars/{closed}.tar").write_bytes(b"closed")
     return root
+
+
+def test_stage_leaves_out_test_and_held_recordings(tmp_path, monkeypatch):
+    monkeypatch.setattr(rp, "safe_unpack_tar", lambda tar, place: None)
+    root, local = release(tmp_path), tmp_path / "local"
+    listed = rp.make(root)["files"]
+    assert listed["cache_1fps_v1_tars/video04.tar"]["split"] == "test" and listed["cache_1fps_v1_tars/video15.tar"]["split"] == "held"
+    rp.stage(root, local, list(rp.NEEDS))
+    assert [p.name for p in (local / "cache_1fps_v1_tars").iterdir()] == ["video02.tar"]
+    assert not any((local / folder).exists() for folder in rp.DATA_TEAM_ONLY)
 
 
 def test_stage_checks_every_file(tmp_path):
