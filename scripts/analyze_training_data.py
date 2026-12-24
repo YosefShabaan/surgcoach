@@ -21,31 +21,39 @@ import pandas as pd
 from surgcoach.data.io_safety import ensure_safe_output_dir
 from surgcoach.data.task_views import TASKS, read_view
 
-# Technical flags use fixed limits. The others are the outer part of the training distribution, checked by eye.
+# Technical flags use fixed limits. The others are the outer part of the training distribution. For the red share,
+# sharpness and contrast, 15 training images in each of eight bands were viewed, and the limit is where most still look poor.
 # A flag describes an image. It never removes one: hard scenes are part of surgery.
 QUALITY_RULES = {
     "black": ("technical", lambda d, q: d["max"] <= 16),
     "flat": ("technical", lambda d, q: d["std"] < 2),
-    "dark": ("training percentile 1 of mean brightness", lambda d, q: d["mean"] < q["mean"][0.01]),
+    # Against the recording's own middle value: a narrow scope leaves a wide black edge around a good image.
+    "dark": ("training percentile 1 of brightness against the recording's median", lambda d, q: d["own_level"] < q["own_level"][0.01]),
     "overexposed": ("training percentile 99 of the saturated share", lambda d, q: d["bright_share"] > q["bright_share"][0.99]),
-    "low_contrast": ("training percentile 1 of contrast", lambda d, q: d["contrast"] < q["contrast"][0.01]),
-    "blurred": ("training percentile 2 of sharpness", lambda d, q: d["sharpness"] < q["sharpness"][0.02]),
+    "low_contrast": ("training percentile 0.25 of contrast", lambda d, q: d["contrast"] < q["contrast"][0.0025]),
+    "blurred": ("training percentile 1 of sharpness", lambda d, q: d["sharpness"] < q["sharpness"][0.01]),
     "haze": ("dark channel above percentile 97 and saturation below percentile 25",
              lambda d, q: (d["dark_channel"] > q["dark_channel"][0.97]) & (d["saturation"] < q["saturation"][0.25])),
-    "not_tissue": ("red share below training percentile 1", lambda d, q: d["red_share"] < q["red_share"][0.01]),
+    "not_tissue": ("red share below training percentile 1.5", lambda d, q: d["red_share"] < q["red_share"][0.015]),
     "fast_change": ("training percentile 98 of the change from the second before", lambda d, q: d["change"] > q["change"][0.98]),
     "still": ("change from the second before is under 1 grey level", lambda d, q: (d["change"] >= 0) & (d["change"] < 1)),
 }
-LEVELS = (0.01, 0.02, 0.05, 0.25, 0.5, 0.75, 0.95, 0.97, 0.98, 0.99)
+# What a look at training images for each flag showed. Only the first group means that there is little to see.
+FLAG_MEANING = {
+    "no_view": ("black", "flat", "not_tissue"), "poor_view": ("dark", "blurred", "low_contrast"),
+    "description_only": ("overexposed", "haze", "fast_change", "still"),  # Mostly good images: a bright tool, a pale scene.
+}
+LEVELS = (0.0025, 0.01, 0.015, 0.02, 0.05, 0.25, 0.5, 0.75, 0.95, 0.97, 0.98, 0.99)
 
 
 def quality_table(path: Path) -> tuple[pd.DataFrame, dict[str, dict[float, float]]]:
     data = pd.read_csv(path)
+    data["own_level"] = data["mean"] / data.groupby("video_id")["mean"].transform("median")
     train = data[(data["split"] == "train") & (data["max"] > 16)]  # Held recordings have their own split name.
     if train["video_id"].str[-2:].isin(["15", "37"]).any():
         raise ValueError("A held recording is among the training images")
     limits = {c: {p: float(train.loc[train[c] >= 0, c].quantile(p)) for p in LEVELS}
-              for c in ("mean", "std", "dark_share", "bright_share", "sharpness", "contrast", "saturation", "dark_channel", "red_share", "change")}
+              for c in ("mean", "own_level", "std", "dark_share", "bright_share", "sharpness", "contrast", "saturation", "dark_channel", "red_share", "change")}
     for name, (_, rule) in QUALITY_RULES.items():
         data[name] = rule(data, limits)
     return data, limits
@@ -120,6 +128,7 @@ def describe(task: str, view: Path, quality: pd.DataFrame | None) -> dict[str, o
             entry["without_quality_row"] = int(joined["mean"].isna().sum())
             flags = {name: int(joined[name].fillna(False).astype(bool).sum()) for name in QUALITY_RULES}
             entry["quality_flags"] = flags
+            entry["images_by_flag_meaning"] = {m: int(joined[list(f)].fillna(False).astype(bool).any(axis=1).sum()) for m, f in FLAG_MEANING.items()}
             if split == "train":
                 entry["quality_flags_by_class"] = {
                     name: {flag: round(float(part[flag].fillna(False).astype(bool).mean()), 4) for flag in QUALITY_RULES}
@@ -211,7 +220,7 @@ def two_structures(v11: Path, weak: Path, quality: pd.DataFrame) -> dict[str, ob
         raise ValueError(f"{unmeasured} candidate images were not measured")
     rows["at"] = rows.groupby("segment_id").cumcount()
     rows["left"] = rows.groupby("segment_id")["at"].transform("max") - rows["at"]
-    bad = rows[["black", "flat", "dark", "overexposed", "low_contrast", "blurred", "haze", "not_tissue"]].any(axis=1)
+    bad = rows[[*FLAG_MEANING["no_view"], *FLAG_MEANING["poor_view"]]].any(axis=1)
     rows["cut"] = (rows["at"] > 0) & rows["fast_change"]
     cuts = rows.groupby("segment_id")["cut"].transform("sum")
     policies = {
@@ -238,6 +247,7 @@ def two_structures(v11: Path, weak: Path, quality: pd.DataFrame) -> dict[str, ob
     return {
         "policies": table, "training_quality_flags": {c: int(train[c].fillna(False).sum()) for c in QUALITY_RULES},
         "training_flagged_seconds": int(bad[train.index].sum()),
+        "training_seconds_by_flag_meaning": {m: int(train[list(f)].any(axis=1).sum()) for m, f in FLAG_MEANING.items()},
         "segment_seconds": {str(g): [float(x) for x in np.percentile(p["n"], (0, 25, 50, 75, 100))] for g, p in lengths.groupby("grade")},
         "segments_with_a_fast_change": {str(g): f"{int((p['cuts'] > 0).sum())} of {len(p)}" for g, p in lengths.groupby("grade")},
         "effective_operations": round(effective(top), 1), "largest_operation_share": round(float(top.iloc[0] / top.sum()), 3),
@@ -349,8 +359,9 @@ def main() -> None:
     ensure_safe_output_dir(args.out.parent).mkdir(parents=True, exist_ok=True)
     quality, limits = quality_table(args.quality)
     quality["key_video"] = quality["video_id"]
-    report: dict[str, object] = {"quality_rules": {k: v[0] for k, v in QUALITY_RULES.items()}, "training_percentiles": limits,
-                                 "images": {s: {"images": len(g), **{f: int(g[f].sum()) for f in QUALITY_RULES}} for s, g in quality.groupby("split")}}
+    report: dict[str, object] = {"quality_rules": {k: v[0] for k, v in QUALITY_RULES.items()}, "flag_meaning": FLAG_MEANING, "training_percentiles": limits,
+                                 "images": {s: {"images": len(g), **{f: int(g[f].sum()) for f in QUALITY_RULES},
+                                                **{m: int(g[list(f)].any(axis=1).sum()) for m, f in FLAG_MEANING.items()}} for s, g in quality.groupby("split")}}
     train = quality[quality["split"] == "train"]
     by_video = train.groupby("video_id")[list(QUALITY_RULES)].mean()
     report["flags_concentrated_in"] = {f: {v: round(float(x), 3) for v, x in by_video[f].sort_values(ascending=False).head(3).items()} for f in QUALITY_RULES}
@@ -362,7 +373,8 @@ def main() -> None:
     if args.t50_quality:
         t50, report["t50_training_percentiles"] = quality_table(args.t50_quality)
         t50["key_video"] = [f"video{v[3:]}" if s != "extra" else v for v, s in zip(t50["video_id"], t50["split"])]
-        report["t50_images"] = {s: {"images": len(g), **{f: int(g[f].sum()) for f in QUALITY_RULES}} for s, g in t50.groupby("split")}
+        report["t50_images"] = {s: {"images": len(g), **{f: int(g[f].sum()) for f in QUALITY_RULES},
+                                                **{m: int(g[list(f)].any(axis=1).sum()) for m, f in FLAG_MEANING.items()}} for s, g in t50.groupby("split")}
     report["tasks"] = {task: describe(task, args.views_dir / f"view_{task}.csv", t50 if task == "triplets" else quality)
                        for task in TASKS if task != "cvs"}
     report["phase_and_tools"] = phase_and_tools(args.views_dir)
