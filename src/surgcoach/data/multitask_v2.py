@@ -18,16 +18,19 @@ Key V2.1-rc1 repairs over V2.0:
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence, Set as AbstractSet
+import io
 import json
 from pathlib import Path
 from typing import Any, Callable
 
 try:
-    from surgcoach.data.cache_audit import verify_cache_completeness
-    from surgcoach.data.two_structures import resolve_causal_window_slots
+    from surgcoach.data.cache_audit import VerifiedCache, verify_cache_completeness
+    from surgcoach.data.io_safety import sha256_file
+    from surgcoach.data.two_structures import GRADED_SOURCES, HELD_SURGERIES, check_header, resolve_causal_window_slots
 except ImportError:  # pragma: no cover
-    from .cache_audit import verify_cache_completeness
-    from .two_structures import resolve_causal_window_slots
+    from .cache_audit import VerifiedCache, verify_cache_completeness
+    from .io_safety import sha256_file
+    from .two_structures import GRADED_SOURCES, HELD_SURGERIES, check_header, resolve_causal_window_slots
 
 V2_1_REQUIRED_COLUMNS = (
     "video_id",
@@ -184,6 +187,11 @@ def validate_v2_manifest_df(
     if df.duplicated(subset=["video_id", "timestamp_sec"]).any():
         raise ValueError("Duplicate (video_id, timestamp_sec) keys found in V2.1 manifest.")
 
+    forms = {"cholec80": r"video\d{2}", "cholect50_extra": r"VID\d{2,3}", "cholecane_tw": r"CholeCANE_\w+"}
+    for name, form in forms.items():
+        if not df.loc[df["domain"] == name, "video_id"].astype(str).str.fullmatch(form).all():
+            raise ValueError(f"A {name} recording has an unknown name")
+
     split_videos = {
         s: set(df.loc[df["split"] == s, "video_id"].astype(str).unique())
         for s in VALID_SPLITS
@@ -202,6 +210,17 @@ def validate_v2_manifest_df(
     cane_bad = df.loc[(df["domain"] == "cholecane_tw") & (df["split"] != "ood_test"), "video_id"]
     if not cane_bad.empty:
         raise ValueError(f"cholecane_tw videos must be strictly in 'ood_test': {sorted(cane_bad.astype(str).unique())}")
+
+    prefix = df["domain"].map({"cholec80": ""}).fillna(df["domain"].astype(str) + "/")
+    expected = prefix + df["video_id"].astype(str) + "/" + df["timestamp_sec"].astype(int).map("{:06d}.jpg".format)
+    if (df["img_relpath"].astype(str) != expected).any():
+        raise ValueError("An image path is not the labelled second of its recording.")
+    if ((df["domain"] == "cholec80") & df["video_id"].isin(HELD_SURGERIES) & (df["surgery_hold"].astype(int) != 1)).any():
+        raise ValueError("A held surgery has lost its hold.")
+    cvs = df.loc[df["has_cvs"].astype(int) == 1]
+    if ((cvs["two_structures"].astype(int) != cvs["cvs_observed_grade"].astype(int)) | (cvs["has_cvs_observation"].astype(int) != 1)
+            | ~cvs["cvs_grade_origin"].isin(GRADED_SOURCES)).any():
+        raise ValueError("A CVS target disagrees with its recorded observation.")
 
     # Surgery holds must have ALL 5 loss-facing masks zeroed
     held_rows = df.loc[df["surgery_hold"].astype(int) == 1]
@@ -306,9 +325,13 @@ class MultiTaskSurgicalDataset:
         splits_v1_json: str | Path | None = None,
         return_torch: bool = True,
         unseal_test: bool = False,
+        verify_release: bool = True,
     ) -> None:
         import numpy as np
         import pandas as pd
+
+        from surgcoach.data.splits import SPLIT_FILE
+        from surgcoach.data.weak_labels import verify_cvs_rows
 
         if split in ("test", "ood_test") and not unseal_test:
             raise PermissionError("Test labels are sealed. The final evaluation passes unseal_test=True")
@@ -319,6 +342,7 @@ class MultiTaskSurgicalDataset:
         if transform is not None and window_sec > 1:
             raise ValueError("Use clip_transform for windows. A per-frame transform changes each frame differently.")
 
+        check_header(manifest_csv)
         df = pd.read_csv(
             manifest_csv,
             dtype={
@@ -329,12 +353,15 @@ class MultiTaskSurgicalDataset:
                 "action_hist3_reason": str,
             },
         )
-        splits_v1 = (
-            json.loads(Path(splits_v1_json).read_text(encoding="utf-8"))
-            if splits_v1_json is not None
-            else None
-        )
+        splits_v1 = json.loads(Path(splits_v1_json or SPLIT_FILE).read_text(encoding="utf-8"))
         validate_v2_manifest_df(df, splits_v1=splits_v1)
+        if verify_release:
+            summary = json.loads((Path(manifest_csv).parent / "summary_v2.json").read_text(encoding="utf-8"))
+            if sha256_file(manifest_csv) != summary["sha256"]["manifest_multitask_v2.csv"]:
+                raise ValueError("The manifest does not match its release summary")
+            cvs = df.loc[df["has_cvs"].astype(int) == 1]
+            verify_cvs_rows(zip(cvs["video_id"], cvs["timestamp_sec"].astype(int), cvs["two_structures"].astype(int), cvs["split"]),
+                            Path(manifest_csv).parent, summary.get("cvs_authorization"))
 
         sub = df.loc[df["split"] == split].copy()
         if not allow_unverified_identities:
@@ -359,6 +386,7 @@ class MultiTaskSurgicalDataset:
 
         self.df = sub.reset_index(drop=True)
         self.cache_root = Path(cache_root)
+        self._cache = VerifiedCache()
         self.split = split
         self.transform = transform
         self.clip_transform = clip_transform
@@ -398,7 +426,7 @@ class MultiTaskSurgicalDataset:
             if slot["path"] is None:
                 pil_frames.append(None)
                 continue
-            with Image.open(slot["path"]) as im:
+            with Image.open(io.BytesIO(self._cache.read(slot["path"]))) as im:
                 rgb = im.convert("RGB")
                 ref_size = rgb.size
                 pil_frames.append(rgb)

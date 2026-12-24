@@ -8,11 +8,14 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
+import io
 import json
 import math
 from pathlib import Path
 import random
 from typing import Any, Callable
+
+from surgcoach.data.cache_audit import VerifiedCache
 
 V1_0_REQUIRED_COLUMNS = (
     "video_id",
@@ -47,10 +50,47 @@ REQUIRED_COLUMNS = V1_0_REQUIRED_COLUMNS
 VALID_LABELS = {0, 1, 2}
 HELD_SURGERIES = ("video15", "video37")
 VALID_SPLITS = {"train", "val", "test"}
+# The one state that ``weak_labels.activate`` writes. A flag without it is not an approval.
+ACCEPTED_REVIEW_STATE = "SOURCE_WEAK_POLICY_ACCEPTED"
+V1_0_MANIFEST_SHA256 = "30536b093d5dd1bfdeecaccd5978d09fec47db39a3d6eb9b0313f9f24bb98b06"
+GRADED_SOURCES = ("explicit_cvs", "explicit_zero")
 VALID_HISTORY_POLICIES = {"zero_pad_and_mask", "past_hold_and_mask", "exclude"}
 
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
 IMAGENET_STD = (0.229, 0.224, 0.225)
+
+
+def active_row_problem(row: Mapping[str, Any]) -> str:
+    """Say why a row may not carry a loss-facing label, or return an empty string.
+
+    Every field must agree. One edited flag or label is refused.
+    """
+    split, grade = str(row["split"]), int(row["observed_grade"])
+    if int(row["label"]) != grade or grade not in VALID_LABELS:
+        return "label differs from the observed grade"
+    if str(row["review_state"]) != ACCEPTED_REVIEW_STATE:
+        return "review state is not accepted"
+    if str(row["exclusion_reason"]) not in ("", "nan"):
+        return "an exclusion reason is still set"
+    if (int(row["training_eligible"]), int(row["evaluation_eligible"])) != (int(split == "train"), int(split == "val")):
+        return "eligibility does not fit the split"
+    if str(row["source_type"]) not in GRADED_SOURCES or (str(row["source_type"]) == "explicit_zero") != (grade == 0):
+        return "source type does not fit the grade"
+    if not int(row["segment_start_sec"]) <= int(row["timestamp_sec"]) <= int(row["segment_end_sec"]):
+        return "second is outside its segment"
+    if str(row["video_id"]) in HELD_SURGERIES:
+        return "held surgery"
+    return ""
+
+
+def check_header(path: str | Path) -> None:
+    """Refuse a repeated column. Two readers could each see another one."""
+    import csv
+
+    with Path(path).open(encoding="utf-8", newline="") as handle:
+        header = next(csv.reader(handle), [])
+    if len(set(header)) != len(header):
+        raise ValueError("A column name is repeated")
 
 
 def _is_missing_scalar(val: Any) -> bool:
@@ -102,6 +142,8 @@ def validate_manifest_records_v1(
 
         if frame_idx != sec * 25:
             raise ValueError(f"frame_idx mismatch for ({vid}, {sec}): {frame_idx}")
+        if is_v1_1 and str(row["img_relpath"]) != f"{vid}/{sec:06d}.jpg":
+            raise ValueError(f"The image path is not the labelled second of ({vid}, {sec})")
         if sp not in VALID_SPLITS:
             raise ValueError(f"Invalid split {sp!r} for ({vid}, {sec})")
         if v1_map is not None and v1_map.get(vid) != sp:
@@ -135,6 +177,8 @@ def validate_manifest_records_v1(
                     raise ValueError(f"Ineligible target_valid=0 row marked eligible at {key}")
             if held_surgeries and vid in held_surgeries and (t_valid == 1 or tr_elig == 1 or ev_elig == 1):
                 raise ValueError(f"Held surgery {vid} cannot be eligible for training/evaluation at {key}")
+            if t_valid == 1 and (problem := active_row_problem(row)):
+                raise ValueError(f"Unauthorized label at {key}: {problem}")
         else:
             if label not in VALID_LABELS:
                 raise ValueError(f"Invalid labels found: {{{label}}}. Expected subset of {VALID_LABELS}.")
@@ -186,6 +230,11 @@ def validate_manifest_df(
         bad_valid = set(df.loc[df["target_valid"].astype(int) == 1, "label"].astype(int).unique()) - VALID_LABELS
         if bad_valid:
             raise ValueError(f"Invalid labels found: {bad_valid}. Expected subset of {VALID_LABELS}.")
+        for row in df.loc[df["target_valid"].astype(int) == 1].fillna({"exclusion_reason": ""}).to_dict("records"):
+            if problem := active_row_problem(row):
+                raise ValueError(f"Unauthorized label at ({row['video_id']}, {row['timestamp_sec']}): {problem}")
+        if (df["img_relpath"] != df["video_id"].astype(str) + "/" + df["timestamp_sec"].astype(int).map("{:06d}.jpg".format)).any():
+            raise ValueError("An image path is not the labelled second of its recording.")
         bad_invalid = set(df.loc[df["target_valid"].astype(int) == 0, "label"].astype(int).unique()) - {-1}
         if bad_invalid:
             raise ValueError(f"Expected label=-1 when target_valid=0, found {bad_invalid}.")
@@ -468,8 +517,13 @@ class TwoStructuresDataset:
         splits_v1_json: str | Path | None = None,
         return_torch: bool = True,
         unseal_test: bool = False,
+        verify_activation: bool = True,
+        allow_legacy_v1_0: bool = False,
     ) -> None:
         import pandas as pd
+
+        from surgcoach.data.io_safety import sha256_file
+        from surgcoach.data.splits import SPLIT_FILE, split_map
 
         if split == "test" and not unseal_test:
             raise PermissionError("Test labels are sealed. The final evaluation passes unseal_test=True")
@@ -482,15 +536,20 @@ class TwoStructuresDataset:
         if transform is not None and window_sec > 1:
             raise ValueError("Use clip_transform for windows. A per-frame transform changes each frame differently.")
 
+        check_header(manifest_csv)
         df = pd.read_csv(manifest_csv, keep_default_na=True, dtype={"exclusion_reason": str})
+        if "target_valid" not in df.columns and not (allow_legacy_v1_0 and sha256_file(manifest_csv) == V1_0_MANIFEST_SHA256):
+            raise PermissionError("A manifest without eligibility columns has no authorized label")
         if "exclusion_reason" in df.columns:
             df["exclusion_reason"] = df["exclusion_reason"].fillna("")
-        splits_v1 = (
-            json.loads(Path(splits_v1_json).read_text(encoding="utf-8"))
-            if splits_v1_json is not None
-            else None
-        )
+        splits_v1 = json.loads(Path(splits_v1_json or SPLIT_FILE).read_text(encoding="utf-8"))
         validate_manifest_df(df, splits_v1=splits_v1)
+        if verify_activation and "target_valid" in df.columns and (df["target_valid"].astype(int) == 1).any():
+            # Eligible labels are served only from a folder whose acceptance record fits these exact files.
+            from surgcoach.data.weak_labels import verify_activation as check_folder
+
+            if check_folder(Path(manifest_csv), split_map(splits_v1)) is None:
+                raise ValueError("Labels are active but the folder is inactive")
 
         sub = df.loc[df["split"] == split].copy()
         is_v1_1 = "target_valid" in sub.columns
@@ -501,6 +560,7 @@ class TwoStructuresDataset:
             sub = sub.loc[~sub["source_type"].astype(str).str.startswith("background")].copy()
 
         self.cache_root = Path(cache_root)
+        self._cache = VerifiedCache()
         if missing_history_policy == "exclude" and window_sec > 1:
             keep_idx = []
             for idx, row in sub.iterrows():
@@ -594,7 +654,7 @@ class TwoStructuresDataset:
             if slot["path"] is None:
                 pil_frames.append(None)
                 continue
-            with Image.open(slot["path"]) as im:
+            with Image.open(io.BytesIO(self._cache.read(slot["path"]))) as im:
                 rgb = im.convert("RGB")
                 valid_ref_size = rgb.size
                 pil_frames.append(rgb)
