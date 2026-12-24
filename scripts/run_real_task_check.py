@@ -17,7 +17,7 @@ from scripts.extract_1fps_cache_v1 import unpack_tars_to_local
 from surgcoach.data.io_safety import ensure_safe_output_dir
 from surgcoach.data.task_views import OPEN_SPLITS, TASKS, TaskViewDataset
 
-ROOT_OF = {"phase": "cache_root", "tools": "cache_root", "cvs": "cache_root", "triplets": "t50_media", "action": "action_media"}
+ROOT_OF = {"phase": "cache_root", "tools": "cache_root", "cvs": "cache_root", "triplets": "t50_media", "action": "cache_root"}
 
 
 def missing_media(rows: list[dict[str, str]], root: Path) -> int:
@@ -51,7 +51,7 @@ def run(args: argparse.Namespace) -> dict[str, object]:
                     report[name] = {"status": "FAILED", "labels": labels, "missing_media": missing}
                 else:
                     report[name] = {"status": "REAL_DATA_VERIFIED", "labels": labels, "missing_media": 0,
-                                    **check_loader(dataset, label_key="target", batches=args.batches, clip=task == "action")}
+                                    **check_loader(dataset, label_key="target", batches=args.batches)}
             print(name, json.dumps(report[name]), flush=True)
     (out / "real_task_report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
@@ -63,7 +63,6 @@ def main() -> None:
     parser.add_argument("--cache-root", type=Path, help="Local folder for the unpacked Cholec80 cache")
     parser.add_argument("--cache-tars", type=Path, help="Folder of video*.tar from run_real_data_check.py")
     parser.add_argument("--t50-media", type=Path, help="CholecT50 ZIP, or the folder that holds CholecT50/")
-    parser.add_argument("--action-media", type=Path, help="Folder that holds Cholec80_Action/")
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--tasks", nargs="+", choices=tuple(TASKS), default=list(TASKS))
     parser.add_argument("--window", type=int, default=8)
