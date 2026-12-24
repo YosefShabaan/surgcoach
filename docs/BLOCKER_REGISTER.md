@@ -16,7 +16,7 @@ Check the live issues, PRs and handoff before starting. The public baseline is `
 | R11 real use | BLOCKED_BY_DEPENDENCY | S52, S53 and S54. | The contract and rejection matrix are in [#42](https://github.com/YosefShabaan/surgcoach/pull/42). They are not connected to a builder. | AI1 · Accept the contract | Review #42 |
 | R12, R13 | WAITING_FOR_EXPERT_REVIEW | Clinical judgment. Scope depends on the S53 decision. | Reduce the queue to ambiguous and conflicting segments if the owner accepts that policy. | Qualified reviewer | Review form and aggregate agreement script |
 | R14, R15, K04, K05 | BLOCKED_BY_DEPENDENCY | Need accepted labels, a real cache and release decisions. | None until the inputs exist. | AI3, AI1 · K05 is an owner decision | Support and build-comparison scripts on synthetic rows |
-| K02 | IN_PROGRESS | All 80 recordings are cached. Loaders for phase, tools, action and triplets passed on real images. The whole-cache audit is not finished. | Finish the audit, then record the cache digest. | SW1 · Approve the run card | Single-task baselines after the owner's approval |
+| K02 | WAITING_FOR_OWNER_DECISION | All 80 recordings are cached and audited, 184,578 images. Loaders for phase, tools, action, triplets and the inactive V1.1 candidate passed on real images. [Data readiness](DATA_READINESS.md). | Approve the run card and choose where the team keeps the cache. | SW1 · Approve the run card | Prepare the single-task baseline configs |
 
 ## Existing work
 
