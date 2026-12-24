@@ -1,6 +1,6 @@
 # Current task
 
-**Active task** · [S54 #7](https://github.com/YosefShabaan/surgcoach/issues/7) · Data sprint 5 · 23 December 2026
+**Active task** · [S54 #7](https://github.com/YosefShabaan/surgcoach/issues/7) · Data sprint 5 · 24 December 2026
 
 **State** · VERIFIED by the author of the tools · The real ledger, queue and timing equal the published counts. See [Data readiness](docs/DATA_READINESS.md). Review of [#44](https://github.com/YosefShabaan/surgcoach/pull/44) is still open.
 
@@ -10,7 +10,7 @@ Read the [session handoff](SESSION_HANDOFF.md) before acting. Check the [task re
 
 ## Next action
 
-One member runs the two Colab notebooks to read real images. Yosef accepts or rejects the weak-label candidate (S53). Until then, take the next available item in [the blocker register](docs/BLOCKER_REGISTER.md#ready-now) under [the execution policy](docs/AUTONOMOUS_EXECUTION.md).
+Finish the whole-cache audit (K02). Yosef accepts or rejects the weak-label candidate (S53), and decides OD-02 with the measured shifts. Until then, take the next available item in [the blocker register](docs/BLOCKER_REGISTER.md#ready-now) under [the execution policy](docs/AUTONOMOUS_EXECUTION.md).
 
 ## Parallel work
 
