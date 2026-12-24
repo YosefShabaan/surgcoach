@@ -1,4 +1,6 @@
-# Data readiness | 24 December 2026
+# Data readiness | 25 December 2026
+
+**Model team: read [Data release](DATA_RELEASE.md) first.** It has the verdict for each task, the commands and the limits. This page is the longer evidence. [Quality](DATA_QUALITY.md) · [Decisions needed](DATA_DECISIONS_NEEDED.md) · [S51](S51_EVIDENCE.md) · [Exposure log](EXPOSURE_LOG.md)
 
 [Blocker register](BLOCKER_REGISTER.md) · [Data plan](DATA_PLAN.md) · [Integration matrix](datasets/DATA_INTEGRATION.md) · Aggregate counts only. Nothing here approves a label, a release or training.
 
@@ -63,11 +65,13 @@ Code: [V1.1](DATA_CONTRACT_v1.md) and [V2.1](DATA_CONTRACT_v2.md). The 1 FPS cac
 | V2.1 CVS | 0 | 0 | BLOCKED | NOT RUN | BLOCKED by S53 |
 | V2.1 joint multitask | 0 | 0 | BLOCKED | NOT RUN | BLOCKED by OD-02 |
 
-**Loader check** · For each task and split, ten shuffled batches of 32 windows were read, 320 samples of 8×3×256×256. Shape, past-only order, masks and values passed. The cache gave 15 to 18 samples per second on two CPU cores. Triplets read from the ZIP on mounted storage gave 0.7 to 1.9, so unpack them to a local disk before training.
+**Full audit, 25 December** · PASS, nothing skipped. Every training and validation label of the four tasks equals the original annotation file, 411,618 labels in all, 210,917 images named by the views were decoded, and all digests match. Details: [Data release](DATA_RELEASE.md#what-was-covered).
+
+**Loader check, 25 December** · For each task and split, 100 shuffled batches of 32 windows were read, 3,200 samples of 8×3×256×256. Shape, past-only order, masks and values passed at about 28 samples per second on two CPU cores. Triplets now use a small local cache. From the ZIP on mounted storage they gave 0.7 to 1.9.
 
 **Whole-cache audit** · READY. All 80 source files were read again and still match their archives. 184,578 images, 4.2 GB, 18 black and 21 flat. All 6,879 training and 1,681 validation rows of the V1.1 candidate have an image, and 320 samples of each split were read.
 
-**Limit** · Cached images were compared with the source video on one training recording only: 48 of 48 seconds were identical. The other 79 passed the checks of frame count, timestamps and digests.
+**Limit** · Cached images were compared with the source video on 11 training recordings: 528 of 528 seconds were identical. The other 69 passed the checks of frame count, timestamps and digests.
 
 **Weak candidate support** · Seconds by grade 0, 1 and 2: training 1,057, 4,928 and 894; validation 202, 1,087 and 392. Validation grade 0 comes from two operations, so any score for it will be unstable. Training review list: 88 segments. Validation review list: 8.
 
@@ -99,7 +103,7 @@ This completes the private comparison that S54 was waiting for. The label policy
 | --- | --- | --- |
 | CholecT50 images are Cholec80 frames, moved by a fixed amount. | All 28 shared training recordings, 326 images. Within each recording every image gives the same shift: 2 frames after `key × 25` in 26 recordings and 1 frame before it in 2. The median difference at that shift is zero. | The shift is at most 80 ms. Evidence for OD-02 only. The hold stays until the owner decides. Script: `scripts/calibrate_t50_timing.py`. |
 | Cross-CholeAct ships no Cholec80 clip. | The archive has CholeCANE clips and a script that cuts Cholec80 clips from the same videos. | Action now reads Cholec80 frames. |
-| Action labels agree with the Cholec80 tool labels at zero offset. | Training split, best offset 0 s for five action and tool pairs. Agreement 0.94 to 0.98, and 0.64 for coagulation with bipolar. | No shift applied. One training recording has dissection seconds with bipolar or scissors and no hook. Review it by eye. |
+| Action labels agree with the Cholec80 tool labels at zero offset. | Training split, best offset 0 s for five action and tool pairs. Agreement 0.94 to 0.98, and 0.64 for coagulation with bipolar. | No shift applied. In video43 the dissection is done with bipolar forceps or scissors. Forty of its seconds were viewed and the label fits. |
 | A CholeCANE clip ends two seconds after its label. | 600 training clips decoded, all 3 s, no failure. Frame rates differ, 30 to 125 per second. | `past_only_until_sec` corrected from one to two seconds. |
 | 1,788 CholeCANE clips are in no list. | 921 wiping, 766 clutching, 101 suturing. | Outside the seven classes. Leave them out. |
 | The archive holds 59,997 macOS metadata files that end in `.mp4`. | Largest is 408 bytes. | Skip names that start with `._`. |
@@ -133,7 +137,7 @@ This branch combines #40 to #55 with the five fixes from the second independent 
 | Item | Why | Who |
 | --- | --- | --- |
 | V1 label policy (S53) | No CVS row can become eligible without it. The candidate for the recommended policy is built and inactive. One acceptance record activates it. See the [V1 contract](DATA_CONTRACT_v1.md#weak-label-candidate) and the [evidence](research/S51_S53_EVIDENCE.md). | Yosef |
-| Run card (K02) | The cache is complete and audited. A person approves the run card and records where the team keeps the cache. | SW1 |
+| Run card (K02) | The cache and the release list are complete and audited. A person approves the run card and records where the team keeps the cache. | SW1 |
 | V3.0 record file, scene-graph and segmentation archives | 379 MB, 29 MB and 71 MB. Same limit and same solution. | SW1 |
 | Candidate code (S55) | V1.1 is [#58](https://github.com/YosefShabaan/surgcoach/pull/58) and V2.1 is [#59](https://github.com/YosefShabaan/surgcoach/pull/59), stacked on it. V3.1 stays private and has three open gaps. | Yosef reviews |
 | Joint timing (OD-02) | A fixed shift per recording was measured on training images. Validation and test need the same check after a decision. Each task trains on its own media meanwhile. | Yosef |

@@ -1,6 +1,6 @@
 # Blocker register
 
-24 December 2026 · [Policy and state definitions](AUTONOMOUS_EXECUTION.md#task-states) · [Task register](DATA_PLAN.md#task-register)
+25 December 2026 · [Policy and state definitions](AUTONOMOUS_EXECUTION.md#task-states) · [Task register](DATA_PLAN.md#task-register)
 
 Check the live issues, PRs and handoff before starting. The public baseline is `a7b676b`. Real-file results are in [Data readiness](DATA_READINESS.md). A task can have both a blocked release step and work that can start now.
 
@@ -8,15 +8,15 @@ Check the live issues, PRs and handoff before starting. The public baseline is `
 
 | Task | State | Blocker and evidence | Investigation and proposed resolution | Role · decision | Can continue now |
 | --- | --- | --- | --- | --- | --- |
-| S51 | WAITING_FOR_OWNER_DECISION | All nine files were hashed locally and match the committed list. [Data readiness](DATA_READINESS.md). | A second person repeats `scripts/verify_reproducibility.py`. | SW1 · Accept the split between internal and independent verification | Everything except the independent sign-off |
+| S51 | WAITING_FOR_OWNER_DECISION | All nine files were hashed locally and match the committed list. [Data readiness](DATA_READINESS.md). | A second person follows [the S51 page](S51_EVIDENCE.md) and fills in the record. | SW1 · Accept the split between internal and independent verification | Everything except the independent sign-off |
 | S52 | BLOCKED_BY_DEPENDENCY | Follows S51. Agreements are private. | Public terms are summarized in [#43](https://github.com/YosefShabaan/surgcoach/pull/43). Two VQA repositories hold no licence file. Confirming the team's own agreements needs a person. | AI1 · Who contacts the authors | Private register template |
-| S53 | WAITING_FOR_OWNER_DECISION | No reviewer is appointed. | [#41](https://github.com/YosefShabaan/surgcoach/pull/41) now matches the ledger totals and adds a second published rating of the same recordings. Agreement on Two Structures was moderate in training. The rater details are unverified. | AI3 · Which label policy to use | Source verification, review tool, anonymized queue format |
+| S53 | WAITING_FOR_OWNER_DECISION | No reviewer is appointed. | [#41](https://github.com/YosefShabaan/surgcoach/pull/41) now matches the ledger totals and adds a second published rating of the same recordings. Agreement on Two Structures was moderate in training. The rater details are unverified. The [decision page](DATA_DECISIONS_NEEDED.md#1-two-structures-weak-labels-s53) has the measured options, and a private review package for 96 segments is built. | AI3 · Which label policy to use | Source verification, review tool, anonymized queue format |
 | S54 | VERIFIED | The ledger, queue and timing checks ran on the real files and equal every published count. Checked by the author of the tools, not by an independent reviewer. [Data readiness](DATA_READINESS.md). | Review the result with [#44](https://github.com/YosefShabaan/surgcoach/pull/44). | AI1 · Accept S54 | Freeze the queue after S53 |
 | S55 | WAITING_FOR_OWNER_DECISION | V1.1 is [#58](https://github.com/YosefShabaan/surgcoach/pull/58) and V2.1 is [#59](https://github.com/YosefShabaan/surgcoach/pull/59), stacked on it. C has three retrieval gaps. [Data readiness](DATA_READINESS.md). | Review V1.1, then V2.1. Fix C before proposing it. | AI1 · Publish the candidate code | Review checklist per route |
 | R11 real use | BLOCKED_BY_DEPENDENCY | S52, S53 and S54. | The contract and rejection matrix are in [#42](https://github.com/YosefShabaan/surgcoach/pull/42). They are not connected to a builder. | AI1 · Accept the contract | Review #42 |
 | R12, R13 | WAITING_FOR_EXPERT_REVIEW | Clinical judgment. Scope depends on the S53 decision. | Reduce the queue to ambiguous and conflicting segments if the owner accepts that policy. | Qualified reviewer | Review form and aggregate agreement script |
 | R14, R15, K04, K05 | BLOCKED_BY_DEPENDENCY | Need accepted labels, a real cache and release decisions. | None until the inputs exist. | AI3, AI1 · K05 is an owner decision | Support and build-comparison scripts on synthetic rows |
-| K02 | WAITING_FOR_OWNER_DECISION | All 80 recordings are cached and audited, 184,578 images. Loaders for phase, tools, action, triplets and the inactive V1.1 candidate passed on real images. [Data readiness](DATA_READINESS.md). | Approve the run card and choose where the team keeps the cache. | SW1 · Approve the run card | Prepare the single-task baseline configs |
+| K02 | WAITING_FOR_OWNER_DECISION | All 80 recordings are cached and audited, 184,578 images. Loaders for phase, tools, action, triplets and the inactive V1.1 candidate passed on real images. [Data release](DATA_RELEASE.md). | Approve the run card and choose where the team keeps the cache. | SW1 · Approve the run card | Prepare the single-task baseline configs |
 
 ## Existing work
 
