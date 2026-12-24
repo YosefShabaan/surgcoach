@@ -10,7 +10,7 @@ Read the [session handoff](SESSION_HANDOFF.md) before acting. Check the [task re
 
 ## Next action
 
-Finish the whole-cache audit (K02). Yosef accepts or rejects the weak-label candidate (S53), and decides OD-02 with the measured shifts. Until then, take the next available item in [the blocker register](docs/BLOCKER_REGISTER.md#ready-now) under [the execution policy](docs/AUTONOMOUS_EXECUTION.md).
+SW1 approves the K02 run card. Yosef accepts or rejects the weak-label candidate (S53), and decides OD-02 with the measured shifts. Until then, take the next available item in [the blocker register](docs/BLOCKER_REGISTER.md#ready-now) under [the execution policy](docs/AUTONOMOUS_EXECUTION.md).
 
 ## Parallel work
 
