@@ -32,6 +32,7 @@ def audit(tmp_path, monkeypatch, defect):
         (raw / f"Cholec80/tool_annotations/{video}-tool.txt").write_text(
             "Frame\ta\n" + "".join(f"{i}\t1\t0\t0\t0\t0\t0\t0\n" for i in range(0, frames, 25)))
     (raw / "Cross-CholeAct/Cholec80_Action/csvs/train.csv").write_text("".join(f"x/{v}/00_01_Dissecting.mp4 0\n" for v in videos))
+    (raw / "Cross-CholeAct/Cholec80_Action/csvs/._train.csv").write_bytes(b"\x00\xc7\x05Mac OS X")  # Not a list.
     with zipfile.ZipFile(tmp_path / "t50.zip", "w") as archive:
         for video in videos:
             archive.writestr(f"CholecT50/labels/VID{video[5:]}.json", json.dumps({"annotations": {"1": [[7]]}}))
