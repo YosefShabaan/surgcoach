@@ -10,9 +10,12 @@ import gzip
 import io
 import json
 from pathlib import Path
+import shutil
 
 from surgcoach.data.io_safety import ensure_safe_output_dir, sha256_file, write_verified_text
-from surgcoach.data.task_views import COLUMNS, OPEN_SPLITS, TASKS, action_clips, build_view, t50_members, view_counts
+from surgcoach.data.splits import SPLIT_FILE, SPLIT_SHA256, frozen_split_of
+from surgcoach.data.task_views import COLUMNS, OPEN_SPLITS, TASKS, VIEW_SCHEMA, action_clips, build_view, t50_members, view_counts
+from surgcoach.data.weak_labels import CVS_CANDIDATE, verify_cvs_rows
 
 
 def rows_of(path: Path):
@@ -28,21 +31,33 @@ def main() -> None:
     parser.add_argument("--action-lists", type=Path, required=True, help="Folder cross_CholeAct with both action sources")
     parser.add_argument("--out-dir", type=Path, required=True)
     parser.add_argument("--extra-recordings", action="store_true", help="Owner decision: admit five CholecT50 recordings")
-    args = parser.parse_args()
+    parser.set_defaults(split_file=SPLIT_FILE, split_sha256=SPLIT_SHA256)
+    run(parser.parse_args())
+
+
+def run(args: argparse.Namespace) -> None:
+    split_of = frozen_split_of(args.split_file, args.split_sha256)
     out = ensure_safe_output_dir(args.out_dir, protected_dirs=(args.v2_1_dir,))
     manifest_path = args.v2_1_dir / "manifest_multitask_v2.csv"
     recorded = json.loads((args.v2_1_dir / "summary_v2.json").read_text(encoding="utf-8"))
     digest = sha256_file(manifest_path)
-    if digest not in json.dumps(recorded):
-        raise SystemExit("The manifest does not match the digest in its summary")
+    if digest != recorded["sha256"]["manifest_multitask_v2.csv"] or recorded["v1_splits_sha256"] != args.split_sha256:
+        raise SystemExit("The manifest or the split does not match the digest in the release summary")
     manifest = list(rows_of(manifest_path))
     lines = [line for source in ("Cholec80_Action", "CholeCANE_Action") for name in ("train", "val", "test")
              for path in [args.action_lists / source / "csvs" / f"{name}.csv"] if path.is_file()
              for line in path.read_text(encoding="utf-8").splitlines()]
     media = {"members": t50_members(rows_of(args.t50_targets)), "clips": action_clips(lines)}
-    summary = {"manifest_sha256": digest, "extra_recordings": args.extra_recordings, "views": {}}
+    authorization = recorded.get("cvs_authorization")
+    active = [(r["video_id"], int(r["timestamp_sec"]), int(r["two_structures"]), r["split"]) for r in manifest if int(r["has_cvs"])]
+    verify_cvs_rows(active, args.v2_1_dir, authorization)
+    if active:
+        out.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(args.v2_1_dir / CVS_CANDIDATE, out / CVS_CANDIDATE)
+    summary = {"schema": VIEW_SCHEMA, "release": recorded["release"], "split_sha256": args.split_sha256,
+               "cvs_authorization": authorization, "manifest_sha256": digest, "extra_recordings": args.extra_recordings, "views": {}}
     for task in TASKS:
-        view = build_view(manifest, task, extra_recordings=args.extra_recordings, **media)
+        view = build_view(manifest, task, extra_recordings=args.extra_recordings, split_of=split_of, **media)
         text = io.StringIO()
         writer = csv.DictWriter(text, fieldnames=COLUMNS, lineterminator="\n")
         writer.writeheader()

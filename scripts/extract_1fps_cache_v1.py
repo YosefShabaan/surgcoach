@@ -177,11 +177,12 @@ def unpack_tars_to_local(
     expected_counts: dict[str, int] | None = None,
     expected_size: int | None = 256,
     verify_all_images: bool = False,
+    only: set[str] | None = None,
 ) -> int:
     """Safely unpack video*.tar archives onto fast local SSD with staging and verification."""
     ensure_safe_output_dir(local_cache_root)
     remove_orphan_folders(tar_dir, local_cache_root)
-    tars = sorted(tar_dir.glob("video*.tar"))
+    tars = [p for p in sorted(tar_dir.glob("video*.tar")) if only is None or p.stem in only]
     unpacked = 0
     for tp in tars:
         exp_n = expected_counts.get(tp.stem) if expected_counts else None
