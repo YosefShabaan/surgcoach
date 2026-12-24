@@ -1,4 +1,4 @@
-# Data readiness | 23 December 2026
+# Data readiness | 24 December 2026
 
 [Blocker register](BLOCKER_REGISTER.md) · [Data plan](DATA_PLAN.md) · [Integration matrix](datasets/DATA_INTEGRATION.md) · Aggregate counts only. Nothing here approves a label, a release or training.
 
@@ -16,13 +16,13 @@ Each build ran twice from the same inputs in separate output folders. "Match" me
 | V2.1-rc1 candidate | 252,389 | Both builds match all four recorded files. No CVS target and no joint row. |
 | V3.0 inventory, V3.1 | 1,098,891 | **NOT_RUN**. The 379 MB record file and the scene-graph archive exceed the download route. |
 
-**Input limits** · Cholec80 phase and tool files were rebuilt from the project's processed intervals. All 160 have the source file size, and four compared with their originals were identical. CholecT50 used the project's processed target table and black-frame list, not the 62.7 GB archive. Cross-CholeAct used the source lists.
+**Inputs** · On 24 December V1.1-rc1 and V2.1-rc1 were built again in Colab from the original project files. Every recorded digest matched. V3.0 and V3.1 were not rebuilt.
 
-**S51** · PARTIAL. The checker now compares names and digests with the committed list `configs/s51_trusted_digests.json`, not with the caller's list. Eight of nine items were hashed locally and match. The project owner's team reported that the storage metadata of the V3.0 record file shows the trusted digest. The checker records that as `METADATA_MATCH`, which never counts as PASS. Three things stay separate: metadata match (reported), local hash (NOT_RUN for V3.0) and independent sign-off (NOT_RUN).
+**S51** · Local match 9 of 9. The checker compares names and digests with the committed list `configs/s51_trusted_digests.json`, not with the caller's list. The V3.0 record file was hashed on the project storage on 24 December and matches too. The five inputs and the V1.0 and V2.0 outputs were hashed from the original files. Independent sign-off is still NOT_RUN, so S51 stays open.
 
 ## State of each source
 
-States: PASS, PARTIAL, BLOCKED, NOT_RUN, NOT_APPLICABLE. No source is ready for training or evaluation, because no verified image cache exists and the owner decisions below are open.
+States: PASS, PARTIAL, BLOCKED, NOT_RUN, NOT_APPLICABLE. States of the V1 and V2 tasks are in the [task table](#v11-and-v21-by-training-task). This table was measured before the real images were read.
 
 | Source | Inventory | Cleaning | Integration | Validation | Real data | DataLoader |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -37,9 +37,9 @@ States: PASS, PARTIAL, BLOCKED, NOT_RUN, NOT_APPLICABLE. No source is ready for 
 | SLAM | PASS | PARTIAL | NOT_APPLICABLE | PARTIAL | PARTIAL | NOT_RUN |
 | SurgViVQA | PASS | PARTIAL | NOT_APPLICABLE | PARTIAL | PARTIAL | NOT_RUN |
 
-**DataLoader PARTIAL** means that the private candidate loader returned one batch with real labels, real masks and placeholder pixels. No real frame was read.
+**DataLoader PARTIAL** means one batch with real labels, real masks and placeholder pixels, on 23 December.
 
-These joint-loader rows were measured before `MultiTaskSurgicalDataset` closed uncalibrated labels. It now returns no triplet or action target on Cholec80 frames by default.
+These joint-loader rows were measured before `MultiTaskSurgicalDataset` closed uncalibrated labels. It now returns no triplet target on Cholec80 frames by default.
 
 | Loader | Rows open to it | Batch checked |
 | --- | --- | --- |
@@ -51,23 +51,27 @@ The last slot of every window was the labelled second. Empty history slots were 
 
 ## V1.1 and V2.1 by training task
 
-Code: [V1.1](DATA_CONTRACT_v1.md) and [V2.1](DATA_CONTRACT_v2.md). Labels are from real files. Images were tested with artificial recordings only, because no real image has been read yet.
+Code: [V1.1](DATA_CONTRACT_v1.md) and [V2.1](DATA_CONTRACT_v2.md). The 1 FPS cache holds all 80 recordings, 184,578 images from 4,612,530 source frames. Each archive passed its own check of frame count, timestamps and image digests. Every labelled image of the four V2.1 tasks was found.
 
 | Task | Train samples (operations) | Validation samples (operations) | Labels | Real images | Training |
 | --- | --- | --- | --- | --- | --- |
-| V1.1 Two Structures, weak candidate | 6,879 (inactive) | 1,681 (inactive) | RELEASE REPRODUCIBLE | NOT RUN | BLOCKED by S53 |
-| V2.1 phase | 115,189 (48) | 30,040 (14) | RELEASE REPRODUCIBLE | NOT RUN | BLOCKED by the cache |
-| V2.1 tools | 115,141 (48) | 30,026 (14) | RELEASE REPRODUCIBLE | NOT RUN | BLOCKED by the cache |
-| V2.1 triplets, CholecT50 images | 51,813 (28) | 13,875 (8) | RELEASE REPRODUCIBLE | NOT RUN | BLOCKED by the archive |
-| V2.1 action, Cross-CholeAct clips | 44,648 (48) | 10,886 (14) | RELEASE REPRODUCIBLE | NOT RUN | BLOCKED by the archive |
+| V1.1 Two Structures, weak candidate | 6,879 (inactive) | 1,681 (inactive) | RELEASE REPRODUCIBLE | REAL DATA VERIFIED on one recording | BLOCKED by S53 |
+| V2.1 phase | 115,189 (48) | 30,040 (14) | RELEASE REPRODUCIBLE | REAL DATA VERIFIED | Data ready. Start needs the owner. |
+| V2.1 tools | 115,141 (48) | 30,026 (14) | RELEASE REPRODUCIBLE | REAL DATA VERIFIED | Data ready. Start needs the owner. |
+| V2.1 action, Cholec80 frames | 44,648 (48) | 10,886 (14) | RELEASE REPRODUCIBLE | REAL DATA VERIFIED | Data ready. Start needs the owner. |
+| V2.1 triplets, CholecT50 images | 51,813 (28) | 13,875 (8) | RELEASE REPRODUCIBLE | REAL DATA VERIFIED | Data ready. Start needs the owner. |
 | V2.1 CVS | 0 | 0 | BLOCKED | NOT RUN | BLOCKED by S53 |
 | V2.1 joint multitask | 0 | 0 | BLOCKED | NOT RUN | BLOCKED by OD-02 |
+
+**Loader check** · For each task and split, ten shuffled batches of 32 windows were read, 320 samples of 8×3×256×256. Shape, past-only order, masks and values passed. The cache gave about 16 samples per second on two CPU cores. Triplets read from the ZIP on mounted storage gave 0.7 to 1.9, so unpack them to a local disk before training.
+
+**Still running** · The final audit over the whole cache (black and flat image counts, second source comparison) has no result yet. On the first recording, 48 of 48 compared seconds were identical to the source, and 1 of 1,038 images was black.
 
 **Weak candidate support** · Seconds by grade 0, 1 and 2: training 1,057, 4,928 and 894; validation 202, 1,087 and 392. Validation grade 0 comes from two operations, so any score for it will be unstable. Training review list: 88 segments. Validation review list: 8.
 
 **Small classes** · Of 92 triplet classes in training, 36 appear in fewer than three operations. Classes 73 and 91 appear in validation but not in training. Action class 4 has 133 validation samples.
 
-**To run the images** · Open `notebooks/colab_build_v1_release.ipynb`, run the smoke cell, then the full cell. Then open `notebooks/colab_v2_task_check.ipynb`. Both write aggregate reports to a private folder.
+**To repeat** · Open `notebooks/colab_build_v1_release.ipynb`, then `notebooks/colab_v2_task_check.ipynb`. Full extraction took about six hours on a free two-core runtime. It resumes from the recordings already saved.
 
 ## Merge order for the open pull requests
 
@@ -86,6 +90,17 @@ No pair of #40 to #56 conflicts in text. Two relations matter:
 | All 179 training segments | 7,972 source anchors and 7,805 before clipping, 26 segments affected. |
 
 This completes the private comparison that S54 was waiting for. The label policy S53 is still open.
+
+## Findings from the real media
+
+| Finding | Evidence | Result |
+| --- | --- | --- |
+| CholecT50 images are Cholec80 frames, moved by a fixed amount. | 26 training recordings, 302 images. Within each recording every image matches one video frame exactly, 2 frames after `key × 25` in 24 recordings and 1 frame before it in 2. | The shift is at most 80 ms. Evidence for OD-02 only. The hold stays until the owner decides. Script: `scripts/calibrate_t50_timing.py`. |
+| Cross-CholeAct ships no Cholec80 clip. | The archive has CholeCANE clips and a script that cuts Cholec80 clips from the same videos. | Action now reads Cholec80 frames. |
+| Action labels agree with the Cholec80 tool labels at zero offset. | Training split, best offset 0 s for five action and tool pairs. Agreement 0.94 to 0.98, and 0.64 for coagulation with bipolar. | No shift applied. One training recording has dissection seconds with bipolar or scissors and no hook. Review it by eye. |
+| A CholeCANE clip ends two seconds after its label. | 600 training clips decoded, all 3 s, no failure. Frame rates differ, 30 to 125 per second. | `past_only_until_sec` corrected from one to two seconds. |
+| 1,788 CholeCANE clips are in no list. | 921 wiping, 766 clutching, 101 suturing. | Outside the seven classes. Leave them out. |
+| The archive holds 59,997 macOS metadata files that end in `.mp4`. | Largest is 408 bytes. | Skip names that start with `._`. |
 
 ## New findings
 
@@ -116,8 +131,8 @@ This branch combines #40 to #55 with the five fixes from the second independent 
 | Item | Why | Who |
 | --- | --- | --- |
 | V1 label policy (S53) | No CVS row can become eligible without it. The candidate for the recommended policy is built and inactive. One acceptance record activates it. See the [V1 contract](DATA_CONTRACT_v1.md#weak-label-candidate) and the [evidence](research/S51_S53_EVIDENCE.md). | Yosef |
-| Real images (K02) | The extraction, checks and loaders are ready and tested on artificial recordings. A person must connect Drive in Colab, or run the same command on a lab machine. | Any member with Drive access |
+| Real images (K02) | The cache of 80 recordings exists and the task loaders passed. The final audit over the whole cache is not finished. | The operator of the current run |
 | V3.0 record file, scene-graph and segmentation archives | 379 MB, 29 MB and 71 MB. Same limit and same solution. | SW1 |
 | Candidate code (S55) | V1.1 is [#58](https://github.com/YosefShabaan/surgcoach/pull/58) and V2.1 is [#59](https://github.com/YosefShabaan/surgcoach/pull/59), stacked on it. V3.1 stays private and has three open gaps. | Yosef reviews |
-| Joint timing (OD-02) | No independent recording is available for calibration. Each task trains on its own media instead. | Yosef |
+| Joint timing (OD-02) | A fixed shift per recording was measured on training images. Validation and test need the same check after a decision. Each task trains on its own media meanwhile. | Yosef |
 | Five extra CholecT50 recordings | They add 7,815 triplet samples. Their identities are documented as separate. They stay out until accepted. | Yosef |

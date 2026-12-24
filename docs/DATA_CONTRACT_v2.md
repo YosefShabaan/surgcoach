@@ -34,18 +34,18 @@ PYTHONPATH=.:src python3 scripts/build_v2_release.py \
 
 ## Single-task views (use these for training each task)
 
-The manifest names one Cholec80 image per row. Triplets and actions were labelled on other media,
-and small frame offsets between those media and Cholec80 are not calibrated. Joint training is
+The manifest names one Cholec80 image per row. Triplets were labelled on the CholecT50 images, and
+the frame offset between those and Cholec80 has no accepted decision (OD-02). Joint training is
 therefore blocked (`joint_training_eligible=0`). `MultiTaskSurgicalDataset` returns `has_triplets=0`
-and `has_action=0` on Cholec80 frames unless `allow_uncalibrated_timing=True` is passed.
+on Cholec80 frames unless `allow_uncalibrated_timing=True` is passed. Actions were labelled on the
+Cholec80 videos, so they stay open.
 
 `scripts/build_task_views.py` writes one file per task. Each label points to the media it was made on:
 
 | View | Media | Window |
 | :---- | :---- | :---- |
-| `phase`, `tools`, `cvs` | 1 FPS Cholec80 cache | past seconds up to the label |
+| `phase`, `tools`, `action`, `cvs` | 1 FPS Cholec80 cache | past seconds up to the label |
 | `triplets` | CholecT50 PNG of the same key | past keys up to the label, blank images masked |
-| `action` | Cross-CholeAct clip of that second | the clip, fully past at `past_only_until_sec` |
 
 Files hold train and validation rows. Test and CholeCANE rows are only counted. The five CholecT50
 recordings outside Cholec80 need an owner decision (`--extra-recordings`). `cvs` stays empty until
@@ -58,7 +58,7 @@ PYTHONPATH=.:src python3 scripts/build_v2_release.py --raw-root <raw> --v1-1-dir
 PYTHONPATH=.:src python3 scripts/build_task_views.py --v2-1-dir <v2.1 dir> --t50-targets <t50_frame_targets.csv.gz> \
   --action-lists <raw>/Cross-CholeAct/metadata/cross_CholeAct --out-dir <views dir>
 PYTHONPATH=.:src python3 scripts/run_real_task_check.py --views-dir <views dir> --out-dir <private dir> \
-  --cache-tars <folder of video*.tar> --cache-root <local folder> --t50-media <CholecT50.zip> --action-media <folder with Cholec80_Action>
+  --cache-tars <folder of video*.tar> --cache-root <local folder> --t50-media <CholecT50.zip>
 ```
 
 ```py

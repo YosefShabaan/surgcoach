@@ -1,6 +1,6 @@
 # Blocker register
 
-23 December 2026 · [Policy and state definitions](AUTONOMOUS_EXECUTION.md#task-states) · [Task register](DATA_PLAN.md#task-register)
+24 December 2026 · [Policy and state definitions](AUTONOMOUS_EXECUTION.md#task-states) · [Task register](DATA_PLAN.md#task-register)
 
 Check the live issues, PRs and handoff before starting. The public baseline is `a7b676b`. Real-file results are in [Data readiness](DATA_READINESS.md). A task can have both a blocked release step and work that can start now.
 
@@ -8,7 +8,7 @@ Check the live issues, PRs and handoff before starting. The public baseline is `
 
 | Task | State | Blocker and evidence | Investigation and proposed resolution | Role · decision | Can continue now |
 | --- | --- | --- | --- | --- | --- |
-| S51 | WAITING_FOR_ACCESS | Eight of nine files were hashed locally and match the committed list. V3.0 has a reported metadata match only. [Data readiness](DATA_READINESS.md). | Run `scripts/verify_reproducibility.py` once where that file is mounted. | SW1 · Accept the split between internal and independent verification | Everything that does not use V3.0 records |
+| S51 | WAITING_FOR_OWNER_DECISION | All nine files were hashed locally and match the committed list. [Data readiness](DATA_READINESS.md). | A second person repeats `scripts/verify_reproducibility.py`. | SW1 · Accept the split between internal and independent verification | Everything except the independent sign-off |
 | S52 | BLOCKED_BY_DEPENDENCY | Follows S51. Agreements are private. | Public terms are summarized in [#43](https://github.com/YosefShabaan/surgcoach/pull/43). Two VQA repositories hold no licence file. Confirming the team's own agreements needs a person. | AI1 · Who contacts the authors | Private register template |
 | S53 | WAITING_FOR_OWNER_DECISION | No reviewer is appointed. | [#41](https://github.com/YosefShabaan/surgcoach/pull/41) now matches the ledger totals and adds a second published rating of the same recordings. Agreement on Two Structures was moderate in training. The rater details are unverified. | AI3 · Which label policy to use | Source verification, review tool, anonymized queue format |
 | S54 | VERIFIED | The ledger, queue and timing checks ran on the real files and equal every published count. Checked by the author of the tools, not by an independent reviewer. [Data readiness](DATA_READINESS.md). | Review the result with [#44](https://github.com/YosefShabaan/surgcoach/pull/44). | AI1 · Accept S54 | Freeze the queue after S53 |
@@ -16,7 +16,7 @@ Check the live issues, PRs and handoff before starting. The public baseline is `
 | R11 real use | BLOCKED_BY_DEPENDENCY | S52, S53 and S54. | The contract and rejection matrix are in [#42](https://github.com/YosefShabaan/surgcoach/pull/42). They are not connected to a builder. | AI1 · Accept the contract | Review #42 |
 | R12, R13 | WAITING_FOR_EXPERT_REVIEW | Clinical judgment. Scope depends on the S53 decision. | Reduce the queue to ambiguous and conflicting segments if the owner accepts that policy. | Qualified reviewer | Review form and aggregate agreement script |
 | R14, R15, K04, K05 | BLOCKED_BY_DEPENDENCY | Need accepted labels, a real cache and release decisions. | None until the inputs exist. | AI3, AI1 · K05 is an owner decision | Support and build-comparison scripts on synthetic rows |
-| K02 | WAITING_FOR_ACCESS | A person must connect Drive in Colab. | Run the smoke cell of `notebooks/colab_build_v1_release.ipynb`. It is tested on artificial recordings. | SW1 · Approve the run card | Fill one private card |
+| K02 | IN_PROGRESS | All 80 recordings are cached. Loaders for phase, tools, action and triplets passed on real images. The whole-cache audit is not finished. | Finish the audit, then record the cache digest. | SW1 · Approve the run card | Single-task baselines after the owner's approval |
 
 ## Existing work
 
