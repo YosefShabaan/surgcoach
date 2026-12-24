@@ -186,7 +186,7 @@ def test_the_v2_validator_accepts_held_rows_only_without_targets():
     held = [v == "video15" for v in videos]
     frame = pd.DataFrame({
         "video_id": videos, "timestamp_sec": [0, 1, 0, 1], "frame_idx": [0, 25, 0, 25], "split": "train",
-        "domain": "cholec80", "img_relpath": "x.jpg", "phase_id": 0, "tool_vec": "0;0;0;0;0;0;0",
+        "domain": "cholec80", "img_relpath": [f"{v}/{s:06d}.jpg" for v, s in zip(videos, [0, 1, 0, 1])], "phase_id": 0, "tool_vec": "0;0;0;0;0;0;0",
         "two_structures": -1, "triplet_ids": "-1", "action_id": -1, "has_phase": 1, "has_tools": 1, "has_cvs": 0,
         "has_triplets": 0, "has_action": 0, "identity_verified": 1, "joint_training_eligible": 0,
         "surgery_hold": [int(h) for h in held], "is_black_frame": 0, "cvs_observed_grade": -1, "has_cvs_observation": 0,

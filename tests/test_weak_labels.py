@@ -197,7 +197,107 @@ def test_id_only_approvals_are_refused(tmp_path):
 
 def test_a_test_dataset_needs_an_explicit_unseal(tmp_path):
     from surgcoach.data.two_structures import TwoStructuresDataset
-    folder, _, _ = release(tmp_path)
+    folder, split, _ = release(tmp_path)
     with pytest.raises(PermissionError, match="sealed"):
         TwoStructuresDataset(folder / MANIFEST, tmp_path, "test", require_eligible=False)
-    assert len(TwoStructuresDataset(folder / MANIFEST, tmp_path, "test", require_eligible=False, unseal_test=True)) == 9
+    assert len(TwoStructuresDataset(folder / MANIFEST, tmp_path, "test", require_eligible=False, unseal_test=True, splits_v1_json=split)) == 9
+
+
+def test_an_active_release_is_checked_to_its_source(tmp_path):
+    from surgcoach.data.weak_labels import verify_activation
+    rows_text = lambda rows: to_csv(list(rows[0]), rows)
+    v11, split_path, kw = release(tmp_path)
+    split_of = {v: s for s, videos in json.loads(split_path.read_text()).items() for v in videos}
+    digest = build(v11, split_path, tmp_path / "off", **kw)["candidate_sha256"]
+    (tmp_path / "a.json").write_text(json.dumps(acceptance(digest)))
+    on = tmp_path / "on"
+    build(v11, split_path, on, tmp_path / "a.json", **kw)
+    manifest = on / "manifest_two_structures_v1.csv"
+    assert verify_activation(manifest, split_of)["candidate_sha256"] == digest
+    keep = {p.name: p.read_text() for p in on.iterdir()}
+
+    def refresh():
+        summary = json.loads((on / "weak_summary.json").read_text())
+        summary["output_sha256"] = {n: sha256_file(on / n) for n in summary["output_sha256"]}
+        (on / "weak_summary.json").write_text(json.dumps(summary))
+
+    def rows_edit(name, change):
+        rows = read_csv(on / name)
+        change(rows)
+        (on / name).write_text(rows_text(rows))
+
+    def regrade(rows):  # Change one accepted second to another grade, in every field.
+        row = next(r for r in rows if r["label"] == "1")
+        row.update(label="2", observed_grade="2")
+
+    def open_validation(rows):  # Only training was accepted.
+        row = next(r for r in rows if r["split"] == "val")
+        row.update(target_valid="1", label=row["observed_grade"], evaluation_eligible="1", exclusion_reason="",
+                   review_state="SOURCE_WEAK_POLICY_ACCEPTED")
+
+    def drop(rows):
+        next(r for r in rows if r["target_valid"] == "1").update(target_valid="0", label="-1", training_eligible="0")
+
+    cases = [("manifest_two_structures_v1.csv", regrade), ("manifest_two_structures_v1.csv", open_validation),
+             ("manifest_two_structures_v1.csv", drop),
+             ("segment_ledger_v1_1.csv", lambda rows: rows[0].update(end_sec="12")),
+             ("surgery_decisions_v1_1.csv", lambda rows: rows[0].update(held_surgery="1"))]
+    for name, change in cases:
+        rows_edit(name, change)
+        with pytest.raises(ValueError):
+            verify_activation(manifest, split_of)
+        refresh()  # The editor also refreshes the digests.
+        with pytest.raises(ValueError):
+            verify_activation(manifest, split_of)
+        for file, text in keep.items():
+            (on / file).write_text(text)
+    weak = json.loads(keep["weak_summary.json"])
+    for bad in ({**weak, "active": False}, {**weak, "acceptance": acceptance("0" * 64)}):
+        (on / "weak_summary.json").write_text(json.dumps(bad))
+        with pytest.raises(ValueError):
+            verify_activation(manifest, split_of)
+
+
+def test_a_manifest_without_eligibility_or_with_repeated_columns_is_refused(tmp_path):
+    pytest.importorskip("pandas")
+    from surgcoach.data.two_structures import V1_0_REQUIRED_COLUMNS, TwoStructuresDataset
+    folder, split, _ = release(tmp_path)
+    rows = [r for r in read_csv(folder / MANIFEST)]
+    old = folder / "old.csv"
+    old.write_text(to_csv(V1_0_REQUIRED_COLUMNS, [{**{c: r[c] for c in V1_0_REQUIRED_COLUMNS}, "label": r["observed_grade"]} for r in rows]))
+    for legacy in (False, True):  # The flag alone does not open another file than the frozen V1.0 one.
+        with pytest.raises(PermissionError, match="eligibility"):
+            TwoStructuresDataset(old, tmp_path, "train", splits_v1_json=split, allow_legacy_v1_0=legacy)
+    lines = (folder / MANIFEST).read_text().splitlines()
+    (folder / MANIFEST).write_text("\n".join([lines[0] + ",target_valid", *(line + ",0" for line in lines[1:])]) + "\n")
+    with pytest.raises(ValueError, match="repeated"):
+        TwoStructuresDataset(folder / MANIFEST, tmp_path, "train", splits_v1_json=split)
+
+
+@pytest.mark.parametrize("change", ["none", "truthy", "other_file", "no_file", "grade", "extra", "validation", "missing"])
+def test_later_files_carry_only_the_accepted_rows(tmp_path, change):
+    from surgcoach.data.weak_labels import CVS_CANDIDATE, verify_cvs_rows
+    candidates = candidate_rows(select_segments([seg(end=13), seg("s2", "video02", 5, 9, 2)], SPLIT))
+    text = candidate_text(candidates)
+    (tmp_path / CVS_CANDIDATE).write_text(text)
+    record = {"acceptance": acceptance(hashlib.sha256(text.encode()).hexdigest())}
+    rows = {(r["video_id"], r["timestamp_sec"], r["weak_label"], r["split"]) for r in candidates if r["split"] == "train"}
+    verify_cvs_rows(rows, tmp_path, record)
+    verify_cvs_rows([], tmp_path, None)  # No target needs no record.
+    first = min(rows)
+    if change in ("none", "truthy"):
+        record = None if change == "none" else "PENDING, not accepted"
+    elif change == "other_file":
+        (tmp_path / CVS_CANDIDATE).write_text(text.replace(",1,source", ",2,source"))
+    elif change == "no_file":
+        (tmp_path / CVS_CANDIDATE).unlink()
+    elif change == "grade":
+        rows = rows - {first} | {(first[0], first[1], 2, first[3])}
+    elif change == "extra":
+        rows.add(("video01", 50, 1, "train"))
+    elif change == "validation":
+        rows.add(("video02", 5, 2, "val"))
+    else:
+        rows.remove(first)
+    with pytest.raises((ValueError, PermissionError)):
+        verify_cvs_rows(rows, tmp_path, record)

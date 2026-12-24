@@ -276,7 +276,8 @@ def test_multitask_dataset_v2_1_if_numpy_installed(tmp_path: Path) -> None:
 
     # Default excludes video15 (held), VID92 (unverified), and (video01, t=1) (black frame)
     ds = MultiTaskSurgicalDataset(
-        manifest_csv, tmp_path / "cache", split="train", window_sec=4, splits_v1_json=splits_json, return_torch=False
+        manifest_csv, tmp_path / "cache", split="train", window_sec=4, splits_v1_json=splits_json, return_torch=False,
+        verify_release=False,
     )
     assert len(ds) == 3  # video01 t=0, 2, 3
     s3 = ds[2]

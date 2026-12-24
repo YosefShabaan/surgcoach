@@ -28,7 +28,7 @@ def _v1_1_row(
     segment_id: str = "CVS_SEG_0002",
 ) -> dict[str, object]:
     is_bg = source_type.startswith("background")
-    t_valid = 1 if (eligible and not is_bg) else 0
+    t_valid = 1 if (eligible and not is_bg and split != "test") else 0  # No policy opens the test split.
     return {
         "video_id": video_id,
         "frame_idx": sec * 25,
@@ -41,14 +41,20 @@ def _v1_1_row(
         "segment_id": segment_id,
         "segment_start_sec": sec,
         "segment_end_sec": sec,
-        "review_state": "APPROVED_POLICY" if t_valid == 1 else "PENDING_BOUNDARY_AND_VISIBILITY_REVIEW",
+        "review_state": "SOURCE_WEAK_POLICY_ACCEPTED" if t_valid == 1 else "PENDING_BOUNDARY_AND_VISIBILITY_REVIEW",
         "visibility_assessability": "unknown",
         "exclusion_reason": "" if t_valid == 1 else "PENDING_BOUNDARY_AND_VISIBILITY_REVIEW",
         "target_valid": t_valid,
         "training_eligible": 1 if (t_valid == 1 and split == "train") else 0,
-        "evaluation_eligible": 1 if (t_valid == 1 and split in {"val", "test"}) else 0,
+        "evaluation_eligible": 1 if (t_valid == 1 and split == "val") else 0,
         "img_relpath": f"{video_id}/{sec:06d}.jpg",
     }
+
+
+def _splits(folder: Path) -> Path:
+    path = folder / "splits.json"
+    path.write_text('{"train": ["video01"], "val": ["video02"], "test": ["video03"]}')
+    return path
 
 
 def _make_sample_df(leak: bool = False, eligible: bool = True) -> pd.DataFrame:
@@ -65,7 +71,7 @@ def _make_sample_df(leak: bool = False, eligible: bool = True) -> pd.DataFrame:
 def test_validate_manifest_catches_leakage_and_bad_label() -> None:
     validate_manifest_df(_make_sample_df(leak=False))
     with pytest.raises(ValueError, match="Surgery leakage"):
-        validate_manifest_df(_make_sample_df(leak=True))
+        validate_manifest_df(_make_sample_df(leak=True, eligible=False))
     df = _make_sample_df(leak=False)
     df.loc[0, "label"] = 3
     with pytest.raises(ValueError, match="Invalid labels"):
@@ -76,7 +82,12 @@ def test_dataset_blocks_when_zero_eligible_and_requires_all_classes(tmp_path: Pa
     blocked_manifest = tmp_path / "blocked.csv"
     _make_sample_df(eligible=False).to_csv(blocked_manifest, index=False)
     with pytest.raises(RuntimeError, match="blocked"):
-        TwoStructuresDataset(blocked_manifest, tmp_path / "cache", split="train", require_eligible=True, return_torch=False)
+        TwoStructuresDataset(blocked_manifest, tmp_path / "cache", split="train", return_torch=False, splits_v1_json=_splits(tmp_path))
+
+    # An eligible manifest without the files behind it is refused.
+    _make_sample_df().to_csv(blocked_manifest, index=False)
+    with pytest.raises(ValueError, match="no acceptance record"):
+        TwoStructuresDataset(blocked_manifest, tmp_path / "cache", split="train", splits_v1_json=_splits(tmp_path))
 
     missing_cls = tmp_path / "missing_cls.csv"
     df_mc = pd.DataFrame(
@@ -89,7 +100,7 @@ def test_dataset_blocks_when_zero_eligible_and_requires_all_classes(tmp_path: Pa
     )
     df_mc.to_csv(missing_cls, index=False)
     with pytest.raises(ValueError, match="Missing required Two Structures classes"):
-        TwoStructuresDataset(missing_cls, tmp_path / "cache", split="train", require_eligible=True, return_torch=False)
+        TwoStructuresDataset(missing_cls, tmp_path / "cache", split="train", return_torch=False, verify_activation=False, splits_v1_json=_splits(tmp_path))
 
 
 def test_dataset_shapes_weights_and_no_endpoint_substitution(tmp_path: Path) -> None:
@@ -102,7 +113,7 @@ def test_dataset_shapes_weights_and_no_endpoint_substitution(tmp_path: Path) -> 
     for sec, val in ((1, 50), (3, 180), (4, 250)):
         Image.fromarray(np.full((32, 32, 3), val, dtype=np.uint8)).save(vid_dir / f"{sec:06d}.jpg", format="JPEG", quality=100)
 
-    ds_1 = TwoStructuresDataset(manifest, cache_root, split="train", window_sec=1, return_torch=False)
+    ds_1 = TwoStructuresDataset(manifest, cache_root, split="train", window_sec=1, return_torch=False, verify_activation=False, splits_v1_json=_splits(tmp_path))
     assert len(ds_1) == 3
     s0 = ds_1[0]
     assert s0["image"].shape == (3, 32, 32)
@@ -110,7 +121,7 @@ def test_dataset_shapes_weights_and_no_endpoint_substitution(tmp_path: Path) -> 
     assert ds_1.get_class_weights() == [1.0, 1.0, 1.0]
     assert len(ds_1.get_segment_weights()) == 3
 
-    ds_8 = TwoStructuresDataset(manifest, cache_root, split="train", window_sec=8, return_torch=False)
+    ds_8 = TwoStructuresDataset(manifest, cache_root, split="train", window_sec=8, return_torch=False, verify_activation=False, splits_v1_json=_splits(tmp_path))
     s_t3 = ds_8[2]  # t=3, missing t=2 -> slot -2 must be zero-padded and masked False
     assert s_t3["image"].shape == (8, 3, 32, 32)
     assert bool(s_t3["history_mask"][6]) is False  # t=2
