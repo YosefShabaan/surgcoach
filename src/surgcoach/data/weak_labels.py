@@ -17,11 +17,17 @@ import datetime
 import hashlib
 import io
 import json
+from pathlib import Path
+
+from surgcoach.data.io_safety import sha256_file
+from surgcoach.data.splits import frozen_split_of
+from surgcoach.data.two_structures import ACCEPTED_REVIEW_STATE, HELD_SURGERIES, active_row_problem, check_header
 
 FPS = 25
 MIN_SECONDS = 3
 GRADES = (0, 1, 2)
 USE_BY_SPLIT = {"train": "training", "val": "validation"}  # Test is sealed and has no use.
+MANIFEST, LEDGER, SURGERIES = "manifest_two_structures_v1.csv", "segment_ledger_v1_1.csv", "surgery_decisions_v1_1.csv"
 POLICY = {
     "policy_id": "two-structures-source-weak/1",
     "label": "published segment grade, inherited by each second",
@@ -184,10 +190,84 @@ def activate(manifest: Iterable[Mapping[str, str]], candidates: Iterable[Mapping
                     pick["segment_id"], int(pick["weak_label"]), pick["split"]):
                 raise ValueError("A candidate row disagrees with the manifest")
             row.update(label=pick["weak_label"], target_valid=1, training_eligible=int(row["split"] == "train"),
-                       evaluation_eligible=int(row["split"] == "val"), review_state="SOURCE_WEAK_POLICY_ACCEPTED",
+                       evaluation_eligible=int(row["split"] == "val"), review_state=ACCEPTED_REVIEW_STATE,
                        exclusion_reason="")
             used.add(key)
         rows.append(row)
     if used != set(chosen):
         raise ValueError("A candidate second is missing from the manifest")
     return rows
+
+
+def _rows(path: Path) -> list[dict[str, str]]:
+    with path.open(encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def verify_activation(manifest: Path, split_of: Mapping[str, str] | None = None) -> dict[str, object] | None:
+    """Check the whole chain behind a V1.1 folder. Return its authorization, or None when it is inactive.
+
+    An active folder needs the summary that ``build(..., acceptance)`` wrote. The candidate is derived
+    again from the ledger, so an edited flag, label, ledger, candidate or summary is refused.
+    An inactive folder must match the digests in its own build summary.
+    """
+    folder, split_of = manifest.parent, split_of or frozen_split_of()
+    check_header(manifest)
+    rows = _rows(manifest)
+    active = [r for r in rows if r["target_valid"] != "0" or r["training_eligible"] != "0" or r["evaluation_eligible"] != "0"
+              or r["label"] != "-1"]
+    weak = folder / "weak_summary.json"
+    if not active and not weak.is_file():
+        recorded = json.loads((folder / "summary.json").read_text(encoding="utf-8"))["sha256"]
+        for name in (MANIFEST, LEDGER, SURGERIES):
+            if sha256_file(folder / name) != recorded[name]:
+                raise ValueError(f"{name} does not match its V1.1 summary")
+        return None
+    if not weak.is_file():
+        raise ValueError("Labels are active but the folder has no acceptance record")
+    summary = json.loads(weak.read_text(encoding="utf-8"))
+    if summary.get("active") is not True or not isinstance(summary.get("acceptance"), dict):
+        raise ValueError("Labels are active but the summary is inactive")
+    for name in (MANIFEST, LEDGER, SURGERIES, "weak_candidate_rows.csv"):
+        if sha256_file(folder / name) != summary["output_sha256"][name]:
+            raise ValueError(f"{name} does not match the activation summary")
+    held = {r["video_id"] for r in _rows(folder / SURGERIES) if r["held_surgery"] == "1"} | set(HELD_SURGERIES)
+    candidates = candidate_rows(select_segments(_rows(folder / LEDGER), split_of))
+    digest = hashlib.sha256(candidate_text(candidates).encode()).hexdigest()
+    if digest != summary["candidate_sha256"] or digest != summary["output_sha256"]["weak_candidate_rows.csv"]:
+        raise ValueError("The candidate does not follow from the ledger")
+    uses = check_acceptance(summary["acceptance"], digest)
+    wanted = {(r["video_id"], int(r["timestamp_sec"])): r for r in candidates if USE_BY_SPLIT[str(r["split"])] in uses}
+    if {(r["video_id"], int(r["timestamp_sec"])) for r in active} != set(wanted) or len(active) != len(wanted):
+        raise ValueError("The active seconds are not the accepted seconds")
+    for row in active:
+        pick = wanted[row["video_id"], int(row["timestamp_sec"])]
+        problem = active_row_problem(row) if row["target_valid"] == "1" else "target is not valid"
+        if problem or row["video_id"] in held or (row["segment_id"], int(row["label"]), row["split"]) != (
+                pick["segment_id"], int(pick["weak_label"]), pick["split"]):
+            raise ValueError(f"An active row differs from the accepted candidate: {problem or 'segment, grade, split or hold'}")
+    return {"acceptance": summary["acceptance"], "policy_sha256": policy_sha256(), "candidate_sha256": digest,
+            "v1_1_manifest_sha256": summary["output_sha256"][MANIFEST]}
+
+
+CVS_CANDIDATE = "cvs_candidate_rows.csv"  # The accepted candidate, kept beside every later file with CVS targets.
+
+
+def verify_cvs_rows(rows: Iterable[tuple[str, int, int, str]], folder: Path, authorization: object) -> None:
+    """Check CVS targets of a later file (recording, second, grade, split) against the accepted candidate.
+
+    The acceptance must fit the candidate file beside them, and the rows must be exactly its accepted part.
+    """
+    rows = set(rows)
+    if not rows:
+        return
+    if not isinstance(authorization, Mapping) or not isinstance(authorization.get("acceptance"), Mapping):
+        raise PermissionError("CVS targets are active without a recorded authorization")
+    path = folder / CVS_CANDIDATE
+    if not path.is_file():
+        raise PermissionError("CVS targets are active but the accepted candidate is not beside them")
+    uses = check_acceptance(authorization["acceptance"], sha256_file(path))
+    wanted = {(r["video_id"], int(r["timestamp_sec"]), int(r["weak_label"]), r["split"]) for r in _rows(path)
+              if USE_BY_SPLIT.get(r["split"]) in uses}
+    if rows != wanted:
+        raise ValueError("The CVS targets are not the accepted seconds and grades")
