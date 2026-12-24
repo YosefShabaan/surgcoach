@@ -53,7 +53,7 @@ def source_labels(raw: Path, t50_zip: Path, videos: list[str]) -> dict[str, dict
             if values and int(values[0]) % 25 == 0:
                 found["tools"][video, int(values[0]) // 25] = ";".join(values[1:])
     lists = next(iter((raw / "Cross-CholeAct").rglob("Cholec80_Action/csvs/train.csv"))).parent
-    for path in sorted(lists.glob("*.csv")):
+    for path in sorted(p for p in lists.glob("*.csv") if not p.name.startswith(".")):  # macOS leaves "._" files.
         for line in path.read_text().splitlines():
             if match := re.search(r"/(video\d+)/(\d+)_(\d+)_(\w+)\.mp4 \d+$", line):
                 video, minute, second, name = match.groups()
