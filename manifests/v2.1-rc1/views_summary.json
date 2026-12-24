@@ -1,4 +1,8 @@
 {
+  "schema": "surgcoach-views/2",
+  "release": "v2.1-rc1",
+  "split_sha256": "a28ef4212881240a9c1bad0a66b92ebb83e1498adfa9b6517405440287ea2764",
+  "cvs_authorization": null,
   "manifest_sha256": "bb59b27f10893b0988fc7b6d7e2cce2c2fa33eac5dd12e9224e2cd9e07141d63",
   "extra_recordings": false,
   "views": {
