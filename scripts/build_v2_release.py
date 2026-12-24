@@ -30,6 +30,7 @@ import json
 import math
 from pathlib import Path
 import re
+import shutil
 from typing import Any
 import zipfile
 
@@ -41,6 +42,7 @@ except ImportError:  # pragma: no cover
 try:
     from surgcoach.data.alignment_policy import HISTORICAL_RGB_PROBED_CASES
     from surgcoach.data.io_safety import ensure_safe_output_dir, sha256_file, write_verified_text
+    from surgcoach.data.weak_labels import CVS_CANDIDATE, verify_activation
     from surgcoach.data.multitask_v2 import (
         ACTION_NAMES,
         NUM_ACTIONS,
@@ -60,6 +62,7 @@ try:
 except ImportError:  # pragma: no cover
     from src.surgcoach.data.alignment_policy import HISTORICAL_RGB_PROBED_CASES
     from src.surgcoach.data.io_safety import ensure_safe_output_dir, sha256_file, write_verified_text
+    from src.surgcoach.data.weak_labels import CVS_CANDIDATE, verify_activation
     from src.surgcoach.data.multitask_v2 import (
         ACTION_NAMES,
         NUM_ACTIONS,
@@ -172,6 +175,8 @@ def load_v1_1_cvs_and_holds(
     for p in (manifest_path, surgery_path, ledger_path):
         if not p.is_file():
             raise FileNotFoundError(f"Required V1.1 artifact missing: {p}")
+    # Flags and labels count only when the files behind them agree and the acceptance fits them.
+    authorization = verify_activation(manifest_path, vid_to_split)
 
     held_surgeries: set[str] = set()
     with surgery_path.open("r", encoding="utf-8", newline="") as f:
@@ -200,6 +205,8 @@ def load_v1_1_cvs_and_holds(
             obs_grade = int(row["observed_grade"])
             origin = str(row["grade_origin"]).strip() or "no_cvs_row"
             key = (vid, sec)
+            if t_valid and authorization is None:
+                raise ValueError(f"V1.1 label without an acceptance record: {key}")
             if key in cvs_info:
                 raise ValueError(f"Duplicate V1.1 CVS key: {key}")
             cvs_info[key] = {
@@ -483,6 +490,8 @@ def validate_v2_manifest_records(
                 raise ValueError(f"cholecane_tw video {vid} must be in 'ood_test', got {sp!r}")
 
         key = (vid, sec)
+        if str(row["img_relpath"]) != ("" if domain == "cholec80" else f"{domain}/") + f"{vid}/{sec:06d}.jpg":
+            raise ValueError(f"The image path is not the labelled second of {key}")
         if key in seen_keys:
             raise ValueError(f"Duplicate key: {key}")
         seen_keys.add(key)
@@ -1009,6 +1018,9 @@ def main() -> None:
             "reconciliation_v2_0_vs_v2_1.json": recon_sha,
         },
     }
+    if authorization := verify_activation(args.v1_1_dir / "manifest_two_structures_v1.csv", vid_to_split_v1):
+        summary["cvs_authorization"] = authorization
+        shutil.copyfile(args.v1_1_dir / "weak_candidate_rows.csv", safe_out / CVS_CANDIDATE)
     write_verified_text(safe_out / "summary_v2.json", json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary, indent=2))
 

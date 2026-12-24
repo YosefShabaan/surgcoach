@@ -9,12 +9,16 @@ Each step stops the run when it fails. The report has counts only: no image, pat
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
+import gc
 import io
 import json
 import math
 from pathlib import Path
 import shutil
+import signal
+import threading
 import time
 
 import numpy as np
@@ -22,9 +26,9 @@ import numpy as np
 from scripts.extract_1fps_cache_v1 import extract_video_to_tar, main as extract_main
 from surgcoach.data.cache_audit import archive_matches_size, inspect_video_tar, remove_orphan_folders, safe_unpack_tar, verify_cache_completeness
 from surgcoach.data.io_safety import ensure_safe_output_dir, sha256_file
+from surgcoach.data.splits import SPLIT_SHA256
 
 FPS = 25
-SPLIT_SHA256 = "a28ef4212881240a9c1bad0a66b92ebb83e1498adfa9b6517405440287ea2764"
 HELD = ("video15", "video37")
 
 
@@ -101,17 +105,57 @@ def image_quality(folder: Path) -> dict[str, int]:
 
 
 def check_loader(dataset, *, label_key: str, batches: int, batch_size: int = 32, seed: int = 0,
-                 clip: bool = False) -> dict[str, object]:
+                 clip: bool = False, workers: int = 2, timeout: float = 300) -> dict[str, object]:
     """Read shuffled batches of real images and check shape, time order and masks.
 
     ``clip`` is for samples that are one video clip. Their frames share one start second.
+    ``workers=0`` reads in this process. With workers, a batch that takes longer than ``timeout``
+    seconds stops them, and the check runs once more in this process, with a limit too. The report says so.
     """
     import torch
     from torch.utils.data import DataLoader
 
+    kwargs = dict(label_key=label_key, batches=batches, batch_size=batch_size, seed=seed, clip=clip)
     # A forked worker can hang after the video decoder has started threads in this process.
-    loader = DataLoader(dataset, batch_size=batch_size, shuffle=True, num_workers=2, multiprocessing_context="spawn",
-                        generator=torch.Generator().manual_seed(seed))
+    process = {"num_workers": workers, "multiprocessing_context": "spawn", "timeout": timeout} if workers else {}
+    loader = DataLoader(dataset, batch_size=batch_size, shuffle=True, generator=torch.Generator().manual_seed(seed), **process)
+    options = {k: kwargs[k] for k in ("label_key", "batches", "clip")}
+    if not workers:
+        with time_limit(timeout * (batches + 1)):
+            return {**_read_batches(loader, **options), "workers": 0}
+    try:
+        return {**_read_batches(loader, **options), "workers": workers}
+    except (RuntimeError, OSError) as error:
+        failure = type(error).__name__
+    # Only a broken or slow worker is tried again. Wrong data raises the same error a second time.
+    # The old workers are stopped first: nothing refers to them once the error is gone.
+    del loader
+    gc.collect()
+    return {**check_loader(dataset, **kwargs, workers=0, timeout=timeout), "worker_failure": failure}
+
+
+@contextlib.contextmanager
+def time_limit(seconds: float):
+    """Stop a read in this process after ``seconds``. Windows has no such timer, so there it has no limit."""
+    if not hasattr(signal, "SIGALRM") or threading.current_thread() is not threading.main_thread():
+        yield
+        return
+
+    def stop(*_: object) -> None:
+        raise TimeoutError(f"Reading took longer than {seconds:.0f} seconds")
+
+    before = signal.signal(signal.SIGALRM, stop)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, before)
+
+
+def _read_batches(loader, *, label_key: str, batches: int, clip: bool) -> dict[str, object]:
+    import torch
+
     seen = empty = 0
     low, high = math.inf, -math.inf
     shape = None
@@ -135,7 +179,8 @@ def check_loader(dataset, *, label_key: str, batches: int, batch_size: int = 32,
             "samples_per_second": round(seen / (time.monotonic() - started), 1)}
 
 
-def v1_loader(manifest: Path, candidates: Path, cache: Path, splits: Path, videos: set[str], work: Path, batches: int):
+def v1_loader(manifest: Path, candidates: Path, cache: Path, splits: Path, videos: set[str], work: Path, batches: int,
+              workers: int = 2, timeout: float = 300):
     """Read the inactive V1 candidate. This checks images and labels and makes nothing eligible."""
     from surgcoach.data.two_structures import TwoStructuresDataset
 
@@ -161,8 +206,10 @@ def v1_loader(manifest: Path, candidates: Path, cache: Path, splits: Path, video
         missing = sum(not (cache / r["img_relpath"]).is_file() for r in part)
         if missing:
             raise ValueError(f"{missing} candidate images are missing")
+        if (dataset.df["label"].astype(int) != -1).any():
+            raise ValueError("An inactive candidate must serve the label -1")
         result[split] = {"rows": len(part), "rows_with_image": len(part),
-                         **check_loader(dataset, label_key="label", batches=batches)}
+                         **check_loader(dataset, label_key="label", batches=batches, workers=workers, timeout=timeout)}
     return result
 
 
@@ -225,7 +272,8 @@ def run(args: argparse.Namespace) -> dict[str, object]:
                    "quality": image_quality(local / video)})
     manifest = args.v1_1_dir / "manifest_two_structures_v1.csv"
     candidates = args.weak_dir / "weak_candidate_rows.csv"
-    done("smoke_loader", v1_loader(manifest, candidates, local, args.splits_v1, {video}, work, args.batches))
+    done("smoke_loader", v1_loader(manifest, candidates, local, args.splits_v1, {video}, work, args.batches,
+                                   args.workers, args.timeout))
     # Count only what is still to be written, in the cache folder and in the local folder.
     per_image = 1.2 * tar.stat().st_size / images
     storage = {}
@@ -258,7 +306,7 @@ def run(args: argparse.Namespace) -> dict[str, object]:
         raise ValueError("The cache is not complete")
     done("cache", {"status": complete["status"], "recordings": complete["verified_videos"], **quality,
                    "bytes": sum(p.stat().st_size for p in tars.glob("video*.tar"))})
-    done("v1_loader", v1_loader(manifest, candidates, local, args.splits_v1, members, work, args.batches))
+    done("v1_loader", v1_loader(manifest, candidates, local, args.splits_v1, members, work, args.batches, args.workers, args.timeout))
     return report
 
 
@@ -274,6 +322,8 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--video", help="Smoke recording. Default: the smallest labelled training file")
     result.add_argument("--v3-records", type=Path, help="Optional V3.0 record file to hash locally")
     result.add_argument("--batches", type=int, default=10)
+    result.add_argument("--workers", type=int, default=2, help="DataLoader processes. 0 reads in this process")
+    result.add_argument("--timeout", type=float, default=300, help="Seconds to wait for one batch from a worker")
     result.set_defaults(split_sha256=SPLIT_SHA256)
     return result
 
