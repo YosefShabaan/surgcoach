@@ -45,21 +45,47 @@ Cholec80 videos, so they stay open.
 | View | Media | Window |
 | :---- | :---- | :---- |
 | `phase`, `tools`, `action`, `cvs` | 1 FPS Cholec80 cache | past seconds up to the label |
-| `triplets` | CholecT50 PNG of the same key | past keys up to the label, blank images masked |
+| `triplets` | CholecT50 image of the same key: the PNG, or the small JPEG cache | past keys up to the label, blank images masked |
 
 Files hold train and validation rows. Test and CholeCANE rows are only counted. The five CholecT50
 recordings outside Cholec80 need an owner decision (`--extra-recordings`). `cvs` stays empty until
 an accepted V1.1 folder is given as `--v1-1-dir` of `build_v2_release.py`.
 Counts by split and class: `manifests/v2.1-rc1/views_summary.json`.
 
+**Checks when a view is built and when it is read**
+
+- The media path must be the one path that the recording and second allow. A file of another recording, second or
+  split, a held recording or `VID56` is refused.
+- The view must match its own digest field in `views_summary.json`, and the task check compares that with the
+  committed copy. Row counts must match too.
+- CVS rows must be exactly the accepted seconds and grades. The accepted candidate file and the acceptance travel
+  with the manifest and the view. A `true` in the summary is not enough.
+- Each cached image is compared with the digest made at extraction.
+
 ```bash
 PYTHONPATH=.:src python3 scripts/build_v2_release.py --raw-root <raw> --v1-1-dir <v1.1 dir> --splits-v1 <splits_v1.json> \
   --t50-targets <t50_frame_targets.csv.gz> --t50-black-keys <t50_black_keys.csv> --v1-0-manifest <v1.0 manifest> --out-dir <v2.1 dir>
 PYTHONPATH=.:src python3 scripts/build_task_views.py --v2-1-dir <v2.1 dir> --t50-targets <t50_frame_targets.csv.gz> \
   --action-lists <raw>/Cross-CholeAct/metadata/cross_CholeAct --out-dir <views dir>
+# Small CholecT50 cache: the source ZIP is 63 GB of PNG. No test recording is read.
+PYTHONPATH=.:src python3 scripts/build_t50_cache.py --t50-zip <CholecT50.zip> --out-dir <folder for VID*.tar>
 PYTHONPATH=.:src python3 scripts/run_real_task_check.py --views-dir <views dir> --out-dir <private dir> \
-  --cache-tars <folder of video*.tar> --cache-root <local folder> --t50-media <CholecT50.zip>
+  --cache-tars <folder of video*.tar> --cache-root <local folder> --t50-tars <folder of VID*.tar> --t50-media <local folder>
+# Every row against the original annotation files, every image decoded. PASS needs all options.
+PYTHONPATH=.:src python3 scripts/audit_release.py --help
 ```
+
+`run_real_task_check.py` checks every row and file, but its loader reads a sample (`--batches`). `audit_release.py`
+covers every labelled image. Both say what they skipped.
+
+## Use a finished release
+
+```bash
+PYTHONPATH=.:src python3 scripts/release_package.py stage --root <private release folder> --local <fast local folder> \
+  --tasks phase tools action triplets
+```
+
+This copies only what the tasks need, compares every file with `release_manifest.json` and unpacks the images.
 
 ```py
 from surgcoach.data.task_views import TaskViewDataset

@@ -62,7 +62,7 @@
 | `segment_id` | str | e.g. `CVS_SEG_0002` or `BG_video01_000010` |
 | `segment_start_sec` | int | Segment inclusive start second |
 | `segment_end_sec` | int | Segment inclusive end second |
-| `review_state` | str | `PENDING_BOUNDARY_AND_VISIBILITY_REVIEW`, `APPROVED_POLICY`, `HOLD_SURGERY`, `REVIEW_SKIPPED_ZERO`, `PROVISIONAL_BACKGROUND` |
+| `review_state` | str | `PENDING_BOUNDARY_AND_VISIBILITY_REVIEW`, `SOURCE_WEAK_POLICY_ACCEPTED`, `HOLD_SURGERY`, `REVIEW_SKIPPED_ZERO`, `PROVISIONAL_BACKGROUND` |
 | `visibility_assessability` | str | `unknown` until reviewed |
 | `exclusion_reason` | str | Empty string only when approved without restriction |
 | `target_valid` | int | `0` or `1` |
@@ -91,6 +91,19 @@ these fields and passes it with `--acceptance`:
 
 The code checks that the record names this policy and this file. It cannot prove who wrote it.
 
+**Eligibility chain** · No single flag activates a label. `verify_activation` derives the candidate again from
+the ledger and compares it with the acceptance, the recorded digests and every active row: segment, grade,
+split, use, review state, exclusion reason and hold. `TwoStructuresDataset` and the V2.1 builder both call it.
+A manifest without eligibility columns is refused, and so is one with a repeated column name. Without another
+split file, the frozen split applies. Each cached image is compared with its digest when it is read.
+
+## Review package
+
+`scripts/build_review_package.py` makes a private folder per split for the segments on `review_worklist.csv`
+(88 training, 8 validation). It shows full-size frames and context, hides the published grade and the recording
+name, and saves the answers as CSV. The key goes to a separate folder. Answers change nothing until the project
+lead records how they are used.
+
 ## Rebuild and use
 
 ```bash
@@ -102,6 +115,9 @@ PYTHONPATH=.:src python3 scripts/build_v1_weak_candidate.py --v1-1-dir <v1.1 dir
 PYTHONPATH=.:src python3 scripts/run_real_data_check.py --raw-root <raw> --v1-1-dir <v1.1 dir> \
   --weak-dir <weak dir> --splits-v1 <splits_v1.json> --out-dir <private dir> --work-dir <fast local dir> --stage smoke
 ```
+
+`--workers 0` reads in one process. `--timeout` limits the wait for one batch.
+`scripts/check_cache_resolution.py` compares the cache with the source videos on several training recordings.
 
 `notebooks/colab_build_v1_release.ipynb` runs the same steps in Colab.
 
