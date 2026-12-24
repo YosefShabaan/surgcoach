@@ -1,6 +1,6 @@
 # Session handoff
 
-**Active task** · [S54 #7](https://github.com/YosefShabaan/surgcoach/issues/7) · 24 December 2026
+**Active task** · [S54 #7](https://github.com/YosefShabaan/surgcoach/issues/7) · 25 December 2026
 
 **Resume from** · [Current task](CURRENT_TASK.md) · [Rules](AGENTS.md) · [Project status](docs/PROJECT_STATUS.md)
 
@@ -10,6 +10,7 @@ The public engineering check and the read-only planning review finished. The tes
 
 ## Verified results
 
+- Session of 24 to 25 December 2026, final data engineering. Media identity, label eligibility, digests and training-only timing are enforced in code. Every training and validation row was compared with the original annotations and every image was decoded. A small CholecT50 cache, a quality report, a review package and a release list were made. Start from [Data release](docs/DATA_RELEASE.md). Two held-out recordings were opened by mistake during timing work: [exposure log](docs/EXPOSURE_LOG.md). No training ran and no label was activated.
 - Session of 24 December 2026, on the real files in Colab. All 80 recordings are cached (184,578 images). Loaders for phase, tools, action and triplets passed on real images for training and validation. S51 files match locally, 9 of 9. Action moved from published clips to Cholec80 frames after the archive was opened. The whole-cache audit passed. Numbers and findings: [Data readiness](docs/DATA_READINESS.md).
 - Second session of 23 December 2026. V1.1 (`feat/v1.1-two-structures`) and V2.1 (`feat/v2.1-multitask`, stacked) were prepared from the private candidates. Their real rebuilds still match the recorded digests. A separate reviewer reported 12 findings, then five more on the fixes. Eleven were fixed, with regression tests for the code. The five were fixed too. The twelfth (blank past images are masked for triplets only) is documented as intended. No real image was read and no training ran. Continue with the notebooks named in [Data readiness](docs/DATA_READINESS.md).
 - Session of 23 December 2026 on `integration/data-tools-v1.0-rc1`. V1.0, V2.0, V1.1-rc1 and V2.1-rc1 were each built twice from real inputs and matched their recorded digests. The S54 queue and timing equal the published counts. Limits, new findings and the state of each source are in [Data readiness](docs/DATA_READINESS.md).
