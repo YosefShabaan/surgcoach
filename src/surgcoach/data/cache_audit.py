@@ -72,6 +72,29 @@ def _changed_frames(meta: dict[str, Any], digests: dict[str, str]) -> list[str]:
     return sorted(name for name in recorded.keys() | digests.keys() if recorded.get(name) != digests.get(name))
 
 
+class VerifiedCache:
+    """Read images of an unpacked cache and compare each one with the digest made at extraction."""
+
+    def __init__(self) -> None:
+        self._meta: dict[Path, dict[str, Any] | None] = {}
+
+    def meta(self, folder: Path) -> dict[str, Any] | None:
+        """Metadata of one recording, or None for a folder that no cache tool made."""
+        if folder not in self._meta:
+            path = folder / CACHE_META_NAME
+            meta = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else None
+            if meta is not None and meta.get("video_id") != folder.name:
+                raise ValueError(f"The cache in {folder.name} belongs to {meta.get('video_id')}")
+            self._meta[folder] = meta
+        return self._meta[folder]
+
+    def read(self, path: Path) -> bytes:
+        data, meta = path.read_bytes(), self.meta(path.parent)
+        if meta is not None and hashlib.sha256(data).hexdigest() != meta["frame_sha256"].get(path.name):
+            raise ValueError(f"{path.parent.name}/{path.name} is not the image that was extracted")
+        return data
+
+
 def inspect_video_tar(
     tar_path: Path,
     video_id: str,
@@ -232,6 +255,8 @@ def safe_unpack_tar(
             raise ValueError(f"Expected {expected_frames} frames in {tar_path}, got {len(jpgs)}")
 
         meta = json.loads((stage_vid_dir / CACHE_META_NAME).read_text(encoding="utf-8"))
+        if meta.get("video_id") != video_id:
+            raise ValueError(f"{tar_path.name} holds the images of {meta.get('video_id')}")
         changed = _changed_frames(meta, {p.name: sha256_file(p) for p in jpgs})
         if changed:
             raise ValueError(f"Frames in {tar_path.name} differ from their recorded digests: {changed[:5]}")
