@@ -15,11 +15,10 @@ import shutil
 from surgcoach.data.io_safety import ensure_safe_output_dir, sha256_bytes, sha256_file, write_verified_text
 from surgcoach.data.two_structures import V1_1_REQUIRED_COLUMNS, validate_manifest_records_v1
 from surgcoach.data.weak_labels import (
-    SEGMENT_COLUMNS, activate, candidate_rows, candidate_text, select_segments, summarize,
+    LEDGER, MANIFEST, SEGMENT_COLUMNS, SURGERIES, activate, candidate_rows, candidate_text, select_segments, summarize,
+    verify_activation,
 )
-
-SPLIT_SHA256 = "a28ef4212881240a9c1bad0a66b92ebb83e1498adfa9b6517405440287ea2764"
-MANIFEST, LEDGER, SURGERIES = "manifest_two_structures_v1.csv", "segment_ledger_v1_1.csv", "surgery_decisions_v1_1.csv"
+from surgcoach.data.splits import SPLIT_SHA256, split_map
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -65,6 +64,8 @@ def build(v11: Path, splits_path: Path, out: Path, acceptance: Path | None = Non
         summary.update(active=True, acceptance=record, eligible_rows={
             "training": sum(int(r["training_eligible"]) for r in active),
             "validation": sum(int(r["evaluation_eligible"]) for r in active)})
+        summary["output_sha256"] = {**{n: sha256_file(out / n) for n in (MANIFEST, LEDGER, SURGERIES)},
+                                    "weak_candidate_rows.csv": summary["candidate_sha256"]}
     write_verified_text(out / "weak_candidate_rows.csv", text)
     write_verified_text(out / "weak_segments.csv", to_csv(SEGMENT_COLUMNS, segments))
     # The reviewer must not see the published grade first.
@@ -72,6 +73,8 @@ def build(v11: Path, splits_path: Path, out: Path, acceptance: Path | None = Non
     write_verified_text(out / "review_worklist.csv",
                         to_csv(blind, [{c: s[c] for c in blind} for s in segments if s["status"] == "review"]))
     write_verified_text(out / "weak_summary.json", json.dumps(summary, indent=2, sort_keys=True) + "\n")
+    if acceptance is not None:
+        verify_activation(out / MANIFEST, split_map(splits))
     return summary
 
 
