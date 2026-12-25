@@ -16,7 +16,7 @@
 | V2.1 CVS | Empty on purpose | **NO-GO until S53** | Same acceptance |
 | Joint training | Not opened | **NO-GO until OD-02** | Yosef decides the scope |
 
-"GO" is about the data. The start of any training is the owner's decision.
+"GO" and "TRAINING READY" are about the data. **No training is authorized yet.** That is the decision of the project lead.
 
 ### State of each check
 
@@ -24,13 +24,14 @@
 | --- | --- | --- | --- | --- | --- |
 | CODE VERIFIED | yes | yes | yes | yes | yes |
 | REAL LABELS VERIFIED | yes, every row | yes, every row | yes, every row | yes, every row | yes, against the published workbook |
-| REAL MEDIA VERIFIED | yes, every image | yes, every image | yes, every image | yes, every image | yes, every image |
+| REAL MEDIA VERIFIED | yes, every labelled image | yes, every labelled image | yes, every labelled image | yes, every labelled image | yes, every labelled image |
 | IDENTITY VERIFIED | yes | yes | yes | yes | yes |
 | ELIGIBILITY VERIFIED | yes | yes | yes | yes | Gate checked. Zero active rows |
 | QUALITY AUDITED | yes | yes | yes | yes | yes |
 | END-TO-END VERIFIED | yes | yes | yes | yes | On the inactive candidate |
 | RELEASE REPRODUCIBLE | yes | yes | yes | yes | yes |
-| TRAINING READY | yes | yes | yes | yes | no |
+| TRAINING READY, data side | yes | yes | yes | yes | no |
+| TRAINING AUTHORIZED | no | no | no | no | no |
 | EXTERNALLY BLOCKED | K02 | K02 | K02 | K02 | S53 |
 
 "Verified" means by scripts and an AI agent. The independent human repeat (S51) is **NOT RUN**.
@@ -45,11 +46,11 @@
 | Images opened and compared with their digest | Every image a view names: 145,229 Cholec80 and 65,688 CholecT50 | None corrupt, wrong size or changed |
 | Archives compared with their images | 100 of 100: 64 Cholec80 and 36 CholecT50, without test | Pass |
 | Batches through the loader | **Sample**: 3,200 windows for each task and split | Pass |
-| Picture against the source video | **Sample**: 11 training recordings, 528 seconds | All equal |
+| Picture against the source video | **Sample**: 528 seconds from 11 training recordings, 48 seconds each. Not all their images | All equal |
 | Two Structures candidate | 8,560 rows, none active. Every image present | Gate holds |
 | Test data | Rows counted and digests checked. No test label was compared and no test image was opened in this audit | Closed. Earlier openings are [logged](EXPOSURE_LOG.md) |
 
-The two samples are samples. They do not prove the unread windows or the other 69 videos.
+**Full checks**: labels, rows, digests, decoding and archives. **Sampled checks**: loader batches and the comparison with the source video. The samples do not prove the unread windows, the other seconds of those 11 videos or the other 69 videos.
 
 ## Data cards
 
@@ -81,7 +82,9 @@ All tasks use the frozen split of 50, 14 and 16 operations. Two training operati
 | `cholect50` | 36 | 1.5 GB | Images for triplets |
 | `release_manifest.json`, `README.md` | 2 | small | File list, licence and rules |
 
-The program trusts the file list in `manifests/surgcoach-model-data-1.0/`, not the one beside the data. It refuses an extra or missing file, and a changed file of the tasks you choose. Files that Windows, macOS or Drive add by themselves are ignored. It never deletes a file that it did not make. A new version gets a new folder name, so versions cannot mix.
+That is 104 listed files and the list itself, **105 files** in all. The archives hold **217,722 images**. The tables name **210,917** of them as labelled images. The other 6,805 are CholecT50 images without a usable triplet label. A window can show them as past images, and blank ones are masked.
+
+The program trusts the file list in `manifests/surgcoach-model-data-1.0/`, not the one beside the data. It refuses an extra or missing file, and a changed file of the tasks you choose. A genuine system file of macOS or Windows is ignored and never copied. Any other hidden file is refused. `--full` checks every byte of the package, accepts no extra file at all, and also reads the local files of tasks that you did not choose. It never deletes a file that it did not make. A new version gets a new folder name, so versions cannot mix.
 
 The package was built from the audited private release `surgcoach-data/2026-12-25`, list `284b898923851f66cbcacde4508bfa773e73e2c5c8c6f790b333733e88289203`. That folder also holds test rows, so only the data team uses it.
 
@@ -120,4 +123,4 @@ The [usage rules](DATA_QUALITY.md#usage-rules) give the reason and the code for 
 - The other 69 Cholec80 recordings were not compared picture by picture with the source.
 - Labels are taken as published. Their clinical correctness was not judged.
 - Haze and "overexposed" flags describe the look of an image. They are not defect labels.
-- The same AI agent wrote the tools, built the files and checked them. A separate AI review confirmed 18 defects in the code, and a second one found errors in these pages and in the copy step. The confirmed ones were fixed. No person has repeated the work yet.
+- The same AI agent wrote the tools, built the files and checked them. A separate AI review confirmed 18 defects in the code, and a second one found errors in these pages and in the copy step. The confirmed ones were fixed. A third AI review (ChatGPT and Codex) reports that all 105 package files and 136 private release files match their digests, and that the 942 tests of that revision pass. No person has repeated the work yet.

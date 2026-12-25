@@ -2,7 +2,7 @@
 
 25 December 2026 · This is the only status page. Change it when a result or the next step changes. History: [archive](archive/README.md).
 
-**In one line** · The data for phase, tools, action and triplets is ready for the model team. Two Structures is built and waits for one decision. No model has been trained.
+**In one line** · The data for phase, tools, action and triplets is ready for the model team. No training is authorized yet. Two Structures is built and waits for one decision. No model has been trained.
 
 ## Now
 
@@ -22,8 +22,8 @@
 - Every one of 411,618 training and validation labels equals the original annotation file.
 - Every one of the 210,917 images that the tables name was decoded and equals its recorded digest.
 - V1.0, V2.0, V1.1 and V2.1 rebuild byte for byte from the source files.
-- 11 training recordings were compared picture by picture with the source video. The other 69 were not.
-- A clean-room run used only the README and the package: install, copy, all four tasks, the notebook's steps and 942 tests passed. The defects of the last review were refused.
+- **Sample only**: 528 seconds from 11 training recordings equal the source video, 48 seconds each. The other 69 recordings were not compared this way.
+- A clean-room run used only the README and the package: install, copy, all four tasks, the steps of the notebook and all tests passed. The defects of the last review were refused.
 - The checks were done by scripts and AI agents. **No person has repeated them yet** (S51).
 
 ## Open limits

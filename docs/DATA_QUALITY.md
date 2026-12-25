@@ -6,7 +6,7 @@
 
 - **The images are good enough to train on.** The flags find 1,734 of 115,189 training images (1.5%) with no useful view. Most show the room, cloth or the inside of the trocar. By eye the true share is nearer 2 to 3%. Validation has more: 797 of 30,040 (2.7%).
 - **The Two Structures labels are the weak point, not their images.** Only 27 of 6,879 candidate training seconds have a poor or missing view.
-- **The cache is exact.** On 11 training recordings, 528 of 528 compared seconds equal the source frame.
+- **The cache equals the source wherever we compared it**: 528 of 528 seconds, a sample from 11 training recordings.
 - **Resizing costs detail.** 256×256 squeezes a wide picture. It is fine for a first baseline and weak for thin instruments and clips.
 
 ## Usage rules

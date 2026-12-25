@@ -29,7 +29,27 @@ Saying nothing is safe in every row. The blocked data stays blocked.
 **Meaning** · Who may read the data, where it is and which machine runs the first baseline.
 **Evidence** · All 80 recordings are cached and checked. Loaders passed for all four tasks. [Sizes and speed](DATA_RELEASE.md#storage-and-time).
 **Benefit** · The first baseline can start. **Risk** · Low. The licence allows non-commercial research only, so access stays inside the team.
-**To accept** · SW1 writes in [issue #15](https://github.com/YosefShabaan/surgcoach/issues/15): the package version, who has access, the machine and the first task. We suggest `tools` or `phase`. Starting the run is still the lead's decision.
+**To accept** · SW1 copies this card to [issue #15](https://github.com/YosefShabaan/surgcoach/issues/15) and fills in the empty lines. Starting the run is still the lead's decision.
+
+| Run card | Value |
+| --- | --- |
+| Data | `surgcoach-model-data-1.0`, 105 files, 4.9 GB. File list SHA-256 `e60aca181372eb882886f61884a07f2cf00ebf967a8d5939fa96d86ccffbd53a` |
+| Code | Revision `d80e4490fa86d1e1ddaf370b2bf9c35f79df096c` |
+| Tasks open | Phase, tools, action, triplets. One task per run. We suggest `tools` or `phase` first |
+| Split | 48 training and 14 validation recordings. Triplets 28 and 8. Test is not in the package |
+| Sample | 8 images at one per second, 256×256, past only, with a mask |
+| Preparation | `python -m surgcoach.data.model_data <package> <local> --full`, about 6 minutes |
+| Local disk and memory | 4.7 GB, and about 1 GB for each loader process |
+| Reading speed | 43 to 51 samples per second on two CPU cores. More loader processes are faster |
+| One pass at that speed | Phase or tools 45 minutes, action 16, triplets 18, without the model |
+| First setting | No rebalancing. Training statistics from `configs/normalization.json`. No left to right flip |
+| Report | Mean over recordings, each class, and the [scores to beat](DATA_RELEASE.md#data-cards) |
+| Kept out | Two Structures, the 96 segments, the five extra recordings, joint training, test |
+| GPU memory and training time | Not measured. No model has run |
+| Who may read the data | |
+| Machine and GPU | |
+| First task and person | |
+| Approved by, date | |
 
 ## S53: Two Structures weak labels
 
@@ -57,7 +77,7 @@ Seconds, segments and operations for each way of sampling:
 - Of the 43 training operations with an explicit grade, 25 have more than one grade, so the recording alone does not give the answer. The other 18 have one grade.
 - Grade 0 can mean "not achieved" or "not visible". The source does not separate them.
 
-**To accept** · Yosef fills in the record in the [V1 contract](DATA_CONTRACT_v1.md#weak-label-candidate). Its two digests are in `manifests/v1.1-rc1/weak_summary.json`. The data team then runs one command, and the loader opens 6,879 training and 1,681 validation seconds.
+**To accept** · Yosef fills in the record in the [V1 contract](DATA_CONTRACT_v1.md#weak-label-candidate). Its two digests are in `manifests/v1.1-rc1/weak_summary.json`. The data team then runs `scripts/activate_two_structures.py` with that record. It builds V1.1 and the CVS task of V2.1 in a new folder, with 6,879 training and 1,681 validation seconds, and it stops if any other task changes by a byte. The step was tested on made-up data only.
 **To reject** · Do nothing. The candidate stays inactive and the code refuses it.
 
 ## The 96 segments under review
@@ -137,5 +157,6 @@ Add a row for each new decision. Do not rewrite old ones.
 - D13 · 25 December 2026 · Engineering decision, open to change by the lead · The model team gets its own package without test, held or quarantined recordings. Its file list is trusted only from Git. Reason: the earlier copy tool accepted extra files and kept old ones.
 - D14 · 25 December 2026 · Engineering decision, open to change by the lead · One status page, one release guide and one decision page replace nineteen overlapping ones. The old pages are in [the archive](archive/README.md).
 - D15 · 25 December 2026 · Engineering decision, open to change by the lead · Removed because their job is done or another check covers it: the K01 run-card tool, the V3 baseline audit, the old copy tool and the large reproducibility script. Its guarantees are now tests, and `scripts/check_s51.py` does the S51 comparison. All of it stays in the Git history.
+- D16 · 25 December 2026 · Engineering decision, open to change by the lead · The README and the notebooks use one fixed code revision instead of a branch. Reason: a branch can change after the data was checked.
 
 A new finding pauses only the work it affects. If a source or its timing changes, rebuild into a new folder and count again.

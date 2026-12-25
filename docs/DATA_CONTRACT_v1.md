@@ -91,6 +91,13 @@ these fields and passes it with `--acceptance`:
 
 The code checks that the record names this policy and this file. It cannot prove who wrote it.
 
+**After S53, in this order**
+
+1. Run `scripts/activate_two_structures.py` without `--acceptance`. It checks the inputs and prints the record to fill in.
+2. Yosef fills in his name, the date and the uses. Run it again with `--acceptance` and a new folder.
+3. Copy its `tables` folder to the private release, and commit its `views_summary.json` as `manifests/<new version>/views_summary.json`.
+4. In `model_data.py` raise `VERSION` and add `"cvs"` to `TASKS`. In `build_model_data.py` point `SUMMARY` and `SOURCE["tables"]` to the new tables. Build, review and commit the new file list. The delivered package 1.0 stays as it is.
+
 **Eligibility chain** · No single flag activates a label. `verify_activation` derives the candidate again from
 the ledger and compares it with the acceptance, the recorded digests and every active row: segment, grade,
 split, use, review state, exclusion reason and hold. `TwoStructuresDataset` and the V2.1 builder both call it.
