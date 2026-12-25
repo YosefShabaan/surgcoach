@@ -1,42 +1,27 @@
-# SurgCoach — Agent & Engineering Rules
+# Rules for people and agents
 
-## Project Context
-SurgCoach is a Surgical Video Understanding Platform for recorded laparoscopic cholecystectomy videos evaluated at 1x playback speed with strict causal constraints.
-- **V1 Scope (Active Priority):** `Cholec80` + `Cholec80-CVS` -> Two Structures Specialist (`0/1/2`) + deterministic Rule-Based Coach.
-- **V2 Scope (Deferred):** `CholecT50`, `Cross-CholeAct`, multi-task Student AI, Teacher VLM, RAG. Do not couple V1 data or training pipelines to V2 datasets.
+SurgCoach reviews recorded laparoscopic cholecystectomy at 1× speed. V1 is Two Structures (Cholec80 and Cholec80-CVS). V2 adds phase, tools, action and triplets. Start with [the status page](docs/PROJECT_STATUS.md), then the linked issue.
 
-## Non-Negotiable Invariants
-1. **Raw Data Is Read-Only:** Never write to, rename, or modify anything under `MyDrive/cholec`. All generated caches, manifests, and reports go to `MyDrive/SurgCoach` or local ignored cache directories.
-2. **Zero Future Leakage (Causal Replay):** Every model, dataset window, and Coach rule must respect `playback_cutoff` (past + current frames only, never future frames).
-3. **Surgery-Level Split Integrity:** Splits (`train / val / test`) are strictly by surgery/video ID. Never leak a surgery across splits. Never modify a frozen split file (`splits_v1.json`) without explicit user approval.
-4. **Never Touch Sealed Test:** Do not tune thresholds, hyperparameters, or inspect error cases on `test` surgeries. Use `val` only.
-5. **Label Semantics:** Keep `explicit_zero`, `background_calot`, `unknown`, and `excluded_overlap` explicitly tagged in manifests. Never silently drop or merge disputed rows without logging counts.
-6. **Training Data Performance:** Never decode full 25 FPS MP4 streams inside a PyTorch training `Dataset.__iter__`. Training datasets must be map-style `torch.utils.data.Dataset` reading from the verified `1 FPS` frame cache so `DataLoader(shuffle=True)` mixes surgeries per mini-batch.
-7. **Surgical Domain Augmentations:** Do NOT apply `RandomHorizontalFlip` to laparoscopic cholecystectomy frames (it inverts left/right anatomy). Use mild `ColorJitter`, `RandomResizedCrop`, and small `RandomRotation` (`<= 10 deg`).
+## Never
 
-## Codebase Conventions
-- All reusable logic lives in `src/surgcoach/` (Python 3.12+, type hints, English code/docstrings/commits).
-- `notebooks/` are thin Colab runners only (mount Drive, `git pull`, call functions from `src/surgcoach/` or `scripts/`).
-- Every script that writes an artifact must be deterministic (fixed seed) and emit a `summary.json` with exact row/video counts and SHA-256 hashes.
+1. **Change raw data.** Source folders are read-only. A finished release is never overwritten. New output goes to a new folder.
+2. **Use the future.** Every window, model and rule sees only the current and earlier frames. A missing frame is masked, never replaced.
+3. **Change the split.** `manifests/v1.0/splits_v1.json` is by operation and frozen. Held recordings (video15, video37) and VID56 stay out.
+4. **Open the test split.** No tuning, error analysis or statistics on it. Log any opening in [the exposure log](docs/EXPOSURE_LOG.md).
+5. **Invent or accept a label.** A segment grade is not a frame label. Missing, skipped, contested or invisible is not a negative. Tests, scripts and AI reviews approve nothing. Only the project lead activates labels or starts training.
+6. **Publish private material.** This repository is public. Keep data, images, private links, per-case rows, user names, secrets and local paths out of commits, issues and notebook outputs. Report totals only.
+7. **Mix sources by time shift.** Triplets stay on their own images until [OD-02](docs/DECISIONS.md#od-02-joint-training) is decided.
+8. **Merge, close or delete on GitHub** without the project lead's clear yes.
 
-## Required Agent Workflow
-1. **Explore, Plan, Continue:** Inspect the relevant files and record a short plan. Do not wait for approval on category A work. Follow [the execution policy](docs/AUTONOMOUS_EXECUTION.md), [the decision policy](docs/DECISION_POLICY.md) and [the research protocol](docs/RESEARCH_PROTOCOL.md) for research, escalation and choosing the next task.
-2. **Verify changes:** Test affected behavior and run the project checks (including `scripts/verify_reproducibility.py`, which complements PR `#41`'s `scripts/verify_digests.py` for public manifest parity and synthetic V1/V2 determinism). Compare failures with the same base environment. Record inherited failures separately. Fix new regressions before integration.
-3. **Keep Diffs Focused:** Do not refactor unrelated modules or touch V2 files when working on V1 tasks.
+## Always
 
-## Start every SurgCoach session
+- Continue without asking on code, tests, research and documents. Ask for what needs the lead, a clinician, private access or a destructive step. When one task waits, take the next.
+- Put logic in `src/surgcoach/`. Notebooks only call it. Scripts give the same output for the same input.
+- Train from the 1 per second cache with a map-style dataset. Never decode whole videos inside a loader. Never flip images left to right: it changes the anatomy.
+- Run `python -m pytest`. Never disable or loosen a test to get a pass. Test on made-up data first.
+- Separate what you measured from what was reported, skipped or not run.
+- Before a run on real data, say which data, how much storage and which new folder.
+- When a result or the next step changes, update [the status page](docs/PROJECT_STATUS.md). Put decisions in [the log](docs/DECISIONS.md). Do not add another status page.
+- Write code and documents in English. Explain to the team in simple Arabic when asked.
 
-1. Read [CURRENT_TASK.md](CURRENT_TASK.md) and [SESSION_HANDOFF.md](SESSION_HANDOFF.md) from this checkout first. Compare their active task, branch and evidence revision with the actual working tree. Read [status](docs/PROJECT_STATUS.md), [the sprint](docs/SPRINT_CURRENT.md) and the selected issue. Confirm the branch, revision, working tree and task dependencies. Treat release candidates, the default branch and PR 3 as separate trees.
-2. Follow [the blocker register](docs/BLOCKER_REGISTER.md) for the next eligible data task. Continue independent work while reviews or decisions are pending. Coordinate edits to shared files.
-3. Separate source observations from authorization. A segment grade is not a frame label. Never infer a negative from missing, contested, invisible or skipped data. Never approve real labels, clear a hold or open training on the basis of tests alone.
-4. Keep raw data, per-case review queues, private links, user identifiers, secrets, media and local paths out of public changes, issues and logs. Check staged additions and notebook outputs. Report only aggregates. Default verification uses local synthetic inputs.
-5. Before any real-data run, state the dataset and task, notebook or script, permission scope, estimated read and storage volume and a new output destination. Check the agreed scope. Never overwrite a frozen release.
-6. Record measured results separately from earlier reports, proposals, skips and blockers. Update only the affected public status and decision entries. Follow [contribution guidance](CONTRIBUTING.md). Publish within the user’s authorization. Merges need explicit owner authorization.
-7. Use English for engineering artifacts and Egyptian Arabic for explanations to the project lead when requested. Assist a human reviewer. Never present output as operative advice or clearance.
-
-## Resume and save progress
-
-- Inspect `git status --short --branch`, `git rev-parse HEAD` and local changes before editing. Check the current user request, tracker and checkpoint together. If state is inconsistent, reconcile it before acting on the affected task. Preserve existing edits. Do not reset the checkout, overwrite someone else's changes or replay completed work to recreate context.
-- After each meaningful milestone, new blocker or change of direction, and before switching tools or running low on context, update [the active task](CURRENT_TASK.md) and [the handoff](SESSION_HANDOFF.md) together when in scope. Follow [the handoff checklist](.agents/skills/session-handoff/SKILL.md). Refresh while work is in progress because a sudden quota stop can prevent a final write.
-- In read-only sessions, return the proposed updates in chat without editing. Report what is saved locally, committed, pushed or merged. A different machine sees only changes available on its checked-out branch. Publish only authorized, reviewed changes. Keep private evidence outside Git.
-- If automatic discovery fails, open the relevant `.agents/skills/<name>/SKILL.md` from the actual repository root. Never assume another agent's chat, permissions, environment or uncommitted files are available.
+Checklists in `.agents/skills/`: resume, handoff, leakage, dataset validation and pull request review.

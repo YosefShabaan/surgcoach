@@ -1,48 +1,84 @@
 # SurgCoach
 
-SurgCoach helps a person review moments in a recorded laparoscopic cholecystectomy. Plan A starts with the Two Structures criterion at 1× replay. The current work is **data readiness**. Training and evaluation are blocked.
+SurgCoach helps a person review moments in a recorded laparoscopic cholecystectomy (gallbladder removal). It works on recorded video at normal speed and uses only what was already shown. It is a graduation project, not a clinical tool.
 
-## Resume with any agent
+This repository holds the data engineering. The data for four tasks is finished. Scripts and AI agents checked it, and a person has not repeated that yet. **No model has been trained yet.** [Status](docs/PROJECT_STATUS.md)
 
-Open the intended checkout at its project root. [AGENTS.md](AGENTS.md) contains shared rules. [CLAUDE.md](CLAUDE.md) imports them for Claude Code. If your tool has no automatic discovery, paste this once.
+| Task | You predict | Data |
+| --- | --- | --- |
+| `phase` | One of 7 phases | Ready |
+| `tools` | Which of 7 tools are visible | Ready |
+| `action` | One of 7 actions | Ready |
+| `triplets` | Which of 100 instrument, verb and target sets | Ready. Many rare classes |
+| Two Structures | Grade 0, 1 or 2 | Waits for a [decision](docs/DECISIONS.md#s53-two-structures-weak-labels) |
 
-```text
-Read AGENTS.md, CURRENT_TASK.md and SESSION_HANDOFF.md from the repository root.
-Check the working tree, revision and linked issue. Tell me what is verified,
-what is blocked and which task you are starting. Follow
-docs/AUTONOMOUS_EXECUTION.md and continue within the requested scope.
-```
+## Quick start
 
-[Current task](CURRENT_TASK.md) · [Last handoff](SESSION_HANDOFF.md) · [How to save progress](AGENTS.md#resume-and-save-progress)
+You need Python 3.10 or newer, about 6 GB of free disk and access to the private folder `surgcoach-model-data-1.0`. Ask SW1 for it.
 
-When changing machines, open the branch containing the latest saved work. Local edits and unsent chat messages stay on the original machine. When handing off a dirty workspace, preserve its changes and record what remains local.
+**In Colab** · Open `notebooks/use_data_release.ipynb` and run it from top to bottom.
 
-## Start here
-
-| If you need to… | Open |
-| --- | --- |
-| Pick the next task and see who reviews it | [Current sprint](docs/SPRINT_CURRENT.md) · [Issues](https://github.com/YosefShabaan/surgcoach/issues) |
-| Check what actually ran | [Project status](docs/PROJECT_STATUS.md) · [Engineering review](docs/REVIEW_BASELINE.md) |
-| Understand product goals and engineering milestones | [Master plan](docs/MASTER_PLAN.md) · [Architecture](docs/ARCHITECTURE.md) |
-| Check data gates and outstanding tasks | [Data plan 1.8 and 32 issues](docs/DATA_PLAN.md) · [10 source guides](docs/DATA_PLAN.md#dataset-guides) · [Integration](docs/datasets/DATA_INTEGRATION.md) · [Decisions](docs/DECISIONS.md) |
-| Work in Antigravity | [Agent rules](AGENTS.md) · [Model setup](docs/ANTIGRAVITY.md#model-setup) · [Continue data work](docs/ANTIGRAVITY.md#continue-the-project) |
-| Propose a change | [Branch, test and review workflow](CONTRIBUTING.md) |
-
-## Local checks
-
-From the repository root, run the setup checks with Python 3.12. They need only the standard library.
+**On your machine**
 
 ```sh
-python -B tests/test_project_setup.py
+git clone -b integration/data-tools-v1.0-rc1 https://github.com/YosefShabaan/surgcoach && cd surgcoach
+python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e ".[data]"
+python -m surgcoach.data.model_data <private folder> <fast local folder>
 ```
 
-Use an isolated environment for the Python suite. On Windows PowerShell run the following commands.
+Leave out `-b …` once the final pull request ([#57](https://github.com/YosefShabaan/surgcoach/pull/57)) is merged.
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
-python -m pytest tests/ -q -rs
+The last command copies the data, compares every file with the list in this repository and unpacks the images. It stops if a file is missing, changed or does not belong there. It is safe to run again.
+
+```py
+from torch.utils.data import DataLoader
+from surgcoach.data.model_data import open_task
+
+train = open_task("<fast local folder>", "tools", "train")   # or "phase", "action", "triplets", and "val"
+batch = next(iter(DataLoader(train, batch_size=16, shuffle=True, num_workers=0)))
+print(batch["image"].shape, batch["target"].shape)           # [16, 8, 3, 256, 256] [16, 7]
 ```
 
-Check the [known baseline failure](docs/REVIEW_BASELINE.md) and missing optional dependencies before interpreting counts. The private combined snapshot has different code and tests. Historical [V1](docs/DATA_CONTRACT_v1.md) and [V2](docs/DATA_CONTRACT_v2.md) contracts describe data formats. Neither grants permission to train. No media or source data is needed for these checks.
+For real runs set `num_workers` to 2 or more. In a script on Windows or macOS, put the code under `if __name__ == "__main__":` then.
+
+| In a batch of B | Shape | Meaning |
+| --- | --- | --- |
+| `image` | B × 8 × 3 × 256 × 256 | Eight images, one per second, from 0 to 1. The last one is the labelled second |
+| `history_mask` | B × 8 | False where a past image does not exist. Ignore that slot |
+| `target` | B, or B × 7 for tools, B × 100 for triplets | Class number, or 0 and 1 for each class |
+| `video_id`, `timestamp_sec` | B | Recording and second. Report scores per recording |
+
+Before your first run, read [the data release](docs/DATA_RELEASE.md): class support, scores to beat, licence and limits. The test recordings are not in the folder, on purpose.
+
+## Where things are
+
+| Folder | Content |
+| --- | --- |
+| `src/surgcoach/data/` | The V1 and V2 data: loader, checks, split and label rules |
+| `src/surgcoach/research/` | Tools for later work, such as questions and masks. The release does not use them |
+| `scripts/` | Programs of the data team: build, check and package. `scripts/audits/` holds measurements behind the reports |
+| `notebooks/` | One to use the data, two to rebuild it |
+| `manifests/` | The frozen split, summaries and digests of each release. No data |
+| `configs/` | Digests for the independent repeat (S51) and image statistics |
+| `tests/` | All tests. They use made-up data and need no access |
+| `docs/` | Pages below. `docs/archive/` is history |
+
+| Page | For |
+| --- | --- |
+| [Project status](docs/PROJECT_STATUS.md) | What is done, blocked and next |
+| [Data release](docs/DATA_RELEASE.md) | Using the data |
+| [Data quality](docs/DATA_QUALITY.md) | Image and label quality, and the rules for using them |
+| [Decisions](docs/DECISIONS.md) | Open decisions and the log |
+| [Architecture](docs/ARCHITECTURE.md) | The product and the planned models |
+| [V1 contract](docs/DATA_CONTRACT_v1.md) · [V2 contract](docs/DATA_CONTRACT_v2.md) · [Sources](docs/datasets/DATA_INTEGRATION.md) | How each file is built |
+| [Task register](docs/DATA_PLAN.md) | The 32 issues |
+
+## Change the code
+
+```sh
+pip install -e ".[data,build,dev]"
+python -m pytest
+```
+
+Then read [CONTRIBUTING](CONTRIBUTING.md). AI agents start from [AGENTS](AGENTS.md).
