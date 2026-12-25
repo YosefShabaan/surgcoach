@@ -1,0 +1,218 @@
+{
+  "release": "v2.1-rc1",
+  "anchored_to": "manifests/v1.0/splits_v1.json",
+  "cvs_source": "manifests/v1.1-rc1",
+  "joint_training_status": "BLOCKED_PENDING_ALIGNMENT_AND_CVS_REVIEW",
+  "v1_splits_sha256": "a28ef4212881240a9c1bad0a66b92ebb83e1498adfa9b6517405440287ea2764",
+  "alignment_policy": {
+    "global_shift_applied": false,
+    "historical_rgb_probed_case_count": 12,
+    "unverified_extra_t50_ids": [
+      "VID103",
+      "VID110",
+      "VID111",
+      "VID92",
+      "VID96"
+    ],
+    "vid56_quarantined": true
+  },
+  "vocabularies": {
+    "phases": [
+      "Preparation",
+      "CalotTriangleDissection",
+      "ClippingCutting",
+      "GallbladderDissection",
+      "GallbladderPackaging",
+      "CleaningCoagulation",
+      "GallbladderRetraction"
+    ],
+    "tools": [
+      "Grasper",
+      "Bipolar",
+      "Hook",
+      "Scissors",
+      "Clipper",
+      "Irrigator",
+      "SpecimenBag"
+    ],
+    "actions": [
+      "Dissecting",
+      "Exposing",
+      "Cutting",
+      "Suctioning_Irrigating",
+      "Coagulating",
+      "Clipping_Unclipping",
+      "Idle"
+    ],
+    "raw_to_canonical_action_id": {
+      "0:Dissecting": 0,
+      "1:Exposing": 1,
+      "2:Cutting": 2,
+      "3:Suctioning_Irrigating": 3,
+      "5:Coagulating": 4,
+      "6:Clipping_Unclipping": 5,
+      "7:Idle": 6
+    },
+    "num_cvs_classes": 3,
+    "num_triplets": 100
+  },
+  "reconciliation_v2_0_vs_v2_1": {
+    "status": "VERIFIED",
+    "v1_0_train_bg_overlap_keys": 601,
+    "v1_0_train_bg_overlap_keys_masked_in_v2_1": 601,
+    "held_surgery_rows_zeroed_all_5_masks": 3292
+  },
+  "total_rows": 252389,
+  "total_surgeries": 115,
+  "per_split_counts": {
+    "train": {
+      "rows": 126296,
+      "surgeries": 55,
+      "domains": {
+        "cholec80": 118481,
+        "cholect50_extra": 7815
+      }
+    },
+    "val": {
+      "rows": 30040,
+      "surgeries": 14,
+      "domains": {
+        "cholec80": 30040
+      }
+    },
+    "test": {
+      "rows": 36057,
+      "surgeries": 16,
+      "domains": {
+        "cholec80": 36057
+      }
+    },
+    "ood_test": {
+      "rows": 59996,
+      "surgeries": 30,
+      "domains": {
+        "cholecane_tw": 59996
+      }
+    }
+  },
+  "per_domain_counts": {
+    "cholec80": {
+      "rows": 184578,
+      "surgeries": 80,
+      "splits": {
+        "test": 36057,
+        "train": 118481,
+        "val": 30040
+      }
+    },
+    "cholect50_extra": {
+      "rows": 7815,
+      "surgeries": 5,
+      "splits": {
+        "train": 7815
+      }
+    },
+    "cholecane_tw": {
+      "rows": 59996,
+      "surgeries": 30,
+      "splits": {
+        "ood_test": 59996
+      }
+    }
+  },
+  "task_coverage": {
+    "global": {
+      "has_phase": 181286,
+      "has_tools": 181208,
+      "has_cvs": 0,
+      "has_triplets": 86382,
+      "has_action": 131687
+    },
+    "per_split": {
+      "train": {
+        "has_phase": 115189,
+        "has_tools": 115141,
+        "has_cvs": 0,
+        "has_triplets": 59628,
+        "has_action": 44648
+      },
+      "val": {
+        "has_phase": 30040,
+        "has_tools": 30026,
+        "has_cvs": 0,
+        "has_triplets": 13875,
+        "has_action": 10886
+      },
+      "test": {
+        "has_phase": 36057,
+        "has_tools": 36041,
+        "has_cvs": 0,
+        "has_triplets": 12879,
+        "has_action": 16157
+      },
+      "ood_test": {
+        "has_phase": 0,
+        "has_tools": 0,
+        "has_cvs": 0,
+        "has_triplets": 0,
+        "has_action": 59996
+      }
+    },
+    "cvs_observations_preserved": 73773
+  },
+  "held_surgeries": [
+    "video15",
+    "video37"
+  ],
+  "held_surgery_rows_zeroed_all_5_masks": 3292,
+  "identity_unverified_rows": 7815,
+  "joint_training_eligible_rows": 0,
+  "cross_choleact_key_history_t3_cholec80": {
+    "listed_endpoints": 72686,
+    "complete_t3": 72512,
+    "missing_before_first_listed": 160,
+    "missing_after_internal_gap": 14,
+    "complete_t16": 71381
+  },
+  "cross_choleact_key_history_t3_cholecane": {
+    "listed_endpoints": 59996,
+    "complete_t3": 59701,
+    "missing_before_first_listed": 60,
+    "missing_after_internal_gap": 235,
+    "complete_t16": 58113
+  },
+  "excluded": {
+    "cholect50_vid56_quarantine_keys": 1837,
+    "cholect50_vid56_black_keys": 136,
+    "cholect50_black_keys_total_non_vid56": 2759,
+    "cholect50_black_frames_dropped_extra": 1042,
+    "cholect50_black_keys_masked_cholec80": 1717,
+    "cholect50_black_observed_triplets_preserved_and_masked_cholec80": 68,
+    "cholect50_extra_unassigned_rows": 1517,
+    "cholect50_shared_unassigned_rows": 6590,
+    "cross_choleact_internal_gap_seconds": 81,
+    "cross_choleact_internal_gaps_by_action": {
+      "Clutching": 41,
+      "Gauze_wiping": 40
+    },
+    "cross_choleact_gap_affected_videos": [
+      "video02",
+      "video11",
+      "video52",
+      "video53",
+      "video62",
+      "video68"
+    ],
+    "trimmed_trailing_phase_rows": {
+      "video15": 1,
+      "video37": 1
+    }
+  },
+  "sha256": {
+    "splits_v1.json": "a28ef4212881240a9c1bad0a66b92ebb83e1498adfa9b6517405440287ea2764",
+    "t50_black_keys.csv": "81c6946ea8f23d2ce9ec0f9372a680dca9bfdced6e824f572a4600d5d9002474",
+    "manifest_multitask_v2.csv": "bb59b27f10893b0988fc7b6d7e2cce2c2fa33eac5dd12e9224e2cd9e07141d63",
+    "vid56_quarantine_v2_1.csv": "bdaabc7775e6ffd0f9c674c8cfaa4eed87e7af2d502b68a0db3a691c48c6b114",
+    "reconciliation_v2_0_vs_v2_1.json": "938c493b315ff141fe4d592c22fe569840f17f29b5210d3ccad633a5bb3e6878"
+  }
+}
