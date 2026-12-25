@@ -11,7 +11,7 @@
 
 ## Usage rules
 
-Short rules that follow from the numbers below. The helpers are in `surgcoach.data.usage` and are optional.
+Short rules that follow from the numbers below. The helpers are in `surgcoach.data.usage` and are optional. `no_view` finds 1,737 training and 799 validation images of Cholec80. The audit below, with a slightly different image reader, finds 1,734 and 797.
 
 | Rule | Do | Do not | Helper |
 | --- | --- | --- | --- |
