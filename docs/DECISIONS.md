@@ -38,7 +38,7 @@ Saying nothing is safe in every row. The blocked data stays blocked.
 | Tasks open | Phase, tools, action, triplets. One task per run. We suggest `tools` or `phase` first |
 | Split | 48 training and 14 validation recordings. Triplets 28 and 8. Test is not in the package |
 | Sample | 8 images at one per second, 256×256, past only, with a mask |
-| Preparation | `python -m surgcoach.data.model_data <package> <local> --full`, about 6 minutes |
+| Preparation | `python -m surgcoach.data.model_data <package> <local> --full`, about 5 minutes from a mounted Drive |
 | Local disk and memory | 4.7 GB, and about 1 GB for each loader process |
 | Reading speed | 43 to 51 samples per second on two CPU cores. More loader processes are faster |
 | One pass at that speed | Phase or tools 45 minutes, action 16, triplets 18, without the model |
