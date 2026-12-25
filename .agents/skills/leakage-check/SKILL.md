@@ -1,12 +1,14 @@
 ---
 name: leakage-check
-description: "Check surgery splits, temporal joins, overlap exclusions or reference-answer leakage before a SurgCoach data or evaluation change."
+description: "Check the operation split, future frames, joins and answer leaks before a SurgCoach data or evaluation change."
 ---
 
-# Leakage Check
+**Split** · Group by operation, with every derived file. Train, validation and test must not share one. Use the frozen split. Do not open test content to check it.
 
-Use the relevant contract and docs/DECISIONS.md. Check frozen membership and grouping by parent operation including all derivatives. Verify disjointness without opening held-out content. Confirm exposure exclusions are applied at whole-recording level.
+**Time** · Compare exact frame numbers or times. Never round a cutoff up to a whole second. Replace everything after a chosen moment and assert that earlier outputs stay the same. Cover the first frame, a gap, a pause, a seek and a change of recording. A missing slot stays masked.
 
-Use synthetic intervals that touch, nest, reverse and conflict. Build exclusion coverage before filtering eligible rows. Ensure no contested second returns as background. For retrieval, exclude disallowed origins, self, same-frame siblings and normalized duplicates before tokenization, IDF and top-k. Mutate hidden answers and check ranking invariance.
+**Labels** · Build the exclusion map before filtering, so that a contested second never returns as background. Test intervals that touch, nest, reverse and conflict.
 
-Return counts or a minimal synthetic counterexample for each applicable check. Describe unavailable evidence explicitly and block only the affected use. Never publish real identifiers, offsets or questions.
+**Retrieval** · Filter by case, split, origin and time, and remove the question itself and its variants, before any ranking. Change the hidden answers and assert the same ranking.
+
+Report totals or a small made-up counterexample. Say what you could not check.

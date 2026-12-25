@@ -1,6 +1,18 @@
 # Product architecture and experimental boundary
 
-[Master plan](MASTER_PLAN.md) · [Data gates](DATA_PLAN.md) · [Evidence](PROJECT_STATUS.md)
+[Status](PROJECT_STATUS.md) · [Tasks](DATA_PLAN.md) · [All 36 product tasks](archive/MASTER_PLAN.md)
+
+## Goal and steps
+
+A reviewer replays a recorded operation at 1×. The system uses only what was already shown, estimates the Two Structures grade and suggests a moment to look at. The reviewer opens that clip separately. Without evidence it shows "unavailable". Clinical use, automatic action and proof of safety are outside this project.
+
+| Step | Work | Done when |
+| --- | --- | --- |
+| G0 | Replay with made-up frames | Numbered frames lead to a repeatable card and a separate clip player |
+| G1 | Data and runtime ready | Sources, labels, split, cache and equal preprocessing in training and replay are checked |
+| G2 | First baseline in the product | A ResNet50 gives a real validation card. Pause, seek, late results and recovery pass |
+| G3 | Fair comparison | Three models on the same moments, chosen on validation, tested once |
+| G4 | Demo that others can repeat | A second person repeats it. Speed and failures are measured |
 
 ## Plan A | Recorded review
 

@@ -1,6 +1,6 @@
 # 01 · Cholec80
 
-[Data plan 1.8](../DATA_PLAN.md) · [Issue register](../DATA_PLAN.md#task-register) · [Current sprint](../SPRINT_CURRENT.md)
+[Data plan 1.8](../DATA_PLAN.md) · [Issue register](../DATA_PLAN.md#task-register) · [Current sprint](../PROJECT_STATUS.md)
 
 **Readiness** · P0 · Full video decode confirmed. Real training cache and replay parity remain open.
 
@@ -28,6 +28,19 @@ The read-only source contains 80 H.264 recordings and 240 text annotation files.
 - Two recordings each have a terminal phase row outside decoded bounds. Dropping the last row repairs length only. Twelve uncertain transitions and seven possible sequences per held case prevent a silent shift. Keep both operations excluded unless independent evidence resolves them.
 - Display labels were 40 ms ahead of the zero-based grid. Keep the presentation timestamp clock. Do not extrapolate a tool annotation to the unobserved tail.
 - The older 38/8/32 reference partition plus two holds retained 83,014 training observations. Never transfer that split to V1. The frozen project split is 50/14/16 before eligibility.
+
+### Prepared for K01 and K03
+
+These use synthetic inputs only. K01, K02 and K03 stay open.
+
+- **K01** · Done. The run-card tool for a first single recording was removed after all 80 recordings were cached. It is in the Git history.
+- **K03 time** · `causal_window` gives one selection rule in presentation ticks for offline and replay use. A missing slot stays missing. Frames from before a seek are refused. Tests cover warm-up, gaps, a later frame in the same second, pause, seek, case switch and changed future frames.
+- **M07 candidate** · `causal_history` reads past frames from a one-second cache. An empty slot holds zeros and is marked in a mask. The released loaders repeat frame 0 or the current frame instead. On the real action rows, a 16-step window would hit this at 46 of 72,686 targets, if the cache is complete. The released loaders are unchanged.
+- **K03 image** · `preprocess` pins RGB, a 256 × 256 stretch, antialiased bilinear resize and fixed ImageNet statistics, with a digest to store beside each cache. A test compares it with the existing validation transform. After JPEG quality 95, one synthetic picture per resolution differed by at most 25/255, with a mean near 1/255. Set the real tolerance on permitted frames before comparing.
+
+**Not connected yet** · No loader, extractor or player imports these modules. The V1.0 extractor still selects by decode index and resizes on its own. Connect them in the V1.1 work before claiming parity.
+
+**Open finding** · The public V1.0 and V2.0 loaders replace a missing history frame with the current frame and repeat frame zero during warm-up. The V1.1 candidate carries a loader correction. Check that it covers both cases before using a public loader for a temporal model.
 
 ## Remaining work and dependencies
 

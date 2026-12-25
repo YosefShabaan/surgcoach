@@ -1,6 +1,6 @@
 # 07 · SSG-VQA
 
-[Data plan 1.8](../DATA_PLAN.md) · [Issue register](../DATA_PLAN.md#task-register) · [Current sprint](../SPRINT_CURRENT.md)
+[Data plan 1.8](../DATA_PLAN.md) · [Issue register](../DATA_PLAN.md#task-register) · [Current sprint](../PROJECT_STATUS.md)
 
 **Readiness** · P2 · Blank-answer exclusion is complete for V3.0. Variant and image validation remain open.
 
@@ -31,6 +31,10 @@ Preserve native question files, variant name, answer, frame identity and candida
 - [ ] [X06 #33](https://github.com/YosefShabaan/surgcoach/issues/33) · Specify tokenizer and vocabulary origin, truncation and padding behavior, target isolation, image matching and batches for accepted examples.
 - [ ] [X02 #25](https://github.com/YosefShabaan/surgcoach/issues/25) · Prevent old or clean variants from serving as evidence for one another.
 - [ ] [X03 #26](https://github.com/YosefShabaan/surgcoach/issues/26) · Report answer quality separately from evidence coverage and abstention.
+
+## Prepared tools
+
+`surgcoach.research.question_audit` is tested on synthetic rows and was not run on the source files. Give each of the five pairs one parent and two variant names. The summary then counts conflicts, repeats and families shared with Cholec80-VQA. A shared family is found only when both sources use one verified frame clock. Different wording of one question stays in separate families and needs a manual sample.
 
 ## Validation and definition of done
 

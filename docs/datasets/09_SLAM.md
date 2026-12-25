@@ -1,6 +1,6 @@
 # 09 · SLAM / LaparoMotion
 
-[Data plan 1.8](../DATA_PLAN.md) · [Issue register](../DATA_PLAN.md#task-register) · [Current sprint](../SPRINT_CURRENT.md)
+[Data plan 1.8](../DATA_PLAN.md) · [Issue register](../DATA_PLAN.md#task-register) · [Current sprint](../PROJECT_STATUS.md)
 
 **Readiness** · P3 · Archive indexing complete. Limited media sample. Group-independent evaluation blocked.
 
@@ -20,6 +20,27 @@ Retain archive, path, parent group, clip ID, native split, loop and artifact fla
 | Groups | All 34 parent groups occur in each of the three native partitions. | Native partitions cannot support a claim of unseen-parent generalization. |
 | Flags | 199 loop flags and 27 positive artifact flags. | Flags need a task-specific inclusion decision. |
 | Media | Nine clips decoded completely, covering 272 frames in the smallest RAR archive. | No conclusion about the other archives. |
+
+### Grouped split proposal for X05
+
+`grouped_split` assigns whole parents, never clips. It ran on the project's clip registry on 22 December 2026. The registry covers all 4,097 clips. Folder and table parent IDs agreed for each one, and no two clips had identical bytes. This is a proposal for AI3 to review. It leaves the native and frozen V1 splits unchanged and links no clip to a V1 surgery.
+
+- **Rule** · 22, 6 and 6 parents. Each class needs at least two parents in every partition. Seed 20261222, 20,000 seeded trials, lowest squared error in class share. No image or model output was used.
+- **Limit** · Three parents per class was not reached, because only eight parents contain the rarest class. One parent holds 943 clips and sits in training. Report results per parent as well as per clip.
+- **Assignment** · Kept outside this repository with the restricted project files. The code reproduces it from the registry.
+
+| Class | Train clips (parents) | Validation clips (parents) | Test clips (parents) |
+| --- | --- | --- | --- |
+| AbdominalEntry | 164 (13) | 29 (4) | 58 (3) |
+| HookCut | 508 (16) | 119 (4) | 171 (3) |
+| LocPanoView | 276 (12) | 54 (2) | 66 (4) |
+| Needle | 268 (4) | 134 (2) | 69 (2) |
+| PanoView | 115 (14) | 31 (3) | 34 (2) |
+| Suction | 647 (17) | 144 (5) | 242 (5) |
+| UseClipper | 770 (16) | 105 (4) | 93 (4) |
+| All | 2,748 (22) | 616 (6) | 733 (6) |
+
+No parent is shared. In the native split, all 34 parents appear in all three partitions.
 
 ## Cleaning decisions and open risks
 

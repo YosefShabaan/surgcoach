@@ -1,20 +1,11 @@
-## Scope
+**Issue** ·
+**What changes** ·
+**How to undo it** ·
 
-- Related issue and intended base
-- Changed behavior and evidence required for closure
-- Rollback or recovery path
+- [ ] `python -m pytest` ran. Failures and skips are listed here:
+- [ ] Results on made-up data and on real data are reported apart
+- [ ] No private link, recording name with a label, image, notebook output or generated file is in the diff
+- [ ] Split, holds, past-only windows and label eligibility are unchanged, or the change is explained
+- [ ] The status page and decision log are updated if needed
 
-## Verification
-
-- [ ] Recorded commands, environment, base versus head results, failures and skips
-- [ ] Ran setup checks and relevant tests, or explained unavailable checks
-- [ ] Separated synthetic results, authorized real checks and prior reports
-- [ ] Reviewed parent identity, split, time, target provenance and masks where applicable
-- [ ] Inspected staged changes for private links, identifiers, media, notebook outputs and generated files
-- [ ] Preserved immutable inputs and documented any change to eligibility
-- [ ] Updated applicable status and decisions
-- [ ] Checked CURRENT_TASK.md and SESSION_HANDOFF.md for changed next actions, evidence, blockers and any local-only work
-
-## Review
-
-Name the proposed review role, remaining risks and any human decision still needed. Do not include private evidence in the PR.
+**Open risk or decision for a person** ·

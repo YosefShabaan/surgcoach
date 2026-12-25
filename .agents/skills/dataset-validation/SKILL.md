@@ -1,12 +1,12 @@
 ---
 name: dataset-validation
-description: "Verify cache integrity, dataset loading, preprocessing parity and task masks with authorized or synthetic inputs."
+description: "Audit a SurgCoach source, cache or loader on made-up or authorized data."
 ---
 
-# Dataset Validation
+**Before** · Name the source, version, task, split and permission. Read docs/DATA_CONTRACT_v1.md or v2 and the guide in docs/datasets/. Start with one valid and one broken made-up example.
 
-Identify the active loader and release before testing. Check trusted source digests, tar paths, dimensions, counts, corrupt frames and stale readiness markers in a disposable directory. Preserve any existing cache.
+**Source** · Compare totals, missing values, bounds, label origin and holds with the original files. Missing, skipped and unknown are not negatives.
 
-Compare offline and replay at the same frame, timestamp and transform settings. Check class support, whole-surgery holds, explicit-zero provenance, unknown labels, missing history and absent-task denominators. Confirm a requested joint subset fails closed if empty. A successful image decode alone does not prove source identity.
+**Cache and loader** · Check digests, paths, sizes, frame counts and decoding in a temporary folder. A decoded image does not prove which recording it is. Check window order, masks, holds, class support and tasks without labels. Preprocessing must be equal in training and replay.
 
-Return synthetic and real results separately. Before a real cache test state notebook or script, dataset, expected read volume and destination. Start with one permitted training recording. Never extract all data by default.
+Report made-up and real results apart, and samples as samples. Never approve a label or training.

@@ -1,6 +1,6 @@
 # 05 · CholeCANE
 
-[Data plan 1.8](../DATA_PLAN.md) · [Issue register](../DATA_PLAN.md#task-register) · [Current sprint](../SPRINT_CURRENT.md)
+[Data plan 1.8](../DATA_PLAN.md) · [Issue register](../DATA_PLAN.md#task-register) · [Current sprint](../PROJECT_STATUS.md)
 
 **Readiness** · P2 · External-domain inventory only. Evaluation has not run.
 
@@ -20,6 +20,12 @@ Keep external clips, native annotation lists, original source partitions and par
 | Media sample | 7/7 selected clips from a single source recording decoded, totaling 1,259 frames. | Six clips contained 180 frames and one contained 179. The sample does not establish corpus-wide coverage. |
 | Action history | 59,701 complete three-step histories, 60 short starts and 235 incomplete after gaps. 58,113 sixteen-step histories complete. | Historical list membership does not certify clip timing. |
 
+## Checks on the real table, 23 December 2026
+
+The full action table reproduces 59,996 rows, 30 operations and the history counts above. The 1,788 unlisted seconds are classes that the source leaves out of its benchmark. They are not lost labels. The team's download report covers all 61,784 clips, with 300 decoded, so the seven-clip sample is no longer the only media evidence.
+
+Each clip checked so far contains one second after its labelled second. The [protocol](../archive/research/M08_EXTERNAL_PROTOCOL.md) says how to cut it. Only a part of the clip registry could be read, so the pattern still needs a full check.
+
 ## Cleaning decisions and open risks
 
 - A historical native training tag does not grant permission to use a clip for the project training split. Exclude this domain from calibration, model selection and tuning.
@@ -28,6 +34,10 @@ Keep external clips, native annotation lists, original source partitions and par
 ## Remaining work and dependencies
 
 - [ ] [M08 #32](https://github.com/YosefShabaan/surgcoach/issues/32) · Verify rights, parent independence and coverage in the intended scope. Audit source clocks and match clips to their annotations. Record the freeze date, model identity, metrics, abstention rule and exclusions.
+
+## Draft protocol
+
+The [M08 protocol](../archive/research/M08_EXTERNAL_PROTOCOL.md) proposes the order of work, measures and freeze form. `surgcoach.research.external_coverage` produces the coverage register from private rows and the causal part of a clip.
 
 ## Validation and definition of done
 

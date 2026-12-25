@@ -1,173 +1,187 @@
-"""Check the public planning files and workspace skills without dataset access."""
-
+"""The public pages and agent checklists stay consistent. Needs no data."""
 import json
+import os
 from pathlib import Path
 import re
-import unittest
+import subprocess
+import tempfile
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 SKILLS = ROOT / ".agents" / "skills"
-TASKS = {
-    f"{group}{n}"
-    for group, last in {"S5": 5, "R1": 5, "K0": 5, "M0": 8, "X0": 9}.items()
-    for n in range(1, last + 1)
-}
+TASKS = {f"{group}{n}" for group, last in {"S5": 5, "R1": 5, "K0": 5, "M0": 8, "X0": 9}.items() for n in range(1, last + 1)}
+ISSUE = r"\[([SRKMX]\d\d) #(\d+)\]\(https://github\.com/YosefShabaan/surgcoach/issues/(\d+)\)"
+PAGES = sorted([*ROOT.glob("*.md"), *DOCS.rglob("*.md"), *SKILLS.glob("*/SKILL.md"), *ROOT.glob("manifests/**/*.md"), *ROOT.glob(".github/*.md")])
+LIVE = [p for p in PAGES if DOCS / "archive" not in p.parents]
+GUIDES = ("01_Cholec80 02_CholecT50 03_CVS 04_CrossCholeAct 05_CholeCANE 06_Cholec80_VQA 07_SSG_VQA "
+          "08_CholecInstanceSeg 09_SLAM 10_SurgViVQA DATA_INTEGRATION").split()
 
 
 def read(path):
     return path.read_text(encoding="utf-8")
 
 
-def documents():
-    yield from (ROOT / name for name in ("AGENTS.md", "README.md", "CONTRIBUTING.md",
-                                  "CLAUDE.md", "CURRENT_TASK.md", "SESSION_HANDOFF.md"))
-    yield from DOCS.rglob("*.md")
-    yield from SKILLS.glob("*/SKILL.md")
-    yield ROOT / ".github" / "pull_request_template.md"
+def register():
+    """Task, issue number and dependencies, in the order of the page."""
+    rows = [line.split("|") for line in read(DOCS / "DATA_PLAN.md").splitlines() if re.match(r"^\| \[[SRKMX]\d\d #", line)]
+    result = []
+    for row in rows:
+        task, number, target = re.fullmatch(ISSUE, row[1].strip()).groups()
+        assert number == target and row[5].strip(), row  # Every task has a state.
+        result.append((task, number, set(row[4].strip().split(", ")) - {"None"}))
+    return result
 
 
-class ProjectSetupTests(unittest.TestCase):
-    def test_issue_register(self):
-        rows = [row.split("|") for row in read(DOCS / "DATA_PLAN.md").splitlines()
-                if re.match(r"^\| \[[SRKMX]\d\d #", row)]
-        seen, issues = set(), set()
-        for row in rows:
-            match = re.fullmatch(
-                r"\[([SRKMX]\d\d) #(\d+)\]\(https://github\.com/YosefShabaan/surgcoach/issues/(\d+)\)",
-                row[1].strip(),
-            )
-            self.assertIsNotNone(match, row)
-            task, number, target = match.groups()
-            self.assertEqual(number, target)
-            self.assertNotIn(number, issues)
-            self.assertNotIn(task, seen)
-            dependencies = row[4].strip()
-            if dependencies != "None":
-                self.assertTrue(set(dependencies.split(", ")) <= seen, task)
-            seen.add(task)
-            issues.add(number)
-        self.assertEqual(TASKS, seen)
-
-    def test_source_guides(self):
-        guides = DOCS / "datasets"
-        plan = read(DOCS / "DATA_PLAN.md")
-        expected = set(("01_Cholec80 02_CholecT50 03_CVS 04_CrossCholeAct 05_CholeCANE "
-                        "06_Cholec80_VQA 07_SSG_VQA 08_CholecInstanceSeg 09_SLAM "
-                        "10_SurgViVQA DATA_INTEGRATION").split())
-        linked = set(re.findall(r"\]\(datasets/([\w]+)\.md\)", plan))
-        self.assertTrue(expected <= linked)
-        pattern = r"\[([SRKMX]\d\d) #(\d+)\]\(https://github\.com/YosefShabaan/surgcoach/issues/(\d+)\)"
-        register = set(re.findall(pattern, plan))
-        covered = set()
-        for stem in expected:
-            guide = read(guides / (stem + ".md"))
-            for section in ("Inputs and evidence", "Completed checks", "Cleaning decisions and open risks",
-                            "Remaining work and dependencies", "Validation and definition of done"):
-                self.assertIn("## " + section, guide, stem)
-            for label in ("**Release decision**", "**Next action**"):
-                self.assertIn(label, guide, stem)
-            links = set(re.findall(pattern, guide))
-            self.assertTrue(links and links <= register, stem)
-            covered.update(task for task, _, _ in links)
-        self.assertEqual(TASKS, covered)
-
-    def test_dependency_boundaries(self):
-        rows = [line.split("|") for line in read(DOCS / "DATA_PLAN.md").splitlines()
-                if re.match(r"^\| \[[SRKMX]\d\d #", line)]
-        dependencies = {row[1].strip()[1:4]: set(row[4].strip().split(", ")) - {"None"}
-                        for row in rows}
-        v1 = {key for key in TASKS if key[0] in "SRK"}
-        self.assertEqual(15, len(v1))
-        for task in v1:
-            self.assertTrue(dependencies[task] <= v1, task)
-        self.assertIn("M07", dependencies["M05"])
-        self.assertIn("X06", dependencies["X03"])
-
-    def test_inventory_denominators(self):
-        guides = DOCS / "datasets"
-        for file, terms in (("01_Cholec80.md", ["80/80", "4,612,530"]),
-                            ("07_SSG_VQA.md", ["1,004,907", "2,780", f"{1004907 - 2780:,}"])):
-            for term in terms:
-                self.assertIn(term, read(guides / file))
-                self.assertIn(term, read(DOCS / "DATA_PLAN.md"))
-
-    def test_session_continuity(self):
-        names = ["AGENTS.md", "CURRENT_TASK.md", "SESSION_HANDOFF.md"]
-        imports = re.findall(r"^@(\S+)$", read(ROOT / "CLAUDE.md"), re.M)
-        self.assertEqual(imports, names)
-        rules, task, handoff = (read(ROOT / name) for name in names)
-        for name in names[1:]:
-            self.assertIn(f"]({name})", rules)
-        for name in ("surgcoach-context", "session-handoff", "update-status"):
-            guide = read(SKILLS / name / "SKILL.md")
-            for path in names[1:]:
-                self.assertIn(path, guide)
-        active = r"^\*\*Active task\*\* · ([^·\n]+)"
-        task_ids = re.findall(active, task, re.M)
-        self.assertEqual(len(task_ids), 1)
-        self.assertEqual(task_ids, re.findall(active, handoff, re.M))
-        key = task_ids[0].strip()
-        if key.startswith("["):
-            self.assertIn(key, read(DOCS / "DATA_PLAN.md"))
-        else:
-            self.assertIn(f"| {key} |", read(DOCS / "MASTER_PLAN.md"))
-        for heading in ("Next action", "Boundaries"):
-            self.assertIn(f"## {heading}\n", task)
-        for heading in ("Scope", "Verified results", "Reported only", "Blockers",
-                        "Decisions and pending work", "Next command"):
-            self.assertIn(f"## {heading}\n", handoff)
-
-    def test_skill_discovery(self):
-        required = set("surgcoach-context data-audit leakage-check causality-check "
-                       "dataset-validation experiment-review pr-review update-status session-handoff".split())
-        for name in required:
-            path = SKILLS / name / "SKILL.md"
-            header, fields, body = read(path).split("---", 2)
-            self.assertFalse(header.strip())
-            metadata = dict(line.split(": ", 1) for line in fields.strip().splitlines())
-            self.assertEqual(name, metadata["name"])
-            self.assertGreater(len(json.loads(metadata["description"])), 20)
-            self.assertIn(f"/{name}/SKILL.md", read(DOCS / "ANTIGRAVITY.md"))
-            self.assertTrue(body.strip())
-
-        guide = read(DOCS / "ANTIGRAVITY.md")
-        prompt = guide.split("## First prompt\n", 1)[1].split("```text\n", 1)[1].split("```", 1)[0]
-        self.assertTrue(prompt.startswith("/surgcoach-context "))
-        self.assertIn("python -B tests/test_project_setup.py", prompt)
-        self.assertIn("python -B -m pytest tests/", prompt)
-        for target in re.findall(r"(?:docs/[\w/]+|AGENTS)\.md", prompt):
-            self.assertTrue((ROOT / target).is_file(), target)
-
-    def test_relative_document_links(self):
-        for path in documents():
-            for dest in re.findall(r"\]\(([^)\s]+)\)", read(path)):
-                target = dest.split("#", 1)[0]
-                if not target or "://" in target:
-                    continue
-                resolved = (path.parent / target).resolve()
-                self.assertTrue(resolved.is_relative_to(ROOT.resolve()) and resolved.exists(), (path, dest))
-                if resolved == DOCS / "ANTIGRAVITY.md" and "#" in dest:
-                    headings = re.findall(r"^#{1,6} ([A-Za-z0-9 ]+)$", read(resolved), re.M)
-                    self.assertIn(dest.split("#", 1)[1],
-                                  {title.lower().replace(" ", "-") for title in headings}, (path, dest))
-
-    def test_public_document_boundary(self):
-        private = re.compile(
-            r"drive\.google\.com|docs\.google\.com|colab\.research\.google\.com|"
-            r"chatgpt\.com/library|libfile_|/workspace/scratch/|/mnt/data/|"
-            r"github_pat_[A-Za-z0-9_]{20,}|ghp_[A-Za-z0-9]{30,}", re.I
-        )
-        for path in documents():
-            self.assertIsNone(private.search(read(path)), str(path.relative_to(ROOT)))
-
-    def test_parent_task_map(self):
-        rows = re.findall(r"^\| (G[0-4]) \| ([A-Z]\d\d[a-z]?) \|",
-                          read(DOCS / "MASTER_PLAN.md"), re.M)
-        self.assertEqual(36, len({task for _, task in rows}))
-        self.assertEqual([13, 5, 10, 6, 2],
-                         [sum(gate == f"G{i}" for gate, _ in rows) for i in range(5)])
+def anchors(path):
+    """GitHub's link names for the headings of a page."""
+    names = set()
+    for title in re.findall(r"^#{1,6} (.+)$", read(path), re.M):
+        title = re.sub(r"\]\([^)]*\)", "]", title)
+        names.add(re.sub(r"[^\w\- ]", "", title.strip().lower()).replace(" ", "-"))
+    return names
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_register_is_complete_and_in_order():
+    seen, issues = set(), set()
+    for task, number, needs in register():
+        assert task not in seen and number not in issues and needs <= seen, task
+        seen.add(task)
+        issues.add(number)
+    assert seen == TASKS
+
+
+def test_v1_never_waits_for_v2_or_v3():
+    needs = {task: depends for task, _, depends in register()}
+    v1 = {t for t in TASKS if t[0] in "SRK"}
+    assert len(v1) == 15 and all(needs[t] <= v1 for t in v1)
+    assert "M07" in needs["M05"] and "X06" in needs["X03"]
+
+
+def test_source_guides_cover_every_task():
+    plan, listed, covered = read(DOCS / "DATA_PLAN.md"), {(t, n) for t, n, _ in register()}, set()
+    for stem in GUIDES:
+        assert f"](datasets/{stem}.md)" in plan
+        guide = read(DOCS / "datasets" / f"{stem}.md")
+        for section in ("Inputs and evidence", "Completed checks", "Cleaning decisions and open risks",
+                        "Remaining work and dependencies", "Validation and definition of done"):
+            assert "## " + section in guide, stem
+        assert "**Release decision**" in guide and "**Next action**" in guide, stem
+        links = {(t, n) for t, n, target in re.findall(ISSUE, guide) if n == target}
+        assert links and links <= listed, stem
+        covered |= {t for t, _ in links}
+    assert covered == TASKS
+
+
+def test_inventory_totals_agree():
+    for file, terms in (("01_Cholec80.md", ["80/80", "4,612,530"]), ("07_SSG_VQA.md", ["1,004,907", "2,780", f"{1004907 - 2780:,}"])):
+        for term in terms:
+            assert term in read(DOCS / "datasets" / file) and term in read(DOCS / "DATA_PLAN.md")
+
+
+@pytest.mark.parametrize("page", PAGES, ids=lambda p: p.relative_to(ROOT).as_posix())
+def test_links_work_and_nothing_private_is_public(page):
+    text = read(page)
+    for dest in re.findall(r"\]\(([^)\s]+)\)", text):
+        if "://" in dest:
+            continue
+        name, _, anchor = dest.partition("#")
+        target = (page.parent / name).resolve() if name else page
+        assert target.is_relative_to(ROOT) and target.exists(), dest
+        if anchor and target.suffix == ".md" and page in LIVE:
+            assert anchor in anchors(target), dest
+    assert not re.search(r"drive\.google\.com|docs\.google\.com|colab\.research\.google\.com|chatgpt\.com/library|libfile_|"
+                         r"/workspace/scratch/|/mnt/data/|/home/|github_pat_\w{20,}|ghp_\w{30,}", text, re.I)
+
+
+def test_live_pages_name_only_files_that_exist():
+    missing = []
+    for page in LIVE:
+        assert not re.search(r"@\w+@", read(page)), page.name  # A value that nobody filled in.
+        for name in re.findall(r"`((?:src|scripts|notebooks|configs|tests|manifests|docs)/[\w./-]+\.\w+)`", read(page)):
+            private = name.startswith("manifests/") and name.endswith(".csv")
+            if not private and not (ROOT / name).exists():
+                missing.append((page.name, name))
+        for module in re.findall(r"`surgcoach\.([\w.]+?)`", read(page)):
+            parts = module.split(".")
+            assert any((ROOT / "src/surgcoach" / "/".join(parts[:n])).with_suffix(".py").exists() for n in range(1, len(parts) + 1)), module
+    assert missing == []
+
+
+def test_there_is_one_status_page():
+    names = {p.name for p in LIVE}
+    assert "PROJECT_STATUS.md" in names
+    assert not {n for n in names if re.search(r"STATE|STATUS|HANDOFF|CURRENT|SPRINT|BLOCKER|READINESS", n)} - {"PROJECT_STATUS.md"}
+    assert re.findall(r"^@(\S+)$", read(ROOT / "CLAUDE.md"), re.M) == ["AGENTS.md", "docs/PROJECT_STATUS.md"]
+    for page in ("AGENTS.md", "README.md"):
+        assert "](docs/PROJECT_STATUS.md)" in read(ROOT / page)
+
+
+def test_the_rules_keep_every_safeguard():
+    rules = read(ROOT / "AGENTS.md")
+    for term in ("read-only", "splits_v1.json", "video15, video37", "VID56", "EXPOSURE_LOG.md", "OD-02", "masked", "Never flip images left to right",
+                 "Only the project lead activates labels or starts training", "This repository is public", "Merge, close or delete"):
+        assert term in rules, term
+    decisions = read(DOCS / "DECISIONS.md")
+    assert [n for n in range(1, 15) if f"D{n:02d}" not in decisions] == []
+
+
+def test_agent_checklists_are_valid():
+    found = {p.parent.name for p in SKILLS.glob("*/SKILL.md")}
+    assert found == {"surgcoach-context", "session-handoff", "leakage-check", "dataset-validation", "pr-review"}
+    for name in found:
+        header, fields, body = read(SKILLS / name / "SKILL.md").split("---", 2)
+        meta = dict(line.split(": ", 1) for line in fields.strip().splitlines())
+        assert not header.strip() and meta["name"] == name and len(json.loads(meta["description"])) > 20 and body.strip()
+
+
+def test_notebooks_are_clean_and_public():
+    books = sorted((ROOT / "notebooks").glob("*.ipynb"))
+    assert [b.stem for b in books] == ["colab_build_v1_release", "colab_v2_task_check", "use_data_release"]
+    for book in books:
+        cells = json.loads(read(book))["cells"]
+        assert not any(c.get("outputs") for c in cells), book.name
+        source = "\n".join("".join(c["source"]) for c in cells)
+        assert "drive.google.com" not in source
+        assert "rmtree" not in source and "rm -rf" not in source, book.name  # A notebook never deletes someone's work.
+        for name in re.findall(r"scripts/[\w/]+\.py", source):
+            assert (ROOT / name).exists(), (book.name, name)
+
+
+def revisions():
+    found = {b.name: re.findall(r"CODE_REV = '([^']*)'", "".join("".join(c["source"]) for c in json.loads(read(b))["cells"]))
+             for b in (ROOT / "notebooks").glob("*.ipynb")}
+    found["README.md"] = re.findall(r"git fetch -q origin (\S+)", read(ROOT / "README.md"))
+    found["DECISIONS.md"] = re.findall(r"\| Code \| Revision `([^`]*)`", read(DOCS / "DECISIONS.md"))
+    return found
+
+
+def test_every_entry_point_uses_one_fixed_revision():
+    found = revisions()
+    assert len(found) == 5 and all(len(v) == 1 for v in found.values()), found
+    (revision,) = {v[0] for v in found.values()}
+    assert re.fullmatch(r"[0-9a-f]{40}", revision), "Not a branch or a short name"
+
+
+def test_the_notebook_keeps_changes_and_runs_again(tmp_path):
+    if subprocess.run(["git", "rev-parse", "--git-dir"], cwd=ROOT, capture_output=True).returncode:
+        pytest.skip("Needs a Git checkout")
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    for book in sorted((ROOT / "notebooks").glob("*.ipynb")):
+        (cell,) = ["".join(c["source"]) for c in json.loads(read(book))["cells"] if "CODE_REV = " in "".join(c["source"])]
+        start, stop = cell.index("CODE = f'"), cell.index("then run this cell again.'") + len("then run this cell again.'")
+        base = tmp_path / book.stem
+        base.mkdir()
+        text = cell[start:stop].replace("/content", base.as_posix()).replace("https://github.com/YosefShabaan/surgcoach", ROOT.as_posix())
+
+        def run():
+            exec(text, {"CODE_REV": head, "os": os, "subprocess": subprocess, "tempfile": tempfile})
+        run()
+        run()
+        assert [p.name for p in base.iterdir()] == [f"surgcoach-{head[:7]}"]
+        mine = base / f"surgcoach-{head[:7]}" / "README.md"
+        mine.write_text("my work")
+        with pytest.raises(AssertionError, match="Move it away"):
+            run()
+        assert mine.read_text() == "my work"
