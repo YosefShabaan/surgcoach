@@ -1,0 +1,626 @@
+{
+ "version": "surgcoach-model-data-1.0",
+ "split_sha256": "a28ef4212881240a9c1bad0a66b92ebb83e1498adfa9b6517405440287ea2764",
+ "made_from": "284b898923851f66cbcacde4508bfa773e73e2c5c8c6f790b333733e88289203",
+ "tasks": [
+  "phase",
+  "tools",
+  "action",
+  "triplets"
+ ],
+ "bytes": 4895538421,
+ "files": {
+  "README.md": {
+   "sha256": "622e3cb6ce1c0684cf5d0c7354e72f80c88dae61462e73fe42fd3fcda05a7055",
+   "bytes": 1681
+  },
+  "cholec80/video01.tar": {
+   "sha256": "3b53be3da2961911879ca6680e26a096c66ef60df70d084c78dbcd0141527f35",
+   "bytes": 42844160,
+   "images": 1734,
+   "meta_sha256": "fcfbedd00f7625535c2eab76e40edfe61f5fd25b028690610d7572d78754be3e"
+  },
+  "cholec80/video02.tar": {
+   "sha256": "8d23e6df0342927d862270cb5de8f3eff640236a36978eae2d7fbf203372aa5a",
+   "bytes": 63313920,
+   "images": 2840,
+   "meta_sha256": "41f69f3e28d6b714a33c2446d8ceb16a1f1083324cda81c987ce559be735837a"
+  },
+  "cholec80/video03.tar": {
+   "sha256": "5de254074cd8c1e9c2a3599329454dd50de9e817584f44e19a00fdf71627bf2f",
+   "bytes": 177141760,
+   "images": 5829,
+   "meta_sha256": "fd58e51850e29904dd041dea6e6ceb6fa0c8926af7c91a92a975804dd133f321"
+  },
+  "cholec80/video05.tar": {
+   "sha256": "029f19437d9b6c32da41ffdbc3dcf81ff7e8dc22c59a6ba137468545251fc450",
+   "bytes": 52869120,
+   "images": 2345,
+   "meta_sha256": "b2cd9cfa375cb4d8821e585957886297d616e61c20b5207e3a077155ba016b33"
+  },
+  "cholec80/video06.tar": {
+   "sha256": "ef8520756ad15cea9ed043252a6487d125f2835ba627a8eacba41a309dde6118",
+   "bytes": 52480000,
+   "images": 2154,
+   "meta_sha256": "50ff722b31bec0758b0adc1c9daf9c3484548179e869fc493d241c86f8e706d1"
+  },
+  "cholec80/video07.tar": {
+   "sha256": "0bf17799d5d1976978373139d332576c7b0ab14b0677a4a8b00076f2dd59f0b7",
+   "bytes": 116418560,
+   "images": 4558,
+   "meta_sha256": "fcea31eb0a8a1b16350dcc6a8a2000f19047afa3371a2d9274044192568ecb52"
+  },
+  "cholec80/video08.tar": {
+   "sha256": "3e8ea7440ff4460ff91d7743d5fc1609cfb645505d61bff05a3df4bae1620f86",
+   "bytes": 31969280,
+   "images": 1520,
+   "meta_sha256": "c93129b1a99a06b12859f0b2f0fcbdebe3fececc70f21cc2634ca2f4f1ac2120"
+  },
+  "cholec80/video09.tar": {
+   "sha256": "ed5e621a878df7eb7c88e1eca5ea650c2fe5634b7ef61cb1bba295d33468f8b0",
+   "bytes": 67399680,
+   "images": 2703,
+   "meta_sha256": "aeeabbfd1cbf5a9557b0714dfa962adbcd38dde9a0c5870bc5f95c3ff4262425"
+  },
+  "cholec80/video10.tar": {
+   "sha256": "14473f67096a50b424f93c8308d6015a1c438bdb7de973200f59ece9d0786d04",
+   "bytes": 43827200,
+   "images": 1750,
+   "meta_sha256": "f40c261ce54d010dca3e716a9be99472eef8868b612ca854a800076430315269"
+  },
+  "cholec80/video12.tar": {
+   "sha256": "68f317129cfcfe0729610808bbca837b17775680d6880075b066fb9096988d8e",
+   "bytes": 23603200,
+   "images": 1091,
+   "meta_sha256": "a072f4146a712ee9335f1c14bb98887831f7cba7f2c0e5b3942dbad9c01a0b8c"
+  },
+  "cholec80/video14.tar": {
+   "sha256": "3d26fcacf522474071beeb8d0a6f390a262f3034e2dfcb81609dbc5640a760d3",
+   "bytes": 41994240,
+   "images": 1709,
+   "meta_sha256": "ebc5d414dbd4b231b02efaaada91d87ffd7fe2332d67bcdac7d39278f8680c02"
+  },
+  "cholec80/video16.tar": {
+   "sha256": "33b03d21b1b7f9655ffbac0758fe632380ee65686c3938a23993c9e5ea6c7749",
+   "bytes": 71014400,
+   "images": 2958,
+   "meta_sha256": "76e2cfbb89f9249ebb2333d5876e79eb9cb3411b492c6669b03c33f746c72b1f"
+  },
+  "cholec80/video18.tar": {
+   "sha256": "b467a16809187b4bf73dca97f39fda0b3b465ad29b0bf776efbc73cd6477ba45",
+   "bytes": 48168960,
+   "images": 1943,
+   "meta_sha256": "269972dae0476bd394ce1794e87715fafaa84b4c52e406e0756f05e5919bf966"
+  },
+  "cholec80/video19.tar": {
+   "sha256": "1c3282b9b04c68a7943ea4ba24d6ff619a432e6ec73066e8a20481615ec64ff9",
+   "bytes": 56176640,
+   "images": 2425,
+   "meta_sha256": "edc288e60207f4a4f28f1c223ed53c67be1b71096f703fe1479266557b5a0339"
+  },
+  "cholec80/video20.tar": {
+   "sha256": "5bea148166bdbe67aea9edb783ad07d1dc097c1a31bda8e4df8e9f528a6f4346",
+   "bytes": 35205120,
+   "images": 1450,
+   "meta_sha256": "a49bfc04cb55eb058b4cb1fdb03d915a3f81207cc7c191ca16c2291780e66831"
+  },
+  "cholec80/video21.tar": {
+   "sha256": "c4f76d03124444cc79af48852e28eea9c3c7ac77f004627d1d379712d14b443c",
+   "bytes": 29521920,
+   "images": 1259,
+   "meta_sha256": "923d8503c3f6acec4af62bddf641642281611c9f2cc53a594a795abfcbd44d09"
+  },
+  "cholec80/video22.tar": {
+   "sha256": "ab4c224b2f452004a0aa9c2115508e0127a08e3fdd26b1e7215d9cefea4d863d",
+   "bytes": 37048320,
+   "images": 1533,
+   "meta_sha256": "727c88267b8eb4572d87abd3de517c4f865a9419028d63b71301826cab6f8db2"
+  },
+  "cholec80/video23.tar": {
+   "sha256": "0edbeca9ef73f755f47a8ba4c6d150580bfc30ed543c04d949ae472a2b316285",
+   "bytes": 32296960,
+   "images": 1636,
+   "meta_sha256": "9ae6eebd713497f8bed4ea5b225b55008cc659b12abb9d90c1ab14671892bb73"
+  },
+  "cholec80/video25.tar": {
+   "sha256": "723d1b88267193f6b1d371fe44ce614187219711323c1e2525e5cbd6e54a4ec9",
+   "bytes": 45506560,
+   "images": 2130,
+   "meta_sha256": "b015fffac477e4524e0c0e59d69f0c1af4b863a75457c01cd09622ae2341754b"
+  },
+  "cholec80/video26.tar": {
+   "sha256": "431d46dae211835baac28d0ed7854ca1bb09986ce41e6dd00a5d4e867b3ffe28",
+   "bytes": 37294080,
+   "images": 1774,
+   "meta_sha256": "ad1f5dd7689547d51b273e4990f5c35c2747469feb644fd882f3eadaf8ff6841"
+  },
+  "cholec80/video27.tar": {
+   "sha256": "4fb8f591a2c393dcc76b3424e594b56dbbe5ea22a6173553d358f4ebd760133c",
+   "bytes": 48721920,
+   "images": 2085,
+   "meta_sha256": "980b298dcf5873fbd4995ee3baa94d846ea860cde13678eaeccc28af264467f1"
+  },
+  "cholec80/video28.tar": {
+   "sha256": "1792e22da1bda7658acee61467f52c9ff2da51827631d57f52a5792f59a4dc35",
+   "bytes": 28241920,
+   "images": 1200,
+   "meta_sha256": "9900ba41505027a8af75233840ec9a5947e9f399250fb176b1b46ef1ec5edb96"
+  },
+  "cholec80/video29.tar": {
+   "sha256": "39e7fe14126ce9d29fd374e6dd45ffd6c4f7cd89ad83f8aa091bf2a256876c77",
+   "bytes": 57999360,
+   "images": 2351,
+   "meta_sha256": "0f3ed4e3313fad165a5e719cf4af4ecc9b55b4605bd723824dc0ee8bc3f8aaec"
+  },
+  "cholec80/video30.tar": {
+   "sha256": "51e92ec0ff4068731325a44c8ccdb2a0713ed8aae6b2fd2b88ad0a3f71efc01a",
+   "bytes": 78039040,
+   "images": 2926,
+   "meta_sha256": "dbf0601e7e4adb9478fde8a278e4dbb2f0353e7dc344ad9cc20e5bea82ef9bc5"
+  },
+  "cholec80/video33.tar": {
+   "sha256": "a28388a73fc2c03b35508eb4fa3894098985044188879e7659ecc2df6aab2dc3",
+   "bytes": 25190400,
+   "images": 1308,
+   "meta_sha256": "87e84eaed655770bb79dd58472793760a81f175e0d8f09000343795d1188b1fe"
+  },
+  "cholec80/video34.tar": {
+   "sha256": "c6d82fe38e5ddaa3abf17886f53321e40f2dfaab079684eb95ecf9704911aa5b",
+   "bytes": 31344640,
+   "images": 1324,
+   "meta_sha256": "cb1caec7d5994df9615c5d52b92f6a81361bbb8c925d0a32d9032f03dee19f63"
+  },
+  "cholec80/video35.tar": {
+   "sha256": "728d25a2093d4f7e0055120da1cea3db88adb18ee95885d60f62eedbe8f7577b",
+   "bytes": 49121280,
+   "images": 2107,
+   "meta_sha256": "9c37c1702bd1b60c7dc86a9d7e92fa5306a95dc63632c06a9902f6ccde68f80f"
+  },
+  "cholec80/video36.tar": {
+   "sha256": "e2e96ef711ee60110b756a4d237e25d8b31d3da3a26abf9555b8caf6c6f58563",
+   "bytes": 52930560,
+   "images": 2388,
+   "meta_sha256": "153e180a6d6733dc0faf06b1e98219b416f95a23792bc1e44e4695ede5086a3e"
+  },
+  "cholec80/video39.tar": {
+   "sha256": "6de0ccc3302cde93dbcced32305d6c1f9e3240136823fa0a3b9912655bdddc1b",
+   "bytes": 30976000,
+   "images": 1648,
+   "meta_sha256": "f66ab771e716f6c663b6dddd91b16c129fe4984ee00743a2b2497e510ab53fde"
+  },
+  "cholec80/video40.tar": {
+   "sha256": "f7d163c922f9748c19629859b5c9beff3716dd61a787bcf0a734288e60c3ecf9",
+   "bytes": 46110720,
+   "images": 2223,
+   "meta_sha256": "b3001e0ba327db325302e96bb5ecdef3ca90f1dc8f4968ae775d670dd8d08ca1"
+  },
+  "cholec80/video41.tar": {
+   "sha256": "67e0e30801eb14dfd7f26a074e5a67020a84bae7b572b738b650719196b70253",
+   "bytes": 66519040,
+   "images": 3104,
+   "meta_sha256": "405f65744ee78bfb90d123f84f80445a3902b0021604a7bbe3093a4ca4a2f447"
+  },
+  "cholec80/video42.tar": {
+   "sha256": "6ef51cee54baef1f52624900764b1a33114fc965f32c4b638657bd4a4926a8b2",
+   "bytes": 82206720,
+   "images": 3713,
+   "meta_sha256": "9b58205e7ac9be03b69f9b1d06d34f76c29db5ee3042e30c884c4c13cb0d2701"
+  },
+  "cholec80/video43.tar": {
+   "sha256": "050e678ccd3b800d4cba112607e13cdfc3c1ed414f58a238c9dd7b5fd2d1733e",
+   "bytes": 57077760,
+   "images": 2363,
+   "meta_sha256": "907bbecdcceacb2976c593c4414de8c840cd0e1af4c1558842a5971a56c4cb35"
+  },
+  "cholec80/video44.tar": {
+   "sha256": "68ac71faad1ed65243164f45264565c20e4fbeff9ec5f596b5f1649a08fe4b5e",
+   "bytes": 77230080,
+   "images": 3128,
+   "meta_sha256": "d267d84d09796eed791dd06018149bf1185ebd27c008fe9798406da952046acc"
+  },
+  "cholec80/video45.tar": {
+   "sha256": "18daabaab619da41f8ba6be775badc107fca8a53b6d3732fbe15fb809a0094be",
+   "bytes": 61911040,
+   "images": 3388,
+   "meta_sha256": "61eb9fff02dc11b922beddd6f0d9a60ca8bf971542e9099b6d5277c9046b91f9"
+  },
+  "cholec80/video46.tar": {
+   "sha256": "7d745f683b650129561b4acb959f1216e39bedf078f9f4b57b5142a7ba287400",
+   "bytes": 33443840,
+   "images": 1654,
+   "meta_sha256": "5c1a2f6acf36973bb8fa192fce86ba3e34b15fd7ea1d3eb9e3fab336d4f8d63b"
+  },
+  "cholec80/video47.tar": {
+   "sha256": "3983eda4c1e99b5c86e29a5717a99fbd533ac25eaf5d571b47289425ccc73f6c",
+   "bytes": 43622400,
+   "images": 2260,
+   "meta_sha256": "1a33112e66a0733aae549f67da24ad42a62e07282c64422800a4300843edbe0c"
+  },
+  "cholec80/video48.tar": {
+   "sha256": "0a45b3f5e6e39fd206bb12a199c13f7d2fcc5dfd3f5fbf73fd01eb7ab671f071",
+   "bytes": 37048320,
+   "images": 1835,
+   "meta_sha256": "7ef86bab217638f2749700e925c73abccc335f1f63938822ee19907b92c5ea69"
+  },
+  "cholec80/video49.tar": {
+   "sha256": "d291db1fb60440658461d956748a3b9dbaac3a01201479fa87cdfae846cd54ca",
+   "bytes": 31160320,
+   "images": 1672,
+   "meta_sha256": "0cc7dc3fe824fe9ef67eb7bf9d6d0675daa786dc2e035100d1a67e59bd3eea36"
+  },
+  "cholec80/video50.tar": {
+   "sha256": "c1cc7938519ec5a697ed435d29e04acd1c07f6357b82f8be061e05c0a76cde80",
+   "bytes": 23930880,
+   "images": 1095,
+   "meta_sha256": "bded95ae63350351ac6a6599de5753121d19deb860acd6fb2a94129916f1a4b1"
+  },
+  "cholec80/video51.tar": {
+   "sha256": "7911805c3baf02653a5ad88d0f74d0d2d6100250d5763e39e972baf96baae002",
+   "bytes": 58234880,
+   "images": 2945,
+   "meta_sha256": "db587084a04741e6b3b99dbadd5007991e858fe4b98650a781f08eb5035aee9f"
+  },
+  "cholec80/video52.tar": {
+   "sha256": "c5be1654ce90597c441124a156181bb4f2096a773b957ae823982966055054ea",
+   "bytes": 46295040,
+   "images": 1967,
+   "meta_sha256": "67f89775314a29588d7f69208f1d43cb5d6eb09284fd34a4cd0ecbef2cce98bb"
+  },
+  "cholec80/video55.tar": {
+   "sha256": "4c8c876dec295100a7b2722ad5033b30fc5c1908b96330b82d572740ef68ee04",
+   "bytes": 21381120,
+   "images": 1038,
+   "meta_sha256": "9dcd16dc42e9485f4d38bdd82aa268abce4700786d51fe42ad5a959214bbda53"
+  },
+  "cholec80/video57.tar": {
+   "sha256": "18fc515652461b7fd34c95f0db7c6d64a30ca619e285ecb7b4f5ef61d216a2cd",
+   "bytes": 61921280,
+   "images": 2633,
+   "meta_sha256": "1c12bf6d2b3ba5dca6128a2dc24d7a19c7f3a6a4eff8de22d8ff87fc43a03ae3"
+  },
+  "cholec80/video58.tar": {
+   "sha256": "b45d015eb5d6d251e52d6e7b42d9dc27673e8072ad122482eeb92a122d52f2a0",
+   "bytes": 151572480,
+   "images": 5994,
+   "meta_sha256": "00ab2d113119d3bb5ba79d547d6f6c4d1bf0d02e3a43bddfc7aa6940370b7bf7"
+  },
+  "cholec80/video60.tar": {
+   "sha256": "e310a5fd3be3647320daf9e8c5ac3cd40d9efafc3ccc0c3148a72cd734fbceef",
+   "bytes": 55162880,
+   "images": 2533,
+   "meta_sha256": "420d69808483802659d4887c5332bf72dbb4da341ee70bbbba2bf07c5e90401d"
+  },
+  "cholec80/video61.tar": {
+   "sha256": "0db0e98304cc2f57a0a14629be1fc9295a3bdbb7d932542fda9535ca20fa7d4c",
+   "bytes": 100290560,
+   "images": 4410,
+   "meta_sha256": "62ab2a69d635d6e3599bd70e0b0578e7795bb021043d329fdf1beeb4d459fa2a"
+  },
+  "cholec80/video62.tar": {
+   "sha256": "fa711b2b706cad9e62cafdc2b06bdbc4e8718b454889edb374157a8795011a24",
+   "bytes": 53739520,
+   "images": 2033,
+   "meta_sha256": "6c49d4e46499d302a253639caf2622b11c98d75692b82b1e3679ca650203fb86"
+  },
+  "cholec80/video63.tar": {
+   "sha256": "417abb0e96514f0cd31f048b0db134b601d5118c15acac0f2388591c93ed9140",
+   "bytes": 72110080,
+   "images": 3434,
+   "meta_sha256": "cac4c6578f98a24d5138dfe5e8f97820342f3ba661ea485d5d36944fe451ab28"
+  },
+  "cholec80/video64.tar": {
+   "sha256": "5155189df237cde858880619c3f1cb300da013edc20745fbd68a95aa9d2ffec2",
+   "bytes": 56688640,
+   "images": 2399,
+   "meta_sha256": "bccff6a719ac8bfb2ccc1d131550610bdfbad74c483c18d2decc98ac9b6855cf"
+  },
+  "cholec80/video65.tar": {
+   "sha256": "5873dd8ae7df14a627167508353c34fca87de5e462f16defc184ca40a1cfedbd",
+   "bytes": 44206080,
+   "images": 1874,
+   "meta_sha256": "55137af06e7166aa32de99f40a90428a010078b38161fdce1d361a360d9482c3"
+  },
+  "cholec80/video66.tar": {
+   "sha256": "82a6ad06381a938ebdf20c7c68bf02a36e39453364391a6912263949f32b2918",
+   "bytes": 39884800,
+   "images": 1825,
+   "meta_sha256": "ad64d1785739664c3e98014edd0a6f56c9246b3dff522aa05603ba74ddd53bf4"
+  },
+  "cholec80/video67.tar": {
+   "sha256": "8e2c9716742fa628ddc21a9d04410f45bd357bb99f45dd18bfecd8fb988ce287",
+   "bytes": 49254400,
+   "images": 2354,
+   "meta_sha256": "6ce38b1ebea53361c4790d830517546a171e7b47868207a57b161e14f524a236"
+  },
+  "cholec80/video69.tar": {
+   "sha256": "6984e6f0bba10c28fad4b8c1e2ecc52cd26aae163800e96b3b73ff764d29860c",
+   "bytes": 96696320,
+   "images": 4576,
+   "meta_sha256": "098f64a46a378ddb5844e8468774d09390afdbf34680c1cef47b8d595fe80cb8"
+  },
+  "cholec80/video70.tar": {
+   "sha256": "444da4c93b7606262255df0c195e3d2978b6de1bd632e1cf02cb83733ae51f1f",
+   "bytes": 22384640,
+   "images": 1195,
+   "meta_sha256": "da6aa13e70bb002b76f9437fbe6b24b499a3a568d960a06d8569d11880bc7d76"
+  },
+  "cholec80/video71.tar": {
+   "sha256": "39036252f8a4abbd7cde07a205bd14250098bc64e319b771c2d2f45e31511481",
+   "bytes": 56084480,
+   "images": 2516,
+   "meta_sha256": "b999d64bb20c989b75ef2580603a7b639470b1f24159332c181d2a3b52899884"
+  },
+  "cholec80/video73.tar": {
+   "sha256": "cc2bdb708a5e7a845859c205ef51eed828e0e8c9b8f1f53c90260dc8ab5e386a",
+   "bytes": 24657920,
+   "images": 1357,
+   "meta_sha256": "96eea8ba9393b45cb0f940feb1e4d496287826c9b4eaa5e431e842c4a732a4ef"
+  },
+  "cholec80/video76.tar": {
+   "sha256": "e4724fcddfeeb9fe29f639cc0fdce7242954dfa68afdb1ee1ab2e58c1b927168",
+   "bytes": 50452480,
+   "images": 2650,
+   "meta_sha256": "a670ad6657dc021bac510866bf234674d3b6275264f9bafd849105d294279b1f"
+  },
+  "cholec80/video77.tar": {
+   "sha256": "b3d814c54eec04bdf82e3e67eccb722988d41c79d5da98491f72d9699392a6c0",
+   "bytes": 58408960,
+   "images": 2503,
+   "meta_sha256": "729538a99bb1d1b759967ec7b03e7ef595d7a97e3467fd74e3b9d529999848ef"
+  },
+  "cholec80/video78.tar": {
+   "sha256": "d701dda1365c9e2d6d737e0799d7c51981af068b254c184a8932314c5eb9e827",
+   "bytes": 16834560,
+   "images": 740,
+   "meta_sha256": "ea50afe51ad4cdde83da5613e32640afb159adf1aa5e513fa66ab4651ab60dbd"
+  },
+  "cholec80/video79.tar": {
+   "sha256": "9004123a34e3e92692ebfbe29939d4d26b6a2f2872158d9b072b345374e195a8",
+   "bytes": 77127680,
+   "images": 3415,
+   "meta_sha256": "097022000afbbef726593f9b004f4457616729ce8b92e16cbaba8feda16c753f"
+  },
+  "cholec80/video80.tar": {
+   "sha256": "56a6f117bf03b5e913e4e68d27c206b146eeaa17ae1fde1b7e0b1d81de6b7283",
+   "bytes": 41379840,
+   "images": 1725,
+   "meta_sha256": "66adb305f51aebefe867f8b7fdad411c04dbfd152514fe1acc14932955782b2d"
+  },
+  "cholect50/VID01.tar": {
+   "sha256": "e80d9975f9c2e433ea19e0c5db494523b2e238f3e4ad4880d60994f617cb5fda",
+   "bytes": 40847360,
+   "images": 1734,
+   "meta_sha256": "2d8e55da6e828469a014e564456a6e06e6167c81218681ebc3dc04ff974125ef"
+  },
+  "cholect50/VID02.tar": {
+   "sha256": "3680e6d0e538566a1c0967f671ab37f6cc4c7787459998ca98576a34480f1c46",
+   "bytes": 59822080,
+   "images": 2840,
+   "meta_sha256": "a419e56744d2e96ce9270d7845935cacca07a52b3942044c7b9a4f0e1037d2ad"
+  },
+  "cholect50/VID05.tar": {
+   "sha256": "0a040cb87b81f2159d9c935586200abd7a648b2be8e398b96823b2fe556da219",
+   "bytes": 49551360,
+   "images": 2345,
+   "meta_sha256": "f0778b66b9a9e4a9687ff5e2ee60974c3e87f265751625d7e85a1db896697afd"
+  },
+  "cholect50/VID06.tar": {
+   "sha256": "ca2817a8bcb715a5772be6fc3751a916d1263f8714d80b26a17d6ba128bb7378",
+   "bytes": 49879040,
+   "images": 2154,
+   "meta_sha256": "e2fb74830c6abd4d0037ec8a4f0698b9b6d06db46475fafea8ba449385a1d90c"
+  },
+  "cholect50/VID08.tar": {
+   "sha256": "ec0fbc3be67abdaffd280215c3dd6bef2b9b0c2c3e1f26fea62ccd985740ac18",
+   "bytes": 29358080,
+   "images": 1520,
+   "meta_sha256": "9d3ff629f91bbaccd3e79d9fceed55f4a9768bdb6f00947f7b9974aee8f5b890"
+  },
+  "cholect50/VID10.tar": {
+   "sha256": "1d61cce8fe33a4b5dccb2011d0db30d8f11bf485b9f1902e933b66fffe9a9153",
+   "bytes": 41175040,
+   "images": 1750,
+   "meta_sha256": "30170e31adf33d96f8da70c34a1060b2f427164a34c62345fc72243aa2299bf9"
+  },
+  "cholect50/VID12.tar": {
+   "sha256": "20a9d7c35cbe8bac4e8d300fe8c8c991eafb844e04475dcfa884051e8b9bd645",
+   "bytes": 22179840,
+   "images": 1091,
+   "meta_sha256": "f5293a779cf11a3884ad29b4e27bc6e5282dd8d3ded9b00b50403a525235145d"
+  },
+  "cholect50/VID14.tar": {
+   "sha256": "01ad0273b669c58ee731ec1df6c63f0b41941c804089251a7612cb3078cf4ec7",
+   "bytes": 39096320,
+   "images": 1709,
+   "meta_sha256": "bd1bd51b2cbf1722c789240d49f4b0c4a0e853f74de73414378a508a20206ec1"
+  },
+  "cholect50/VID18.tar": {
+   "sha256": "1561db98ba6642d16ea38784c6abac238ad5f56472244d4d3bbdd2ab2f82b1c7",
+   "bytes": 45240320,
+   "images": 1943,
+   "meta_sha256": "24fd66d8e977127e8935b106768fc624e67ac60cdc86850cc151b6cbe85d0e0a"
+  },
+  "cholect50/VID22.tar": {
+   "sha256": "cf04a31ba564e646352cabe43180e7fb2755823ab7cdb058adc97efd6e3d2fce",
+   "bytes": 35307520,
+   "images": 1533,
+   "meta_sha256": "5d837803d211ff5744a400715fccc0330c07425f1824bbefca489b601a935bc7"
+  },
+  "cholect50/VID23.tar": {
+   "sha256": "5934e6712ed12590cdb651a9d52df980b78ea4512311c7a9b054e9e968215e02",
+   "bytes": 30484480,
+   "images": 1636,
+   "meta_sha256": "f140577e30a94eeba324b6ec6df95432d98a57baebb375bd83e73babc59f46d9"
+  },
+  "cholect50/VID25.tar": {
+   "sha256": "04aff09635fab7e348aeec0a0ab679ac216ed19cf51e4d5e6b12f5bb2699847c",
+   "bytes": 43079680,
+   "images": 2130,
+   "meta_sha256": "27319e73647abb429a923fa32751832d656ca09c604bd97d69bb4db583929847"
+  },
+  "cholect50/VID26.tar": {
+   "sha256": "6dcac4a99b4a234fba30a1b5c0886bf42d71863e9eb178236a9d80862518a8ec",
+   "bytes": 35205120,
+   "images": 1774,
+   "meta_sha256": "368b4fd2245154f9e7bacc8c79e8bb424bc47e177c30c65b73f0dea361c33c21"
+  },
+  "cholect50/VID27.tar": {
+   "sha256": "602ac6f71144fbca2876ef65ffb3885d95cafef04de2b3640bf073162a9a764b",
+   "bytes": 46346240,
+   "images": 2085,
+   "meta_sha256": "7be25705fd17bf1ede1e14dc7d564f4c3c01ed5ad25ed5d8d498cb5d968fe6aa"
+  },
+  "cholect50/VID29.tar": {
+   "sha256": "efa317cfce1e9962786bd1e0511f5cc6d8360dc511b42ddf1c0985cfa36770f7",
+   "bytes": 54978560,
+   "images": 2351,
+   "meta_sha256": "26738c155e4a2ff7fd5f5ec79555cc8afad88beaa468b987ff66ccfc6dbd3fe0"
+  },
+  "cholect50/VID35.tar": {
+   "sha256": "c30525a1cd18ced826da81c09daca9df770e65dcabc97bb71b6ce8e59bfc3f0c",
+   "bytes": 46704640,
+   "images": 2107,
+   "meta_sha256": "fe3c4c9d158c04f67bc1bab2bf1e4bfbbf0c91cbe2ff78fbd8c892fbda53d971"
+  },
+  "cholect50/VID36.tar": {
+   "sha256": "53a3998ceff268debead482e70a0b736af0d9f4c70ab1a203baff4f37111bde5",
+   "bytes": 50462720,
+   "images": 2388,
+   "meta_sha256": "6b1dca1983492e64069d155eb8e391c28a47b3afe0e76c263bb99bda1e443a11"
+  },
+  "cholect50/VID40.tar": {
+   "sha256": "312e51660fd9b00521349d1e8e8c3adc9cc42be2b465921d29fa8f81e2ae9b67",
+   "bytes": 43622400,
+   "images": 2223,
+   "meta_sha256": "e1795eb7d25346e0ef7d423141996899f3728d4f711d05d35e9833dcec8e1e8a"
+  },
+  "cholect50/VID42.tar": {
+   "sha256": "86a6149e21a93b48698aa1f4240a92fcf9e2fac85a2b7ce1748d7b29ae6cc6e3",
+   "bytes": 78080000,
+   "images": 3713,
+   "meta_sha256": "2972eb8ea057ee44283e2d7c5b42b54f055a7fd3ea9c979d1cf9f4b2edb65ea8"
+  },
+  "cholect50/VID43.tar": {
+   "sha256": "7df9b935548d120b58146a18d43434c7927b31af8bafccc91e481c59aa089b43",
+   "bytes": 54435840,
+   "images": 2363,
+   "meta_sha256": "2b30c998ac35a0890e57c5c8dcfc22b5fc20389f16be90bb54bdd714e47f906b"
+  },
+  "cholect50/VID47.tar": {
+   "sha256": "d8944ab8d639b45a436da5b2c636667c1263bbb45431aa498de23eb0ac46cff6",
+   "bytes": 40601600,
+   "images": 2260,
+   "meta_sha256": "264717cb8edad21bdeda2bdb5d6a5136163a107d565a1d8226a7f97d161a1daa"
+  },
+  "cholect50/VID48.tar": {
+   "sha256": "241a73d8117056ac66fba23174881cf504113abbcae797eb6c6b2ad4192e8ffd",
+   "bytes": 34805760,
+   "images": 1835,
+   "meta_sha256": "74ad0b1d046106f271f9038240b53232b535815982be9f102a5fe4a0fe7519ab"
+  },
+  "cholect50/VID49.tar": {
+   "sha256": "1ee7fa7a5e9dc39afbca41850543daa494cce702ae6edd97a43a699642f04e99",
+   "bytes": 29112320,
+   "images": 1672,
+   "meta_sha256": "4ecd202460c1acb5b7cf5638124fdd1bc4112648746405090f5e6f94a253e1a1"
+  },
+  "cholect50/VID50.tar": {
+   "sha256": "07034c6ac3b591e602529736860cac6104f8cecc5e40a612ea3194e45458234e",
+   "bytes": 22712320,
+   "images": 1095,
+   "meta_sha256": "86dba9a544c9ce12d8b8775958ffa9e74bb19df80c022615fc7515dbfca214b4"
+  },
+  "cholect50/VID51.tar": {
+   "sha256": "7898dedb868a160d01a523ca20ababdc13436e53edaf79c11821fb19877e90f3",
+   "bytes": 55009280,
+   "images": 2945,
+   "meta_sha256": "e3c23665e585b3b223ff35d892f4d014a9a8a93d590de303b70364b0d4c93cc1"
+  },
+  "cholect50/VID52.tar": {
+   "sha256": "0e4ff64eea9ec97c0614c27a5a10ecead3ce765d2b69e2cd1a3c32c655722fe2",
+   "bytes": 44011520,
+   "images": 1967,
+   "meta_sha256": "ee0c2c03ced33bd3df049eb71ab014292e355722e875f73109412573f392f80e"
+  },
+  "cholect50/VID57.tar": {
+   "sha256": "7bfecd774b29d898f2b644e46f97f66de460eedac3bf5480ea0b4cd03bc4b61d",
+   "bytes": 58818560,
+   "images": 2633,
+   "meta_sha256": "f5532f29efb1f9dd2b79465428c4403d2bc78e73e48cbaac2f2522f49f47ed64"
+  },
+  "cholect50/VID60.tar": {
+   "sha256": "7ad397c4fa737d5b5144fbc2d3cbb28bc26f18cc0ace547f2ca93be961aeee00",
+   "bytes": 52131840,
+   "images": 2533,
+   "meta_sha256": "c2b1a55d730e665a0819fc8f5a46e9e6eefb22c0239d839fb52df933bafa6684"
+  },
+  "cholect50/VID62.tar": {
+   "sha256": "7bf209905799db34888f433baf66b0972520018e5248c638905dd783c11c62c8",
+   "bytes": 51619840,
+   "images": 2033,
+   "meta_sha256": "70e4fc1992f28a0a46fdcda15d30b393f17ddf7579a8eb854e09f0cafedf5dc8"
+  },
+  "cholect50/VID65.tar": {
+   "sha256": "13927fd386b6975be665f60561a8fe7c84d58d3e636f73825d08957f5c62876a",
+   "bytes": 41758720,
+   "images": 1874,
+   "meta_sha256": "5b2e31cb1ee0512e6dda2058b00ae90950cd353d18d1b6b3e8001d0bb28a898a"
+  },
+  "cholect50/VID66.tar": {
+   "sha256": "15cb4a80e16174ce721e0b4bcc3bc70c2553ed183491d27c3607a3b4b8f43892",
+   "bytes": 37969920,
+   "images": 1825,
+   "meta_sha256": "952a8648532c172f2b06b837a832d1f904557bbb4928d67370c8b9d1da6b7d13"
+  },
+  "cholect50/VID70.tar": {
+   "sha256": "4c3efff6d86882e300659fe33908b65da112f0986c7db13eadb926b41f4ef291",
+   "bytes": 20910080,
+   "images": 1195,
+   "meta_sha256": "371b5469c3b765187bfa3d5d3bb3d1016122cc1a629de657104aeb6b694f2419"
+  },
+  "cholect50/VID73.tar": {
+   "sha256": "1b1ef0f80685ab00ceb456057e22a02ef89fb32d16f781e332fdb7096e171d39",
+   "bytes": 22968320,
+   "images": 1357,
+   "meta_sha256": "2f519cb2b512f6faf61b6dcfa8e8d5fcf411e2ebd747215c5491ac90703a24b7"
+  },
+  "cholect50/VID78.tar": {
+   "sha256": "61a1080c9aa4120471eb55a2a6290972ba189cac29fc6235ace68155061c43d5",
+   "bytes": 15851520,
+   "images": 740,
+   "meta_sha256": "bab8a38d932fcf439779619b1a70ab0cd1795cfd30de4b53f0eae0148bc8d55c"
+  },
+  "cholect50/VID79.tar": {
+   "sha256": "93b2e1cb5b68df4f9d1c69c18a0eaf5ece6e7a54013703b6b01ae94db224d5a1",
+   "bytes": 73062400,
+   "images": 3415,
+   "meta_sha256": "80e14d1cc1f853d50dcfd9a579c37200494671c740d96f03964b37a4ec5775ea"
+  },
+  "cholect50/VID80.tar": {
+   "sha256": "8438ca5be211841ee23bc8d24e5236e49a3b04ee163204a6dd81c707f5e9c9b1",
+   "bytes": 39505920,
+   "images": 1725,
+   "meta_sha256": "8d38f8050f78f6e0afa46c9751e23691bbd6e7692a27afe28edc1434e432b24e"
+  },
+  "tables/view_action.csv": {
+   "sha256": "e37a2ee39c098b073229d42ad9e3c138e86108575e4502bb9cb2c1ed7b098279",
+   "bytes": 4403024
+  },
+  "tables/view_phase.csv": {
+   "sha256": "fa0a0ab410943f7781e1c12d50ec071383bb21d474a7762b08bc54d856db8a08",
+   "bytes": 11421204
+  },
+  "tables/view_tools.csv": {
+   "sha256": "14ebece6f8367098a324579a3015263e9081947f0b51bb8c3ea7e672400b6582",
+   "bytes": 13158278
+  },
+  "tables/view_triplets.csv": {
+   "sha256": "b5bd53992248d28c2d10bef0f3cdfdd174c65ef0e44bd0365bafd484c7b360e0",
+   "bytes": 6139684
+  },
+  "tables/views_summary.json": {
+   "sha256": "83b6842666dbc60bb283c0b0eecdd81103973d3d1ff4481921dc31bc857b87ac",
+   "bytes": 19030
+  }
+ }
+}
