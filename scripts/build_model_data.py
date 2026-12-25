@@ -49,6 +49,11 @@ def expected_digests(root: Path, audited_sha256: str) -> dict[str, str]:
     audited = json.loads((root / "release_manifest.json").read_text(encoding="utf-8"))["files"]
     views = json.loads(SUMMARY.read_text(encoding="utf-8"))["views"]
     wanted = {md.SUMMARY: sha256_file(SUMMARY), **{f"tables/view_{t}.csv": views[t]["sha256"] for t in md.TASKS}}
+    if "cvs" in md.TASKS:  # Only after S53: the accepted candidate goes with its targets.
+        acceptance = (json.loads(SUMMARY.read_text(encoding="utf-8")).get("cvs_authorization") or {}).get("acceptance")
+        if not acceptance:
+            raise PermissionError("Two Structures has no acceptance record of the project lead")
+        wanted[md.CVS_ROWS] = acceptance["candidate_sha256"]
     for name in md.package_names() - set(wanted):
         part, file = name.split("/")
         wanted[name] = audited[f"{SOURCE[part]}/{file}"]["sha256"]
@@ -82,7 +87,7 @@ def build(root: Path, out: Path, audited_sha256: str = AUDITED_LIST_SHA256) -> d
     result = {"version": md.VERSION, "split_sha256": SPLIT_SHA256, "made_from": audited_sha256, "tasks": list(md.TASKS),
               "bytes": sum(e["bytes"] for e in files.values()), "files": dict(sorted(files.items()))}
     write_verified_text(out / md.LIST_NAME, json.dumps(result, indent=1) + "\n")
-    md._same(md.files_below(out), {md.LIST_NAME, *files}, "The new package", "Use a new, empty folder")
+    md._same(md.files_below(out, strict=True), {md.LIST_NAME, *files}, "The new package", "Use a new, empty folder")
     return result
 
 
