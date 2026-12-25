@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Digests are taken over these bytes.
+manifests/** -text
+configs/** -text
