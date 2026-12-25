@@ -1,7 +1,10 @@
 """The public pages and agent checklists stay consistent. Needs no data."""
 import json
+import os
 from pathlib import Path
 import re
+import subprocess
+import tempfile
 
 import pytest
 
@@ -141,5 +144,44 @@ def test_notebooks_are_clean_and_public():
         assert not any(c.get("outputs") for c in cells), book.name
         source = "\n".join("".join(c["source"]) for c in cells)
         assert "drive.google.com" not in source
+        assert "rmtree" not in source and "rm -rf" not in source, book.name  # A notebook never deletes someone's work.
         for name in re.findall(r"scripts/[\w/]+\.py", source):
             assert (ROOT / name).exists(), (book.name, name)
+
+
+def revisions():
+    found = {b.name: re.findall(r"CODE_REV = '([^']*)'", "".join("".join(c["source"]) for c in json.loads(read(b))["cells"]))
+             for b in (ROOT / "notebooks").glob("*.ipynb")}
+    found["README.md"] = re.findall(r"git fetch -q origin (\S+)", read(ROOT / "README.md"))
+    found["DECISIONS.md"] = re.findall(r"\| Code \| Revision `([^`]*)`", read(DOCS / "DECISIONS.md"))
+    return found
+
+
+def test_every_entry_point_uses_one_fixed_revision():
+    found = revisions()
+    assert len(found) == 5 and all(len(v) == 1 for v in found.values()), found
+    (revision,) = {v[0] for v in found.values()}
+    assert re.fullmatch(r"[0-9a-f]{40}", revision), "Not a branch or a short name"
+
+
+def test_the_notebook_keeps_changes_and_runs_again(tmp_path):
+    if subprocess.run(["git", "rev-parse", "--git-dir"], cwd=ROOT, capture_output=True).returncode:
+        pytest.skip("Needs a Git checkout")
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    for book in sorted((ROOT / "notebooks").glob("*.ipynb")):
+        (cell,) = ["".join(c["source"]) for c in json.loads(read(book))["cells"] if "CODE_REV = " in "".join(c["source"])]
+        start, stop = cell.index("CODE = f'"), cell.index("then run this cell again.'") + len("then run this cell again.'")
+        base = tmp_path / book.stem
+        base.mkdir()
+        text = cell[start:stop].replace("/content", base.as_posix()).replace("https://github.com/YosefShabaan/surgcoach", ROOT.as_posix())
+
+        def run():
+            exec(text, {"CODE_REV": head, "os": os, "subprocess": subprocess, "tempfile": tempfile})
+        run()
+        run()
+        assert [p.name for p in base.iterdir()] == [f"surgcoach-{head[:7]}"]
+        mine = base / f"surgcoach-{head[:7]}" / "README.md"
+        mine.write_text("my work")
+        with pytest.raises(AssertionError, match="Move it away"):
+            run()
+        assert mine.read_text() == "my work"
