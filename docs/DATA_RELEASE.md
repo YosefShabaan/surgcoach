@@ -89,11 +89,15 @@ The package was built from the audited private release `surgcoach-data/2026-12-2
 
 | Item | Measured on a free Colab machine, two CPU cores |
 | --- | --- |
-| Copy, check and unpack all four tasks | 3 min 26 s from a mounted Drive |
+| Install in an empty environment | About 2 and a half minutes |
+| Copy, check and unpack all four tasks | Under 4 minutes from a mounted Drive |
+| Check again on a later run | Under 2 minutes |
 | Local disk for all four tasks | 4.7 GB. Archives are not kept |
-| Memory | Under 3 GB with two loader processes |
-| Reading speed, windows of 8 images | About 28 samples per second |
-| One pass over every phase sample | About 70 minutes at that speed |
+| Memory | Under 1 GB for one loader process |
+| Reading speed, windows of 8 images, two loader processes | 43 to 51 samples per second |
+| One pass over every phase sample | About 45 minutes at that speed |
+
+These were measured on 25 December in a clean environment that had only this repository and the package. The same run read 480 samples or more of each task and split, and it confirmed that every defect of the last review is refused.
 
 Two CPU cores will be slower than most GPUs. Use more loader processes, or take every fourth second in training: phase labels change only 280 times in 48 operations, so little is lost.
 

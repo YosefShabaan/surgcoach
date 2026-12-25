@@ -23,6 +23,7 @@
 - Every one of the 210,917 images that the tables name was decoded and equals its recorded digest.
 - V1.0, V2.0, V1.1 and V2.1 rebuild byte for byte from the source files.
 - 11 training recordings were compared picture by picture with the source video. The other 69 were not.
+- A clean-room run used only the README and the package: install, copy, all four tasks, the notebook's steps and 942 tests passed. The defects of the last review were refused.
 - The checks were done by scripts and AI agents. **No person has repeated them yet** (S51).
 
 ## Open limits
