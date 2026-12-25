@@ -4,6 +4,8 @@ SurgCoach helps a person review moments in a recorded laparoscopic cholecystecto
 
 This repository holds the data engineering. The data for four tasks is finished. Scripts and AI agents checked it, and a person has not repeated that yet. **No model has been trained yet.** [Status](docs/PROJECT_STATUS.md)
 
+"Ready" is about the data. The start of a training run needs the project lead.
+
 | Task | You predict | Data |
 | --- | --- | --- |
 | `phase` | One of 7 phases | Ready |
@@ -21,15 +23,16 @@ You need Python 3.10 or newer, about 6 GB of free disk and access to the private
 **On your machine**
 
 ```sh
-git clone -b integration/data-tools-v1.0-rc1 https://github.com/YosefShabaan/surgcoach && cd surgcoach
+git clone https://github.com/YosefShabaan/surgcoach && cd surgcoach
+git fetch -q origin d80e4490fa86d1e1ddaf370b2bf9c35f79df096c && git checkout -q FETCH_HEAD   # the tested revision
 python -m venv .venv && . .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[data]"
 python -m surgcoach.data.model_data <private folder> <fast local folder>
 ```
 
-Leave out `-b …` once the final pull request ([#57](https://github.com/YosefShabaan/surgcoach/pull/57)) is merged.
-
 The last command copies the data, compares every file with the list in this repository and unpacks the images. It stops if a file is missing, changed or does not belong there. It is safe to run again.
+
+With `--tasks tools` it copies and checks one task, and it says what it left unchecked. Add `--full` to check every byte of the package and of your folder. While you train, the loader compares each image with its digest when it reads it.
 
 ```py
 from torch.utils.data import DataLoader
