@@ -74,8 +74,8 @@ def test_only_released_files_travel_and_every_task_opens(release):
     _, package, local = release
     names = md.files_below(package)
     assert "tables/with_test_rows.csv" not in names and not any(x in n for n in names for x in ("04", "15"))
-    assert md.prepare(package, local) == {"tables": 5, "recordings": 4, "images": 16}
-    assert md.prepare(package, local) == {"tables": 5, "recordings": 4, "images": 16}  # A second run is safe.
+    assert md.prepare(package, local) == {"tables": 5, "recordings": 4, "images": 16, "not_checked": 0}
+    assert md.prepare(package, local) == {"tables": 5, "recordings": 4, "images": 16, "not_checked": 0}  # A second run is safe.
     for task in md.TASKS:
         for split in ("train", "val"):
             sample = md.open_task(local, task, split, window=3)[0]
@@ -190,18 +190,60 @@ def test_a_task_opens_only_from_the_released_images(release):
     assert len(md.open_task(local, "phase", "train")) == len(data)
 
 
-def test_files_of_the_operating_system_are_ignored_and_never_copied(release):
+REAL_SYSTEM_FILES = {".DS_Store": b"\x00\x00\x00\x01Bud1" + bytes(20), "Thumbs.db": b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + bytes(20),
+                     "desktop.ini": b"[.ShellClassInfo]\r\nIconResource=C:\\x.ico,0\r\n", "._video01.tar": b"\x00\x05\x16\x07" + bytes(20)}
+
+
+def test_real_system_files_do_not_stop_a_user_but_never_belong_to_the_package(release):
     _, package, local = release
-    for folder in (package, package / "cholec80"):
-        for name in ("desktop.ini", ".DS_Store", "Thumbs.db", "._video01.tar"):
-            (folder / name).write_text("x")
+    for name, data in REAL_SYSTEM_FILES.items():
+        (package / "cholec80" / name).write_bytes(data)
     md.prepare(package, local)
-    assert not [p for p in local.rglob("*") if p.name in md.SYSTEM_FILES or p.name.startswith("._")]
-    (local / md.VERSION / "images/cholec80/video02/.DS_Store").write_text("x")
+    assert not [p for p in local.rglob("*") if p.name in REAL_SYSTEM_FILES]
+    (local / md.VERSION / "images/cholec80/video02/.DS_Store").write_bytes(REAL_SYSTEM_FILES[".DS_Store"])
     md.check_local(local)
-    (package / "cholec80/video01 (1).tar").write_text("x")
-    with pytest.raises(ValueError, match="person who shares"):
+    with pytest.raises(ValueError, match="do not belong"):  # The full check of what is given to others is strict.
+        md.check_package(package)
+
+
+@pytest.mark.parametrize("name, data", [
+    ("._old.csv", b"task,split\nphase,test\n"),  # Found in review.
+    ("._view_phase.csv", b"task,split\nphase,test\n"), ("._old.csv", REAL_SYSTEM_FILES["._video01.tar"]),
+    (".DS_Store", b"task,split\nphase,test\n"), ("Thumbs.db", b"phase,test\n"), ("desktop.ini", b"task,split\nphase,test\n"),
+    ("desktop.ini", b"[x]\nphase,test\n"), (".hidden.csv", b"x"), (".DS_Store", REAL_SYSTEM_FILES[".DS_Store"] + bytes(1_000_000))])
+def test_data_cannot_hide_behind_a_system_name(release, name, data):
+    _, package, local = release
+    (package / "tables" / name).write_bytes(data)
+    with pytest.raises(ValueError, match="do not belong"):
         md.prepare(package, local)
+    (package / "tables" / name).unlink()
+    md.prepare(package, local)
+    (local / md.VERSION / "tables" / name).write_bytes(data)
+    with pytest.raises(ValueError, match="do not belong"):
+        md.check_local(local)
+
+
+def test_a_full_check_reads_what_a_task_check_leaves_out(release):
+    """Found in review: preparing triplets said nothing about a damaged Cholec80 image."""
+    _, package, local = release
+    md.prepare(package, local)
+    image = local / md.VERSION / "images/cholec80/video02/000001.jpg"
+    good = image.read_bytes()
+    image.write_bytes(good + b"x")
+    assert md.prepare(package, local, ["triplets"])["not_checked"] == 2  # It says what it did not read.
+    with pytest.raises(ValueError, match="not the released image"):
+        md.prepare(package, local, ["triplets"], full=True)
+    data = md.open_task(local, "phase", "train")
+    with pytest.raises(ValueError):  # Training would also stop: the loader compares each image it reads.
+        [data[i] for i in range(len(data))]
+    image.write_bytes(good)
+    assert md.prepare(package, local, ["triplets"], full=True) == {
+        "package_files": 11, "tables": 5, "recordings": 4, "images": 16, "not_checked": 0}
+    with (package / "cholec80/video01.tar").open("ab") as handle:
+        handle.write(b"x")
+    md.prepare(package, local, ["triplets"])  # Another task's archive is outside a task check.
+    with pytest.raises(ValueError, match="not the released file"):
+        md.check_package(package)
 
 
 def test_advice_leads_out_of_a_damaged_copy(release):
